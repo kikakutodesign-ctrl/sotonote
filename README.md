@@ -48,7 +48,7 @@ Astro でビルド → GitHub Pages（media.okunote.tokyo）
    - `NOTION_DATA_SOURCE_ID`：情報ソース管理DB のデータソース ID（`41c6e752-9730-8162-afd8-000b126ab1b2`）
 3. **DNS（ロリポップ）**：`media` の CNAME レコードを `kikakutodesign-ctrl.github.io` に向ける。
 4. **GitHub Pages**：Settings → Pages → Custom domain に `media.okunote.tokyo` を入れ、DNS の確認が済んだら「Enforce HTTPS」にチェック。
-5. 独自ドメインが有効になるまで `https://kikakutodesign-ctrl.github.io/sotonote/` で確かめたいときは、Settings → Secrets and variables → Actions → Variables に `SITE_URL=https://kikakutodesign-ctrl.github.io` と `BASE_PATH=/sotonote` を入れる。独自ドメインが有効になったら、この2つを消す。
+5. 独自ドメインが有効になるまでは、仮に `https://tokyo-yuzen.site/sotonote/` で公開している（このアカウントのユーザーサイト kikakutodesign-ctrl.github.io に tokyo-yuzen.site が設定されているため、プロジェクトのページもその下に出る）。そのために Settings → Secrets and variables → Actions → Variables に `SITE_URL=https://tokyo-yuzen.site` と `BASE_PATH=/sotonote` を入れてある。**独自ドメイン media.okunote.tokyo が有効になったら、この2つの変数を消して手動実行する。**
 
 ## ドメインの移し方（例：sotonote.jp へ）
 
