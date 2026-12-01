@@ -14,9 +14,9 @@ const kinds = EVENT_KINDS.filter((k) => list.some((e) => e.kind === k));
 <Base title="海外デザインウィーク・見本市・アワードの年間カレンダー" description="ミラノ・デザインウィーク、London Design Festival、Dutch Design Week など、海外のデザインウィーク・見本市・アワードの開催時期を、種類・都市・開催月で探せます。">
   <div class="wrap page">
     <header class="page-head">
-      <p class="kicker">記事の種類：イベントカレンダー</p>
-      <h1>海外デザインウィーク・見本市・アワードの年間カレンダー</h1>
-      <p class="page-lead">海外の事例が多く発表される催しを、今月から順に並べています。日程は年ごとに変わるため、出張や出展を考えるときは必ず公式サイトで確かめてください。</p>
+      <p class="kicker">CALENDAR</p>
+      <h1>海外デザインイベント 年間カレンダー</h1>
+      <p class="page-lead">新しい製品や取り組みが発表される、海外のデザインウィーク・見本市・アワードを今月から並べました。日程は年ごとに変わるので、渡航や出展の前に公式サイトでご確認ください。</p>
     </header>
 
     <form class="filter-bar filters filters-events is-open" id="event-filters" aria-label="イベントの絞り込み" hidden>
@@ -64,7 +64,7 @@ const kinds = EVENT_KINDS.filter((k) => list.some((e) => e.kind === k));
         </section>
       ))}
     </div>
-    <p class="empty" id="event-empty" hidden>この条件に合う催しはありません。</p>
+    <p class="empty" id="event-empty" hidden>この組み合わせの催しは見つかりませんでした。</p>
   </div>
 </Base>
 
@@ -86,7 +86,7 @@ const kinds = EVENT_KINDS.filter((k) => list.some((e) => e.kind === k));
     }
     for (const m of months) m.hidden = ![...m.querySelectorAll<HTMLElement>('.event-item')].some((i) => !i.hidden);
     const active = keys.some((k) => sel(k).value);
-    status.textContent = active ? `${shown}件が該当します` : `${items.length}件`;
+    status.textContent = active ? `${shown}件` : `全${items.length}件`;
     empty.hidden = shown > 0;
     const params = new URLSearchParams();
     for (const k of keys) if (sel(k).value) params.set(k, sel(k).value);

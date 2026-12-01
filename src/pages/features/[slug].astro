@@ -24,7 +24,7 @@ const picked = (feature.cards || []).map((s) => cards.find((c) => c.slug === s))
   </article>
   {picked.length > 0 && (
     <section aria-labelledby="picked">
-      <h2 id="picked">この特集で取り上げたカード</h2>
+      <h2 id="picked">この特集で取り上げた事例</h2>
       <div class="card-grid">{picked.map((c) => <CardItem card={c} />)}</div>
     </section>
   )}

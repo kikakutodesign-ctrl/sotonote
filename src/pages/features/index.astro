@@ -5,12 +5,12 @@ import { href, formatDate } from '../../lib/site';
 const list = features();
 const total = list.length;
 ---
-<Base title="特集" description="いくつかの海外事例をつないで読む、月1本の特集。">
+<Base title="特集" description="いくつかの海外事例をつないで、一つの問いを掘り下げる月に一度の特集。">
   <div class="wrap page">
     <header class="page-head">
-      <p class="kicker">記事の種類：特集</p>
+      <p class="kicker">FEATURES</p>
       <h1>特集</h1>
-      <p class="page-lead">月に1本、いくつかの事例をつないで、ひとつの問いを掘り下げます。号ごとにまとめて読めます。</p>
+      <p class="page-lead">月に一度、いくつかの事例をつないで一つの問いを掘り下げる。</p>
     </header>
     {list.length ? (
       <ol class="issue-list" reversed>
@@ -25,7 +25,7 @@ const total = list.length;
     ) : (
       <div class="issue-empty">
         <p class="issue-no">No.01</p>
-        <p>最初の特集を準備しています。公開したら、メルマガと RSS でお知らせします。</p>
+        <p>創刊号を準備しています。公開はニュースレターと RSS でお知らせします。</p>
       </div>
     )}
   </div>

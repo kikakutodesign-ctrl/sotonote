@@ -8,19 +8,20 @@ const topicKinds = TAG_KINDS.filter((k) => k.key !== 'region').map((k) => ({ ...
 const regionValues = tagValues('region');
 const otherRegions = REGIONS.filter((r) => countWith('region', r) === 0);
 ---
-<Base title="すべての分類" description="ソトノテの事例カードを、記事の種類・トピック（テーマ、座組、業種、素材・技術）・エリア（国・地域）の3つの軸から探せます。">
+<Base title="索引" description="ソトノテの記事を、テーマ・座組・業種・素材・技術、国・地域からたどる索引。">
   <div class="wrap page">
     <header class="page-head">
-      <h1>すべての分類</h1>
-      <p class="page-lead">「記事の種類」「トピック」「エリア」の3つの軸で整理しています。数字はカードの件数です。</p>
+      <p class="kicker">INDEX</p>
+      <h1>索引</h1>
+      <p class="page-lead">テーマ、素材、国・地域から、事例をたどる。</p>
     </header>
 
     <section class="axis" aria-labelledby="axis-kind">
-      <h2 id="axis-kind"><span class="axis-no">1</span>記事の種類</h2>
+      <h2 id="axis-kind"><span class="axis-no">1</span>記事</h2>
       <ul class="kind-list">
-        <li><a href={href('/cards/')}><strong>事例カード</strong><span>1事例を1枚に。事実の分解と、日本での読み替え</span><em>{cards.length}件</em></a></li>
-        <li><a href={href('/features/')}><strong>特集</strong><span>いくつかの事例をつないで読む、月1本の読み物</span><em>{features().length}本</em></a></li>
-        <li><a href={href('/events/')}><strong>イベントカレンダー</strong><span>海外のデザインウィーク・見本市・アワード</span><em>{events().length}件</em></a></li>
+        <li><a href={href('/cards/')}><strong>事例</strong><span>海外の取り組みを一つずつ、事実と見解に分けて読む</span><em>{cards.length}本</em></a></li>
+        <li><a href={href('/features/')}><strong>特集</strong><span>いくつかの事例をつないで、一つの問いを掘り下げる</span><em>{features().length}本</em></a></li>
+        <li><a href={href('/events/')}><strong>海外イベント</strong><span>デザインウィーク・見本市・アワードの年間カレンダー</span><em>{events().length}件</em></a></li>
       </ul>
     </section>
 
@@ -32,7 +33,7 @@ const otherRegions = REGIONS.filter((r) => countWith('region', r) === 0);
           {k.values.length ? (
             <ul class="chip-list">{k.values.map((v) => <li><a class="chip" href={href(browsePath(k.key, v.value))}>{v.value}<span>{v.count}</span></a></li>)}</ul>
           ) : (
-            <p class="empty">カードが公開されると、ここに並びます。</p>
+            <p class="empty">準備中です。</p>
           )}
         </div>
       ))}

@@ -7,17 +7,17 @@ interface Props {
   compact?: boolean;
   heading?: string;
 }
-const { id, compact = false, heading = '新しいカードを、メールで受け取る' } = Astro.props;
+const { id, compact = false, heading = '新しい事例を、メールで' } = Astro.props;
 ---
 <section class:list={['newsletter', { 'newsletter-compact': compact }]} aria-labelledby={id}>
   <div class="newsletter-text">
     <p class="kicker">ニュースレター</p>
     <h2 id={id}>{heading}</h2>
     {!compact && (
-      <p>新着のカードと特集をまとめてお届けします。海外の事例と、自社に当てはめる問いを、流れていく前に手元へ。</p>
+      <p>新しく掲載した事例と特集を、一通のメールにまとめてお届けします。</p>
     )}
   </div>
   <p class="newsletter-action">
-    <a class="button button-large" href={SITE.newsletterUrl}>メルマガに登録する</a>
+    <a class="button button-large" href={SITE.newsletterUrl}>登録する</a>
   </p>
 </section>

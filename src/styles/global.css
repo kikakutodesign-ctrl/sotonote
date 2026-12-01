@@ -95,6 +95,7 @@ p, ul, ol, dl { margin: 0 0 1em; }
 /* ページの頭 */
 .page-head { max-width: 46rem; margin-bottom: 2rem; }
 .page-lead { color: var(--ink-soft); }
+.count-note { display: inline-block; margin-left: 0.8em; font-size: 0.82rem; color: var(--ink-soft); border-left: 1px solid var(--line-strong); padding-left: 0.8em; }
 .crumbs { font-size: 0.82rem; color: var(--ink-soft); margin: 0 0 1.6rem; display: flex; flex-wrap: wrap; gap: 0.4em; }
 .crumbs a { color: var(--ink-soft); }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }

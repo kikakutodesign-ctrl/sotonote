@@ -16,18 +16,18 @@ const { kind, label, value } = Astro.props as { kind: TagKind; label: string; va
 const list = cardsWithTag(kind, value);
 const siblings = tagValues(kind).filter((v) => v.value !== value);
 const title = `${value}の海外事例`;
-const description = `${label}「${value}」に関わる海外のものづくり事例を、日本の中小製造業・町工場・産地の視点で読み替えたカード ${list.length} 件。`;
+const description = `${label}「${value}」に関わる海外のものづくり事例を、日本の中小製造業・町工場・産地の視点で読み替えて紹介します。`;
 ---
 <Base title={title} description={description}>
   <div class="wrap page">
     <nav class="crumbs" aria-label="パンくず">
-      <a href={href('/')}>{SITE.name}</a><span aria-hidden="true">／</span><a href={href('/tags/')}>すべての分類</a><span aria-hidden="true">／</span>{label}
+      <a href={href('/')}>{SITE.name}</a><span aria-hidden="true">／</span><a href={href('/tags/')}>索引</a><span aria-hidden="true">／</span>{label}
     </nav>
     <header class="page-head">
       <p class="kicker">{label}</p>
       <h1>{title}</h1>
-      <p class="page-lead">{description}</p>
-      <p><a href={href(`/cards/?${kind}=${encodeURIComponent(value)}`)}>ほかの条件と組み合わせて絞り込む</a></p>
+      <p class="page-lead">{label}「{value}」に関わる海外の取り組み。<span class="count-note">全{list.length}本</span></p>
+      <p><a href={href(`/cards/?${kind}=${encodeURIComponent(value)}`)}>条件を組み合わせて探す</a></p>
     </header>
     <div class="card-grid">{list.map((c) => <CardItem card={c} headingLevel={2} />)}</div>
     {siblings.length > 0 && (

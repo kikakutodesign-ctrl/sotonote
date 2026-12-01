@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import NewsletterBox from '../components/NewsletterBox.astro';
 import { SITE, href, absolute } from '../lib/site';
-import { IS_SAMPLE, cards, THEMES, REGIONS, browsePath, countWith } from '../lib/cards';
+import { IS_SAMPLE, cards, THEMES, REGIONS, browsePath } from '../lib/cards';
 
 // サンプルのとき・カードが0件のとき・仮公開先（BASE_PATH 付き）のときは検索に載せない
 const hideFromSearch = IS_SAMPLE || cards.length === 0 || import.meta.env.BASE_URL !== '/';
@@ -24,14 +24,14 @@ const ogImage = absolute('/og.png', Astro.site);
 const path = Astro.url.pathname;
 const current = (to: string) => (path.startsWith(href(to)) ? 'page' : undefined);
 
-// メニュー：「記事の種類」「テーマ」「エリア」の3軸で並べる
+// メニュー：「記事」「テーマ」「エリア」の3軸で並べる
 const kinds = [
-  { to: '/cards/', label: '事例カード', note: `${cards.length}件` },
-  { to: '/features/', label: '特集', note: '月1本' },
-  { to: '/events/', label: 'イベントカレンダー', note: 'デザインウィーク・見本市・賞' },
+  { to: '/cards/', label: '事例', note: '海外の取り組みを一つずつ' },
+  { to: '/features/', label: '特集', note: '月に一度' },
+  { to: '/events/', label: '海外イベント', note: 'デザインウィーク・見本市・賞' },
 ];
-const themes = THEMES.map((t) => ({ to: browsePath('theme', t), label: t, n: countWith('theme', t) }));
-const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r, n: countWith('region', r) }));
+const themes = THEMES.map((t) => ({ to: browsePath('theme', t), label: t }));
+const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r }));
 ---
 <!doctype html>
 <html lang="ja">
@@ -64,13 +64,13 @@ const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r, n: 
       <div class="wrap header-top">
         <a class="logo" href={href('/')}>{SITE.name}</a>
         <p class="header-tagline">{SITE.tagline}</p>
-        <a class="button button-small header-cta" href={SITE.newsletterUrl}>メルマガ登録</a>
+        <a class="button button-small header-cta" href={SITE.newsletterUrl}>ニュースレター</a>
       </div>
       <nav class="wrap header-nav" aria-label="メイン">
         <ul class="menu">
           <li>
             <details class="menu-group">
-              <summary>記事の種類</summary>
+              <summary>記事</summary>
               <ul class="menu-panel menu-panel-kinds">
                 {kinds.map((k) => <li><a href={href(k.to)} aria-current={current(k.to)}>{k.label}<span>{k.note}</span></a></li>)}
               </ul>
@@ -80,7 +80,7 @@ const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r, n: 
             <details class="menu-group">
               <summary>テーマ</summary>
               <ul class="menu-panel">
-                {themes.map((t) => <li><a href={href(t.to)}>{t.label}<span>{t.n}件</span></a></li>)}
+                {themes.map((t) => <li><a href={href(t.to)}>{t.label}</a></li>)}
               </ul>
             </details>
           </li>
@@ -88,18 +88,18 @@ const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r, n: 
             <details class="menu-group">
               <summary>エリア</summary>
               <ul class="menu-panel">
-                {regions.map((r) => <li><a href={href(r.to)}>{r.label}<span>{r.n}件</span></a></li>)}
+                {regions.map((r) => <li><a href={href(r.to)}>{r.label}</a></li>)}
               </ul>
             </details>
           </li>
-          <li><a class="menu-link" href={href('/tags/')} aria-current={current('/tags/')}>すべての分類</a></li>
+          <li><a class="menu-link" href={href('/tags/')} aria-current={current('/tags/')}>索引</a></li>
           <li><a class="menu-link" href={href('/about/')} aria-current={current('/about/')}>ソトノテについて</a></li>
         </ul>
       </nav>
     </header>
     {IS_SAMPLE && (
       <div class="wrap">
-        <p class="sample-banner" role="note">いま表示しているのは表示確認用の架空のカードです。実在の企業・事例ではありません。</p>
+        <p class="sample-banner" role="note">表示確認用の架空の事例を表示しています。実在の企業・取り組みではありません。</p>
       </div>
     )}
     <main id="main">
@@ -117,13 +117,13 @@ const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r, n: 
           <p class="footer-tagline">{SITE.tagline}</p>
         </div>
         <ul class="footer-links">
-          <li><a href={href('/cards/')}>事例カード</a></li>
+          <li><a href={href('/cards/')}>事例</a></li>
           <li><a href={href('/features/')}>特集</a></li>
-          <li><a href={href('/events/')}>イベントカレンダー</a></li>
-          <li><a href={href('/tags/')}>すべての分類</a></li>
-          <li><a href={href('/about/')}>ソトノテについて・編集方針</a></li>
-          <li><a href={href('/about/#consult')}>リサーチ・研修のご相談</a></li>
-          <li><a href={SITE.contactUrl}>修正・掲載取り下げのご連絡</a></li>
+          <li><a href={href('/events/')}>海外イベント</a></li>
+          <li><a href={href('/tags/')}>索引</a></li>
+          <li><a href={href('/about/')}>ソトノテについて</a></li>
+          <li><a href={href('/about/#consult')}>ご相談</a></li>
+          <li><a href={SITE.contactUrl}>訂正・掲載取り下げ</a></li>
           <li><a href={href('/feed.xml')}>RSS</a></li>
         </ul>
         <p class="operator">運営：<a href={SITE.publisher.url}>{SITE.publisher.name}</a></p>
