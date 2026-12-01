@@ -93,7 +93,12 @@ async function main() {
       .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug))),
   );
 
-  await writeFile(CACHE, `${JSON.stringify({ source: 'notion', fetchedAt: new Date().toISOString(), cards }, null, 2)}\n`);
+  // 中身が前回と同じなら書き換えない（取得時刻だけのコミットを毎日増やさない）
+  if (cache.source === 'notion' && JSON.stringify(cache.cards) === JSON.stringify(cards)) {
+    await summary([`### Notion 取得：成功（変更なし）`, `公開対象のカード：${cards.length} 件`]);
+    return;
+  }
+  await writeFile(CACHE,`${JSON.stringify({ source: 'notion', fetchedAt: new Date().toISOString(), cards }, null, 2)}\n`);
   await summary([`### Notion 取得：成功`, `公開対象のカード：${cards.length} 件（取得 ${pages.length} 件）`]);
 }
 
