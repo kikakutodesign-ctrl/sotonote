@@ -1,0 +1,72 @@
+name: ビルドと公開
+
+on:
+  schedule:
+    - cron: '0 21 * * *' # 毎日 6:00 JST
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write # data/cards.json のキャッシュを保存するため
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Notion から承認済み・メディア掲載のカードだけを取得する。
+      # 失敗・未設定のときは前回の data/cards.json をそのまま使う（このステップは失敗しない）。
+      - name: Notion からカードを取得
+        run: node scripts/fetch-notion.mjs
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATA_SOURCE_ID: ${{ secrets.NOTION_DATA_SOURCE_ID }}
+
+      # 公開条件のテスト。承認されていないカードが混ざっていたら、ここで止まり公開しない。
+      - run: npm test
+
+      - name: キャッシュを保存
+        run: |
+          if ! git diff --quiet -- data/cards.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/cards.json
+            git commit -m "カードのキャッシュを更新"
+            git push
+          fi
+
+      - name: ビルド
+        run: npm run build
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://media.okunote.tokyo' }}
+          BASE_PATH: ${{ vars.BASE_PATH || '/' }}
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

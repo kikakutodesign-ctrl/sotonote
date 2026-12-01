@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import CardItem from '../../components/CardItem.astro';
+import RichText from '../../components/RichText.astro';
+import { features, type Feature } from '../../lib/data';
+import { cards } from '../../lib/cards';
+import { SITE, href, formatDate } from '../../lib/site';
+
+export function getStaticPaths() {
+  return features().map((f) => ({ params: { slug: f.slug }, props: { feature: f } }));
+}
+const { feature } = Astro.props as { feature: Feature };
+// 特集で取り上げるカードも、公開中のものだけ
+const picked = (feature.cards || []).map((s) => cards.find((c) => c.slug === s)).filter((c) => c !== undefined);
+---
+<Base title={feature.title} description={feature.lead} type="article">
+  <nav class="crumbs" aria-label="パンくず"><a href={href('/')}>{SITE.name}</a> › <a href={href('/features/')}>特集</a></nav>
+  <article class="card-detail">
+    <h1>{feature.title}</h1>
+    <p class="case-meta"><time datetime={feature.date}>{formatDate(feature.date)}</time></p>
+    {feature.lead && <p class="lead">{feature.lead}</p>}
+    {feature.body && <RichText text={feature.body} />}
+  </article>
+  {picked.length > 0 && (
+    <section aria-labelledby="picked">
+      <h2 id="picked">この特集で取り上げたカード</h2>
+      <div class="card-grid">{picked.map((c) => <CardItem card={c} />)}</div>
+    </section>
+  )}
+</Base>

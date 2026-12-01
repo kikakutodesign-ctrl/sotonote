@@ -1,0 +1,86 @@
+---
+import '../styles/global.css';
+import { SITE, href, absolute } from '../lib/site';
+import { IS_SAMPLE } from '../lib/cards';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+}
+
+const { title, description = SITE.description, type = 'website', jsonLd, noindex = false } = Astro.props;
+const fullTitle = title ? `${title}｜${SITE.name}` : `${SITE.name}｜${SITE.tagline}`;
+const canonical = absolute(Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), ''), Astro.site);
+const ogImage = absolute('/og.png', Astro.site);
+const path = Astro.url.pathname;
+const nav = [
+  { to: '/cards/', label: 'カード一覧' },
+  { to: '/features/', label: '特集' },
+  { to: '/events/', label: 'カレンダー' },
+  { to: '/about/', label: 'このメディアについて' },
+];
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {(noindex || IS_SAMPLE) && <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title ?? SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f7f5ef" />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name}（RSS）`} href={href('/feed.xml')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">本文へ移動</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="logo" href={href('/')} aria-label={`${SITE.name} トップへ`}>{SITE.name}</a>
+        <nav aria-label="メイン">
+          <ul>
+            {nav.map((n) => (
+              <li><a href={href(n.to)} aria-current={path.startsWith(href(n.to)) ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    {IS_SAMPLE && (
+      <div class="wrap">
+        <p class="sample-banner" role="note">いま表示しているのは表示確認用の架空のカードです。実在の企業・事例ではありません。</p>
+      </div>
+    )}
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p class="footer-name">{SITE.name}<span>— {SITE.tagline}</span></p>
+        <ul class="footer-links">
+          <li><a href={href('/about/')}>このメディアについて・編集方針</a></li>
+          <li><a href={href('/feed.xml')}>RSS</a></li>
+          <li><a href={SITE.newsletterUrl}>メルマガ登録</a></li>
+          <li><a href={SITE.contactUrl}>修正・掲載取り下げのご連絡</a></li>
+        </ul>
+        <p class="operator">運営：<a href={SITE.publisher.url}>{SITE.publisher.name}</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

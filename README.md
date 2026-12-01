@@ -1,0 +1,76 @@
+# ソトノテ（media.okunote.tokyo）
+
+海外のものづくり・工芸・デザインの事例を、日本の中小製造業・町工場・産地の言葉で読み替えて紹介する事例メディア。Notion の「情報ソース管理DB」を管理画面の代わりに使い、Astro で静的サイトを作って GitHub Pages に置く。
+
+## 仕組み
+
+```
+Notion 情報ソース管理DB
+  └ カード状態 = 承認済み かつ メディア掲載 = チェックあり（かつ テストデータ ≠ チェックあり）
+      ↓ 毎日 6:00 JST／手動実行（GitHub Actions）
+scripts/fetch-notion.mjs → data/cards.json（キャッシュ。リポジトリに保存）
+      ↓
+Astro でビルド → GitHub Pages（media.okunote.tokyo）
+```
+
+- 公開条件は3か所で確かめる：Notion API の絞り込み、取得後の確認（`scripts/card-rules.mjs` の `isPublishable`）、ビルド時の確認（`src/lib/cards.ts`）。さらに `npm test` がキャッシュ内の全カードを検査し、条件を満たさないものがあれば公開を止める。
+- Notion が落ちている、トークンが無い、項目名が合わないときは、`data/cards.json` を書き換えずに前回のデータでビルドする。理由は Actions の実行結果（Summary）に出る。
+- `data/cards.json` の `source` が `notion` 以外（いまは `sample`）のあいだは、全ページに「表示確認用の架空のカード」の注意書きと `noindex` が付く。
+
+## カードの承認から公開まで（運用手順）
+
+1. Notion の情報ソース管理DB で、カードの項目（カード見出し〜スラッグ）を埋める。
+2. 内容を確認し、**カード状態** を「承認済み」にし、**メディア掲載** にチェックを入れる。どちらか片方だけでは公開されない。
+3. 翌朝 6:00 のビルドで公開される。急ぐときは GitHub の「Actions」→「ビルドと公開」→「Run workflow」。
+4. 公開をやめたいときは、メディア掲載のチェックを外す（または カード状態 を戻す）。次のビルドでページが消える。
+5. 修正したいときは、Notion を直して次のビルドを待つ（または手動実行）。
+
+補足
+- **掲載日** が空のときは、初めて公開した日の日付が入り、その後も変わらない。
+- **スラッグ** は半角の英小文字・数字・ハイフン（例：`nordic-metal-lighting`）。空や不正な値ならページ ID の先頭8桁になる。公開後に変えると URL が変わるので注意。
+- タグのページ（`/tags/…`）は、カードが2件以上ある分類だけ作る（`src/lib/cards.ts` の `MIN_TAG_CARDS`）。
+- 項目名を変えたときは `scripts/card-rules.mjs` の `FIELDS` も合わせる。合っていないと取得を止めて報告する。
+
+## 手で更新するファイル
+
+| ファイル | 中身 |
+| --- | --- |
+| `data/events.yaml` | 海外デザインウィーク・アワードのカレンダー。日程が決まったら `dates` に書く |
+| `data/features.yaml` | 特集（月1本）。書き方はファイル内の例を参照 |
+| `src/lib/site.ts` | 副題・説明文・運営会社・問い合わせ先などのリンク |
+| `public/og.png` | 共通の OGP 画像（文字だけの仮）。`python3 scripts/make-og.py <フォント> 0 public/og.png` で作り直せる |
+
+## 初回設定（代表が行う）
+
+1. **Notion の連携**：https://www.notion.so/profile/integrations で「内部インテグレーション」を作り、権限は「コンテンツを読み取る」だけにする。情報ソース管理DB の「…」→「接続」で、その連携だけを追加する。
+2. **GitHub Secrets**：リポジトリの Settings → Secrets and variables → Actions → New repository secret
+   - `NOTION_TOKEN`：上の連携のトークン（チャットや Issue に貼らない）
+   - `NOTION_DATA_SOURCE_ID`：情報ソース管理DB のデータソース ID（`41c6e752-9730-8162-afd8-000b126ab1b2`）
+3. **DNS（ロリポップ）**：`media` の CNAME レコードを `kikakutodesign-ctrl.github.io` に向ける。
+4. **GitHub Pages**：Settings → Pages → Custom domain に `media.okunote.tokyo` を入れ、DNS の確認が済んだら「Enforce HTTPS」にチェック。
+5. 独自ドメインが有効になるまで `https://kikakutodesign-ctrl.github.io/sotonote/` で確かめたいときは、Settings → Secrets and variables → Actions → Variables に `SITE_URL=https://kikakutodesign-ctrl.github.io` と `BASE_PATH=/sotonote` を入れる。独自ドメインが有効になったら、この2つを消す。
+
+## ドメインの移し方（例：sotonote.jp へ）
+
+URL の構造（`/cards/スラッグ/` など）はドメインに依存しないので、変えるのは次の3つだけ。
+
+1. 新しいドメインの DNS を GitHub Pages に向ける（サブドメインなら CNAME、ルートドメインなら A レコード 185.199.108.153〜185.199.111.153）。
+2. `public/CNAME` を新しいドメインに書き換え、リポジトリ変数 `SITE_URL` を `https://新しいドメイン` にする（または `astro.config.mjs` の既定値を変える）。
+3. Settings → Pages の Custom domain を新しいドメインにする。
+4. 旧ドメイン（media.okunote.tokyo）からの転送：GitHub Pages は1リポジトリ1ドメインのため、旧ドメインには別の小さなリポジトリ（各ページで新ドメインへ移す `meta refresh` と `canonical` を出すもの）を置くか、DNS 側の転送機能を使う。Google Search Console で「アドレス変更」も行う。
+
+## 開発
+
+```bash
+npm ci
+npm run dev          # http://localhost:4321
+npm test             # 公開条件のテスト
+npm run build        # data/cards.json からビルド
+NOTION_TOKEN=... NOTION_DATA_SOURCE_ID=... npm run fetch:notion   # 手元で取得（トークンは .env などに置き、コミットしない）
+```
+
+## 作らないもの
+
+CMS・管理画面、コメント欄、会員登録、広告枠、承認前カードのプレビュー公開。
+
+運営：株式会社オクノテ（https://okunote.tokyo/）

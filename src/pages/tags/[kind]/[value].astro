@@ -1,0 +1,28 @@
+---
+import Base from '../../../layouts/Base.astro';
+import CardItem from '../../../components/CardItem.astro';
+import { TAG_KINDS, tagValues, cardsWithTag, MIN_TAG_CARDS, type TagKind } from '../../../lib/cards';
+import { SITE, href } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return TAG_KINDS.flatMap((k) =>
+    tagValues(k.key)
+      .filter((v) => v.count >= MIN_TAG_CARDS)
+      .map((v) => ({ params: { kind: k.key, value: v.value }, props: { kind: k.key, label: k.label, value: v.value } })),
+  );
+}
+
+const { kind, label, value } = Astro.props as { kind: TagKind; label: string; value: string };
+const list = cardsWithTag(kind, value);
+const title = `${value}の海外事例`;
+const description = `${label}「${value}」に関わる海外のものづくり事例を、日本の中小製造業・町工場・産地の視点で読み替えたカード ${list.length} 件。`;
+---
+<Base title={title} description={description}>
+  <nav class="crumbs" aria-label="パンくず">
+    <a href={href('/')}>{SITE.name}</a> › <a href={href('/cards/')}>カード一覧</a> › {label}
+  </nav>
+  <h1>{title}<span class="h1-sub">{label}：{list.length}件</span></h1>
+  <p>{description}</p>
+  <div class="card-grid">{list.map((c) => <CardItem card={c} headingLevel={2} />)}</div>
+  <p class="more"><a href={href('/cards/')}>ほかの分類から探す</a></p>
+</Base>

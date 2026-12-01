@@ -1,0 +1,32 @@
+export const SITE = {
+  name: 'ソトノテ',
+  tagline: '海外のものづくり事例を、日本の町工場・産地の言葉で',
+  description:
+    '海外のものづくり・工芸・デザインの事例を、日本の中小製造業・町工場・産地の言葉で読み替えて紹介する事例メディア。1事例を1枚のカードにまとめ、自社に当てはめる問いを添えます。',
+  publisher: {
+    name: '株式会社オクノテ',
+    url: 'https://okunote.tokyo/',
+  },
+  contactUrl: 'https://okunote.tokyo/contact/',
+  columnUrl: 'https://okunote.tokyo/column/',
+  newsletterUrl: 'https://news.okunote.tokyo/',
+  lang: 'ja',
+};
+
+/** base（仮公開時の /sotonote/ など）を前に付けた内部リンク */
+export function href(path: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const p = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${p}`;
+}
+
+/** 正規 URL（canonical・RSS・サイトマップ用） */
+export function absolute(path: string, site: URL | undefined): string {
+  return new URL(href(path), site ?? 'https://media.okunote.tokyo').toString();
+}
+
+export function formatDate(iso: string): string {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  if (!y) return '';
+  return `${y}年${m}月${d}日`;
+}

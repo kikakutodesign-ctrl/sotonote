@@ -1,0 +1,37 @@
+---
+// 改行区切りのテキストを段落にし、URL はリンクにする。
+// 「起点：」などの小見出しで始まる行は、定義リストにする。
+interface Props {
+  text: string;
+  labels?: string[];
+}
+const { text, labels = [] } = Astro.props;
+
+const URL_RE = /(https?:\/\/[^\s<>「」（）()]+)/g;
+const split = (line: string) => line.split(URL_RE).map((part, i) => ({ part, isUrl: i % 2 === 1 }));
+
+const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+const labelRe = labels.length ? new RegExp(`^(${labels.join('|')})[：:]\\s*`) : null;
+const items = lines.map((line) => {
+  const m = labelRe ? line.match(labelRe) : null;
+  return m ? { label: m[1], body: line.slice(m[0].length) } : { label: '', body: line };
+});
+const allLabeled = items.length > 0 && items.every((i) => i.label);
+---
+{allLabeled ? (
+  <dl class="breakdown">
+    {items.map((i) => (
+      <div>
+        <dt>{i.label}</dt>
+        <dd>{split(i.body).map((s) => (s.isUrl ? <a href={s.part} rel="noopener">{s.part}</a> : s.part))}</dd>
+      </div>
+    ))}
+  </dl>
+) : (
+  items.map((i) => (
+    <p>
+      {i.label && <strong>{i.label}：</strong>}
+      {split(i.body).map((s) => (s.isUrl ? <a href={s.part} rel="noopener">{s.part}</a> : s.part))}
+    </p>
+  ))
+)}

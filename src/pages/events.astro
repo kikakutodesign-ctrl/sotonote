@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { events } from '../lib/data';
+const list = events();
+const months = [...new Set(list.map((e) => e.month))];
+---
+<Base title="海外デザインウィーク・アワードの年間カレンダー" description="ミラノ・デザインウィーク、London Design Festival、Dutch Design Week など、海外のデザインウィーク・見本市・アワードの開催時期の目安。">
+  <h1>海外デザインウィーク・アワードの年間カレンダー</h1>
+  <p>海外の事例が多く発表される催しを、開催月の目安で並べています。日程は年ごとに変わるため、出張や出展を検討するときは必ず公式サイトで確認してください。</p>
+  {months.map((m) => (
+    <section class="month" aria-labelledby={`m${m}`}>
+      <h2 id={`m${m}`}>{m}月</h2>
+      <ul class="event-list">
+        {list.filter((e) => e.month === m).map((e) => (
+          <li>
+            <a href={e.url} rel="noopener">{e.name}</a>
+            <span class="pill">{e.kind}</span>
+            <span class="event-date">{e.dates || `例年${e.month}月ごろ`}</span>
+            {e.note && <span class="note">{e.note}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>

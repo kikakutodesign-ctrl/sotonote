@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { features } from '../../lib/data';
+import { href, formatDate } from '../../lib/site';
+const list = features();
+---
+<Base title="特集" description="複数の海外事例をつないで読む、月1本の特集。">
+  <h1>特集</h1>
+  <p>月に1本、いくつかの事例をつないで、ひとつの問いを掘り下げます。</p>
+  {list.length ? (
+    <ul class="feature-list">
+      {list.map((f) => (
+        <li>
+          <h2><a href={href(`/features/${f.slug}/`)}>{f.title}</a></h2>
+          {f.lead && <p>{f.lead}</p>}
+          <p class="date"><time datetime={f.date}>{formatDate(f.date)}</time></p>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="empty">最初の特集を準備しています。公開したら、メルマガと RSS でお知らせします。</p>
+  )}
+</Base>

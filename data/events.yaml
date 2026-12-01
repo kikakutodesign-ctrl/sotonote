@@ -1,0 +1,56 @@
+# 海外デザインウィーク・アワードの年間カレンダー。手で更新する。
+# month: 例年の開催月（1〜12）。dates: 決まったら「2027-04-13〜04-18」のように書く（空なら「例年◯月」と表示）。
+# 時期は年によって変わるため、正確な日程は必ず公式サイトで確認してから dates を入れる。
+- name: Maison&Objet（パリ）
+  kind: 見本市
+  month: 1
+  dates: ""
+  url: https://www.maison-objet.com/
+  note: 1月と9月の年2回
+- name: Stockholm Design Week
+  kind: デザインウィーク
+  month: 2
+  dates: ""
+  url: https://www.stockholmdesignweek.com/
+- name: Ambiente（フランクフルト）
+  kind: 見本市
+  month: 2
+  dates: ""
+  url: https://ambiente.messefrankfurt.com/
+- name: iF Design Award
+  kind: アワード
+  month: 4
+  dates: ""
+  url: https://ifdesign.com/
+  note: 結果発表の時期の目安
+- name: ミラノ・デザインウィーク（Salone del Mobile.Milano）
+  kind: デザインウィーク
+  month: 4
+  dates: ""
+  url: https://www.salonemilano.it/
+- name: 3daysofdesign（コペンハーゲン）
+  kind: デザインウィーク
+  month: 6
+  dates: ""
+  url: https://www.3daysofdesign.dk/
+- name: "Red Dot Award: Product Design"
+  kind: アワード
+  month: 6
+  dates: ""
+  url: https://www.red-dot.org/
+  note: 授賞式の時期の目安
+- name: London Design Festival
+  kind: デザインウィーク
+  month: 9
+  dates: ""
+  url: https://www.londondesignfestival.com/
+- name: Dutch Design Week（アイントホーフェン）
+  kind: デザインウィーク
+  month: 10
+  dates: ""
+  url: https://ddw.nl/
+- name: Design Miami
+  kind: 見本市
+  month: 12
+  dates: ""
+  url: https://www.designmiami.com/

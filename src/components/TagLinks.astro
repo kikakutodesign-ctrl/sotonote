@@ -1,0 +1,17 @@
+---
+import { hasTagPage, tagPath, type TagKind } from '../lib/cards';
+import { href } from '../lib/site';
+
+interface Props {
+  kind: TagKind;
+  values: string[];
+}
+const { kind, values } = Astro.props;
+---
+{values.map((v) =>
+  hasTagPage(kind, v) ? (
+    <a class="pill pill-link" href={href(tagPath(kind, v))}>{v}</a>
+  ) : (
+    <span class="pill">{v}</span>
+  ),
+)}

@@ -1,0 +1,89 @@
+import raw from '../../data/cards.json';
+import { isPublishable } from '../../scripts/card-rules.mjs';
+
+export interface Card {
+  id: string;
+  slug: string;
+  title: string;
+  caseName: string;
+  region: string;
+  industries: string[];
+  materials: string[];
+  themes: string[];
+  schemes: string[];
+  breakdown: string;
+  application: string;
+  domestic: string;
+  domesticLinks: string[];
+  questions: string[];
+  sourceUrl: string;
+  primaryUrl: string;
+  status: string;
+  published: boolean;
+  testData?: boolean;
+  date: string;
+}
+
+export const DATA_SOURCE: string = (raw as { source?: string }).source ?? 'none';
+/** サンプルデータのときは検索に載せない */
+export const IS_SAMPLE = DATA_SOURCE !== 'notion';
+
+const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+
+// キャッシュがどこから来たものでも、公開条件を満たさないカードは必ず落とす
+export const cards: Card[] = ((raw as { cards: Card[] }).cards || [])
+  .filter(isPublishable)
+  .map((c) => ({ ...c, date: c.date || today }))
+  .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug)));
+
+export const TAG_KINDS = [
+  { key: 'region', label: '国・地域', pick: (c: Card) => (c.region ? [c.region] : []) },
+  { key: 'industry', label: '業種', pick: (c: Card) => c.industries },
+  { key: 'material', label: '素材・技術', pick: (c: Card) => c.materials },
+  { key: 'theme', label: 'テーマ', pick: (c: Card) => c.themes },
+  { key: 'scheme', label: '座組', pick: (c: Card) => c.schemes },
+] as const;
+
+export type TagKind = (typeof TAG_KINDS)[number]['key'];
+
+/** 公開数が少ないうちは、2件以上あるタグだけページを作る */
+export const MIN_TAG_CARDS = 2;
+
+export const THEMES = ['自社ブランド', '新商品開発', '販路開拓', '産地ブランディング', '技能継承', 'サーキュラー', 'デザイン経営'];
+
+export function tagValues(kind: TagKind) {
+  const def = TAG_KINDS.find((k) => k.key === kind)!;
+  const counts = new Map<string, number>();
+  for (const c of cards) for (const v of def.pick(c)) counts.set(v, (counts.get(v) || 0) + 1);
+  return [...counts.entries()].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, 'ja'));
+}
+
+export function cardsWithTag(kind: TagKind, value: string) {
+  const def = TAG_KINDS.find((k) => k.key === kind)!;
+  return cards.filter((c) => def.pick(c).includes(value));
+}
+
+export function hasTagPage(kind: TagKind, value: string) {
+  return cardsWithTag(kind, value).length >= MIN_TAG_CARDS;
+}
+
+export function tagPath(kind: TagKind, value: string) {
+  return `/tags/${kind}/${encodeURIComponent(value)}/`;
+}
+
+/** 同じテーマか座組を持つカードを、重なりの多い順に3件 */
+export function relatedCards(card: Card, n = 3) {
+  const keys = new Set([...card.themes.map((t) => `t:${t}`), ...card.schemes.map((s) => `s:${s}`)]);
+  return cards
+    .filter((c) => c.id !== card.id)
+    .map((c) => ({ c, score: [...c.themes.map((t) => `t:${t}`), ...c.schemes.map((s) => `s:${s}`)].filter((k) => keys.has(k)).length }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || (a.c.date < b.c.date ? 1 : -1))
+    .slice(0, n)
+    .map((x) => x.c);
+}
+
+export function excerpt(card: Card, len = 90) {
+  const text = card.application.replace(/\s+/g, ' ').trim();
+  return text.length > len ? `${text.slice(0, len)}…` : text;
+}

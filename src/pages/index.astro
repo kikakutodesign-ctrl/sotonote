@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import CardItem from '../components/CardItem.astro';
+import { cards, THEMES, hasTagPage, tagPath, cardsWithTag } from '../lib/cards';
+import { features } from '../lib/data';
+import { SITE, href, absolute, formatDate } from '../lib/site';
+
+const latest = cards.slice(0, 12);
+const feature = features()[0];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  url: absolute('/', Astro.site),
+  inLanguage: 'ja',
+  publisher: { '@type': 'Organization', name: SITE.publisher.name, url: SITE.publisher.url },
+};
+---
+<Base jsonLd={jsonLd}>
+  <section class="hero">
+    <h1 class="hero-title">{SITE.tagline}</h1>
+    <p class="lead">
+      海外の工房・メーカー・産地の取り組みを、1事例1枚のカードにまとめています。何が起点で、誰と組み、どこで変わったのか。日本の中小製造業に置き換えると何ができるのか。自社に当てはめる問いを添えてお届けします。
+    </p>
+  </section>
+
+  <section aria-labelledby="latest">
+    <h2 id="latest">新着のカード</h2>
+    {latest.length ? (
+      <div class="card-grid">{latest.map((c) => <CardItem card={c} />)}</div>
+    ) : (
+      <p>公開中のカードはまだありません。</p>
+    )}
+    <p class="more"><a href={href('/cards/')}>カードをすべて見る（{cards.length}件）</a></p>
+  </section>
+
+  <section aria-labelledby="themes">
+    <h2 id="themes">テーマから探す</h2>
+    <ul class="theme-list">
+      {THEMES.map((t) => {
+        const n = cardsWithTag('theme', t).length;
+        const to = hasTagPage('theme', t) ? tagPath('theme', t) : `/cards/?theme=${encodeURIComponent(t)}`;
+        return (
+          <li>
+            {n > 0 ? <a href={href(to)}>{t}<span class="count">{n}件</span></a> : <span class="muted">{t}<span class="count">準備中</span></span>}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <section aria-labelledby="feature">
+    <h2 id="feature">特集</h2>
+    {feature ? (
+      <article class="feature-teaser">
+        <h3><a href={href(`/features/${feature.slug}/`)}>{feature.title}</a></h3>
+        {feature.lead && <p>{feature.lead}</p>}
+        <p class="date"><time datetime={feature.date}>{formatDate(feature.date)}</time></p>
+      </article>
+    ) : (
+      <p>月に1本、複数の事例をつないで読む特集を準備しています。</p>
+    )}
+  </section>
+</Base>

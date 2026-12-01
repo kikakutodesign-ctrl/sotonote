@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import CardItem from '../../components/CardItem.astro';
+import { cards, TAG_KINDS, tagValues, hasTagPage, tagPath } from '../../lib/cards';
+import { href } from '../../lib/site';
+
+const facets = TAG_KINDS.map((k) => ({ ...k, values: tagValues(k.key) }));
+---
+<Base title="カード一覧" description="海外のものづくり事例カードの一覧。国・地域、業種、素材・技術、テーマ、座組で絞り込めます。">
+  <h1>カード一覧</h1>
+  <p>公開中のカードは {cards.length} 件です。新しい順に並んでいます。</p>
+
+  <form class="filters" id="filters" hidden aria-label="カードの絞り込み">
+    {facets.map((f) => (
+      <label>
+        <span>{f.label}</span>
+        <select name={f.key}>
+          <option value="">すべて</option>
+          {f.values.map((v) => <option value={v.value}>{v.value}（{v.count}）</option>)}
+        </select>
+      </label>
+    ))}
+    <button type="reset">条件をクリア</button>
+  </form>
+  <p class="filter-status" id="filter-status" aria-live="polite"></p>
+
+  <div class="card-grid" id="card-list">{cards.map((c) => <CardItem card={c} headingLevel={2} />)}</div>
+
+  <section class="tag-index" aria-labelledby="tag-index">
+    <h2 id="tag-index">分類から探す</h2>
+    {facets.map((f) => (
+      <div>
+        <h3>{f.label}</h3>
+        <p class="pill-row">
+          {f.values.map((v) =>
+            hasTagPage(f.key, v.value) ? <a class="pill pill-link" href={href(tagPath(f.key, v.value))}>{v.value}（{v.count}）</a> : <span class="pill">{v.value}（{v.count}）</span>,
+          )}
+        </p>
+      </div>
+    ))}
+  </section>
+</Base>
+
+<script>
+  // JavaScript が無くても一覧は読める。ここでは絞り込みを足すだけ。
+  const form = document.getElementById('filters') as HTMLFormElement;
+  const status = document.getElementById('filter-status')!;
+  const items = [...document.querySelectorAll<HTMLElement>('#card-list .card-item')];
+  const keys = ['region', 'industry', 'material', 'theme', 'scheme'];
+
+  function apply() {
+    const data = new FormData(form);
+    let shown = 0;
+    for (const el of items) {
+      const ok = keys.every((k) => {
+        const v = String(data.get(k) || '');
+        return !v || (el.dataset[k] || '').split('|').includes(v);
+      });
+      el.hidden = !ok;
+      if (ok) shown++;
+    }
+    const active = keys.some((k) => data.get(k));
+    status.textContent = active ? `${shown}件が該当します` : '';
+    const params = new URLSearchParams();
+    for (const k of keys) if (data.get(k)) params.set(k, String(data.get(k)));
+    history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
+  }
+
+  const params = new URLSearchParams(location.search);
+  for (const k of keys) {
+    const sel = form.elements.namedItem(k) as HTMLSelectElement | null;
+    const v = params.get(k);
+    if (sel && v && [...sel.options].some((o) => o.value === v)) sel.value = v;
+  }
+  form.hidden = false;
+  form.addEventListener('change', apply);
+  form.addEventListener('reset', () => setTimeout(apply));
+  apply();
+</script>

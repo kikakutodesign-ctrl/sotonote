@@ -1,0 +1,20 @@
+{
+  "name": "sotonote",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "fetch:notion": "node scripts/fetch-notion.mjs",
+    "build": "astro build",
+    "build:full": "node scripts/fetch-notion.mjs && astro build",
+    "preview": "astro preview",
+    "test": "node --test scripts/*.test.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.4.13",
+    "js-yaml": "^4.3.2"
+  }
+}
