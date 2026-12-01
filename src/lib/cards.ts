@@ -1,4 +1,5 @@
-import raw from '../../data/cards.json';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { isPublishable } from '../../scripts/card-rules.mjs';
 
 export interface Card {
@@ -24,6 +25,10 @@ export interface Card {
   date: string;
 }
 
+// SOTONOTE_SAMPLE=1 は手元の表示確認用。GitHub Actions では設定しない。
+const file = process.env.SOTONOTE_SAMPLE === '1' ? 'sample-cards.json' : 'cards.json';
+const raw = JSON.parse(readFileSync(join(process.cwd(), 'data', file), 'utf8'));
+
 export const DATA_SOURCE: string = (raw as { source?: string }).source ?? 'none';
 /** サンプルデータのときは検索に載せない */
 export const IS_SAMPLE = DATA_SOURCE !== 'notion';
@@ -48,6 +53,9 @@ export type TagKind = (typeof TAG_KINDS)[number]['key'];
 
 /** 公開数が少ないうちは、2件以上あるタグだけページを作る */
 export const MIN_TAG_CARDS = 2;
+
+// メニューに出す国・地域（Notion の選択肢と同じ順）
+export const REGIONS = ['イタリア', '北欧', 'ドイツ', 'イギリス', 'フランス', 'オランダ', 'スペイン', 'アメリカ', '台湾', '韓国'];
 
 export const THEMES = ['自社ブランド', '新商品開発', '販路開拓', '産地ブランディング', '技能継承', 'サーキュラー', 'デザイン経営'];
 
@@ -86,4 +94,19 @@ export function relatedCards(card: Card, n = 3) {
 export function excerpt(card: Card, len = 90) {
   const text = card.application.replace(/\s+/g, ' ').trim();
   return text.length > len ? `${text.slice(0, len)}…` : text;
+}
+
+/** 掲載から14日以内なら「新着」 */
+export function isNew(card: Card, days = 14) {
+  const diff = (Date.parse(today) - Date.parse(card.date)) / 86_400_000;
+  return diff >= 0 && diff <= days;
+}
+
+/** 一覧で開くときのリンク（タグページがあればそちら、無ければ絞り込み付きの一覧） */
+export function browsePath(kind: TagKind, value: string) {
+  return hasTagPage(kind, value) ? tagPath(kind, value) : `/cards/?${kind}=${encodeURIComponent(value)}`;
+}
+
+export function countWith(kind: TagKind, value: string) {
+  return cardsWithTag(kind, value).length;
 }

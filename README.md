@@ -59,11 +59,22 @@ URL の構造（`/cards/スラッグ/` など）はドメインに依存しな�
 3. Settings → Pages の Custom domain を新しいドメインにする。
 4. 旧ドメイン（media.okunote.tokyo）からの転送：GitHub Pages は1リポジトリ1ドメインのため、旧ドメインには別の小さなリポジトリ（各ページで新ドメインへ移す `meta refresh` と `canonical` を出すもの）を置くか、DNS 側の転送機能を使う。Google Search Console で「アドレス変更」も行う。
 
+## 画面のつくり（12/2 改訂）
+
+- ヘッダー：「記事の種類」「テーマ」「エリア」の3軸メニューと、常に見えるメルマガ登録ボタン。
+- `/cards/`：一覧の上に5つの分類と並び順をまとめた絞り込みバー。条件は URL（`?theme=自社ブランド` など）に残るので共有できる。JavaScript がなくても `/tags/` と各タグページで同じ結果が見られる。
+- `/tags/`：3軸（記事の種類・トピック・エリア）でまとめた分類の一覧。
+- `/events/`：種類・都市・開催月で絞り込める。今月から順に並ぶ。`data/events.yaml` の `kind`（デザインウィーク／見本市／アワード）・`city`・`country` を使う。
+- メルマガ：トップのヒーロー直下、各カードの末尾、全ページのフッター上。
+- 相談窓口（リサーチ・視察の下調べ・研修）：各カードの末尾と `/about/#consult`。中身は `src/components/ConsultBox.astro`。
+- 将来「深掘り／速報」の2段にするときは、Notion に「カード種別」を足し、`scripts/card-rules.mjs` と `CardItem.astro` に項目を足す。
+
 ## 開発
 
 ```bash
 npm ci
 npm run dev          # http://localhost:4321
+SOTONOTE_SAMPLE=1 npm run dev   # 架空のサンプルカード（data/sample-cards.json）で表示を確かめる。本番では使わない
 npm test             # 公開条件のテスト
 npm run build        # data/cards.json からビルド
 NOTION_TOKEN=... NOTION_DATA_SOURCE_ID=... npm run fetch:notion   # 手元で取得（トークンは .env などに置き、コミットしない）

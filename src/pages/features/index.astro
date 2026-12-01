@@ -3,21 +3,30 @@ import Base from '../../layouts/Base.astro';
 import { features } from '../../lib/data';
 import { href, formatDate } from '../../lib/site';
 const list = features();
+const total = list.length;
 ---
-<Base title="特集" description="複数の海外事例をつないで読む、月1本の特集。">
-  <h1>特集</h1>
-  <p>月に1本、いくつかの事例をつないで、ひとつの問いを掘り下げます。</p>
-  {list.length ? (
-    <ul class="feature-list">
-      {list.map((f) => (
-        <li>
-          <h2><a href={href(`/features/${f.slug}/`)}>{f.title}</a></h2>
-          {f.lead && <p>{f.lead}</p>}
-          <p class="date"><time datetime={f.date}>{formatDate(f.date)}</time></p>
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <p class="empty">最初の特集を準備しています。公開したら、メルマガと RSS でお知らせします。</p>
-  )}
+<Base title="特集" description="いくつかの海外事例をつないで読む、月1本の特集。">
+  <div class="wrap page">
+    <header class="page-head">
+      <p class="kicker">記事の種類：特集</p>
+      <h1>特集</h1>
+      <p class="page-lead">月に1本、いくつかの事例をつないで、ひとつの問いを掘り下げます。号ごとにまとめて読めます。</p>
+    </header>
+    {list.length ? (
+      <ol class="issue-list" reversed>
+        {list.map((f, i) => (
+          <li>
+            <p class="issue-no">No.{String(total - i).padStart(2, '0')}<span><time datetime={f.date}>{formatDate(f.date)}</time></span></p>
+            <h2><a href={href(`/features/${f.slug}/`)}>{f.title}</a></h2>
+            {f.lead && <p>{f.lead}</p>}
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <div class="issue-empty">
+        <p class="issue-no">No.01</p>
+        <p>最初の特集を準備しています。公開したら、メルマガと RSS でお知らせします。</p>
+      </div>
+    )}
+  </div>
 </Base>

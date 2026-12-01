@@ -1,28 +1,35 @@
 ---
 import type { Card } from '../lib/cards';
-import { excerpt } from '../lib/cards';
+import { excerpt, isNew } from '../lib/cards';
 import { href, formatDate } from '../lib/site';
 
 interface Props {
   card: Card;
   headingLevel?: 2 | 3;
+  lead?: boolean;
 }
-const { card, headingLevel = 3 } = Astro.props;
+const { card, headingLevel = 3, lead = false } = Astro.props;
 const H = `h${headingLevel}` as 'h2' | 'h3';
+const fresh = isNew(card);
 ---
 <article
-  class="card-item"
+  class:list={['card-item', { 'card-item-lead': lead }]}
   data-region={card.region}
   data-industry={card.industries.join('|')}
   data-material={card.materials.join('|')}
   data-theme={card.themes.join('|')}
   data-scheme={card.schemes.join('|')}
+  data-date={card.date}
 >
-  <p class="meta">
-    <span class="pill">{card.region}</span>
-    {card.industries.slice(0, 2).map((v) => <span class="pill pill-sub">{v}</span>)}
+  <p class="card-kicker">
+    {fresh && <span class="badge-new">新着</span>}
+    <span>{card.region}</span>
+    {card.industries.length > 0 && <span>{card.industries.slice(0, 2).join('・')}</span>}
   </p>
   <H class="card-title"><a href={href(`/cards/${card.slug}/`)}>{card.title}</a></H>
-  <p class="excerpt">{excerpt(card)}</p>
-  <p class="date"><time datetime={card.date}>{formatDate(card.date)}</time></p>
+  <p class="excerpt">{excerpt(card, lead ? 150 : 80)}</p>
+  <p class="card-foot">
+    <time datetime={card.date}>{formatDate(card.date)}</time>
+    {card.themes[0] && <span>{card.themes.slice(0, 2).join('・')}</span>}
+  </p>
 </article>

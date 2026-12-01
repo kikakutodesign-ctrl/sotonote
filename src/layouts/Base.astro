@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
+import NewsletterBox from '../components/NewsletterBox.astro';
 import { SITE, href, absolute } from '../lib/site';
-import { IS_SAMPLE, cards } from '../lib/cards';
+import { IS_SAMPLE, cards, THEMES, REGIONS, browsePath, countWith } from '../lib/cards';
 
 // サンプルのとき・カードが0件のとき・仮公開先（BASE_PATH 付き）のときは検索に載せない
 const hideFromSearch = IS_SAMPLE || cards.length === 0 || import.meta.env.BASE_URL !== '/';
@@ -12,19 +13,25 @@ interface Props {
   type?: 'website' | 'article';
   jsonLd?: Record<string, unknown>;
   noindex?: boolean;
+  /** フッター直前のメルマガ枠を出すか（ページ内に別の枠があるときは false） */
+  footerNewsletter?: boolean;
 }
 
-const { title, description = SITE.description, type = 'website', jsonLd, noindex = false } = Astro.props;
+const { title, description = SITE.description, type = 'website', jsonLd, noindex = false, footerNewsletter = true } = Astro.props;
 const fullTitle = title ? `${title}｜${SITE.name}` : `${SITE.name}｜${SITE.tagline}`;
 const canonical = absolute(Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), ''), Astro.site);
 const ogImage = absolute('/og.png', Astro.site);
 const path = Astro.url.pathname;
-const nav = [
-  { to: '/cards/', label: 'カード一覧' },
-  { to: '/features/', label: '特集' },
-  { to: '/events/', label: 'カレンダー' },
-  { to: '/about/', label: 'このメディアについて' },
+const current = (to: string) => (path.startsWith(href(to)) ? 'page' : undefined);
+
+// メニュー：「記事の種類」「テーマ」「エリア」の3軸で並べる
+const kinds = [
+  { to: '/cards/', label: '事例カード', note: `${cards.length}件` },
+  { to: '/features/', label: '特集', note: '月1本' },
+  { to: '/events/', label: 'イベントカレンダー', note: 'デザインウィーク・見本市・賞' },
 ];
+const themes = THEMES.map((t) => ({ to: browsePath('theme', t), label: t, n: countWith('theme', t) }));
+const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r, n: countWith('region', r) }));
 ---
 <!doctype html>
 <html lang="ja">
@@ -43,47 +50,104 @@ const nav = [
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content="ja_JP" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f7f5ef" />
+    <meta name="theme-color" content="#f6f4ee" />
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name}（RSS）`} href={href('/feed.xml')} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@600&display=swap" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
     <a class="skip" href="#main">本文へ移動</a>
     <header class="site-header">
-      <div class="wrap header-inner">
-        <a class="logo" href={href('/')} aria-label={`${SITE.name} トップへ`}>{SITE.name}</a>
-        <nav aria-label="メイン">
-          <ul>
-            {nav.map((n) => (
-              <li><a href={href(n.to)} aria-current={path.startsWith(href(n.to)) ? 'page' : undefined}>{n.label}</a></li>
-            ))}
-          </ul>
-        </nav>
+      <div class="wrap header-top">
+        <a class="logo" href={href('/')}>{SITE.name}</a>
+        <p class="header-tagline">{SITE.tagline}</p>
+        <a class="button button-small header-cta" href={SITE.newsletterUrl}>メルマガ登録</a>
       </div>
+      <nav class="wrap header-nav" aria-label="メイン">
+        <ul class="menu">
+          <li>
+            <details class="menu-group">
+              <summary>記事の種類</summary>
+              <ul class="menu-panel menu-panel-kinds">
+                {kinds.map((k) => <li><a href={href(k.to)} aria-current={current(k.to)}>{k.label}<span>{k.note}</span></a></li>)}
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details class="menu-group">
+              <summary>テーマ</summary>
+              <ul class="menu-panel">
+                {themes.map((t) => <li><a href={href(t.to)}>{t.label}<span>{t.n}件</span></a></li>)}
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details class="menu-group">
+              <summary>エリア</summary>
+              <ul class="menu-panel">
+                {regions.map((r) => <li><a href={href(r.to)}>{r.label}<span>{r.n}件</span></a></li>)}
+              </ul>
+            </details>
+          </li>
+          <li><a class="menu-link" href={href('/tags/')} aria-current={current('/tags/')}>すべての分類</a></li>
+          <li><a class="menu-link" href={href('/about/')} aria-current={current('/about/')}>ソトノテについて</a></li>
+        </ul>
+      </nav>
     </header>
     {IS_SAMPLE && (
       <div class="wrap">
         <p class="sample-banner" role="note">いま表示しているのは表示確認用の架空のカードです。実在の企業・事例ではありません。</p>
       </div>
     )}
-    <main id="main" class="wrap">
+    <main id="main">
       <slot />
     </main>
     <footer class="site-footer">
-      <div class="wrap">
-        <p class="footer-name">{SITE.name}<span>— {SITE.tagline}</span></p>
+      {footerNewsletter && (
+        <div class="wrap">
+          <NewsletterBox id="footer-newsletter" compact />
+        </div>
+      )}
+      <div class="wrap footer-body">
+        <div>
+          <p class="footer-logo">{SITE.name}</p>
+          <p class="footer-tagline">{SITE.tagline}</p>
+        </div>
         <ul class="footer-links">
-          <li><a href={href('/about/')}>このメディアについて・編集方針</a></li>
-          <li><a href={href('/feed.xml')}>RSS</a></li>
-          <li><a href={SITE.newsletterUrl}>メルマガ登録</a></li>
+          <li><a href={href('/cards/')}>事例カード</a></li>
+          <li><a href={href('/features/')}>特集</a></li>
+          <li><a href={href('/events/')}>イベントカレンダー</a></li>
+          <li><a href={href('/tags/')}>すべての分類</a></li>
+          <li><a href={href('/about/')}>ソトノテについて・編集方針</a></li>
+          <li><a href={href('/about/#consult')}>リサーチ・研修のご相談</a></li>
           <li><a href={SITE.contactUrl}>修正・掲載取り下げのご連絡</a></li>
+          <li><a href={href('/feed.xml')}>RSS</a></li>
         </ul>
         <p class="operator">運営：<a href={SITE.publisher.url}>{SITE.publisher.name}</a></p>
       </div>
     </footer>
+    <script>
+      // メニュー：ひとつ開いたら他を閉じる。外側のクリックと Esc で閉じる。
+      const groups = [...document.querySelectorAll<HTMLDetailsElement>('.menu-group')];
+      groups.forEach((g) =>
+        g.addEventListener('toggle', () => {
+          if (g.open) groups.forEach((o) => o !== g && (o.open = false));
+        }),
+      );
+      document.addEventListener('click', (e) => {
+        if (!(e.target as Element).closest('.menu-group')) groups.forEach((g) => (g.open = false));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const open = groups.find((g) => g.open);
+        if (open) {
+          open.open = false;
+          open.querySelector('summary')?.focus();
+        }
+      });
+    </script>
   </body>
 </html>

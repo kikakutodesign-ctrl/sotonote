@@ -1,12 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import CardItem from '../components/CardItem.astro';
-import { cards, THEMES, hasTagPage, tagPath, cardsWithTag } from '../lib/cards';
-import { features } from '../lib/data';
+import NewsletterBox from '../components/NewsletterBox.astro';
+import { cards, THEMES, REGIONS, browsePath, countWith } from '../lib/cards';
+import { features, upcomingEvents } from '../lib/data';
 import { SITE, href, absolute, formatDate } from '../lib/site';
 
 const latest = cards.slice(0, 12);
 const feature = features()[0];
+const nextEvents = upcomingEvents().slice(0, 4);
+const regions = REGIONS.filter((r) => countWith('region', r) > 0);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -17,48 +20,80 @@ const jsonLd = {
 };
 ---
 <Base jsonLd={jsonLd}>
-  <section class="hero">
-    <h1 class="hero-title">{SITE.tagline}</h1>
-    <p class="lead">
-      海外の工房・メーカー・産地の取り組みを、1事例1枚のカードにまとめています。何が起点で、誰と組み、どこで変わったのか。日本の中小製造業に置き換えると何ができるのか。自社に当てはめる問いを添えてお届けします。
-    </p>
-  </section>
+  <div class="wrap page">
+    <section class="hero">
+      <h1 class="hero-title">海外のものづくり事例を、<br class="br-pc" />日本の町工場・産地の言葉で</h1>
+      <p class="hero-lead">
+        海外の工房・メーカー・産地の取り組みを、1事例1枚のカードにまとめています。何が起点で、誰と組み、どこで変わったのか。日本の中小製造業に置き換えると何ができるのか。自社に当てはめる問いを添えてお届けします。
+      </p>
+    </section>
 
-  <section aria-labelledby="latest">
-    <h2 id="latest">新着のカード</h2>
-    {latest.length ? (
-      <div class="card-grid">{latest.map((c) => <CardItem card={c} />)}</div>
-    ) : (
-      <p>公開中のカードはまだありません。</p>
-    )}
-    <p class="more"><a href={href('/cards/')}>カードをすべて見る（{cards.length}件）</a></p>
-  </section>
+    <NewsletterBox id="top-newsletter" />
 
-  <section aria-labelledby="themes">
-    <h2 id="themes">テーマから探す</h2>
-    <ul class="theme-list">
-      {THEMES.map((t) => {
-        const n = cardsWithTag('theme', t).length;
-        const to = hasTagPage('theme', t) ? tagPath('theme', t) : `/cards/?theme=${encodeURIComponent(t)}`;
-        return (
-          <li>
-            {n > 0 ? <a href={href(to)}>{t}<span class="count">{n}件</span></a> : <span class="muted">{t}<span class="count">準備中</span></span>}
-          </li>
-        );
-      })}
-    </ul>
-  </section>
+    <section class="section" aria-labelledby="latest">
+      <div class="section-head">
+        <h2 id="latest">新着の事例カード</h2>
+        <a class="section-more" href={href('/cards/')}>すべて見る（{cards.length}件）</a>
+      </div>
+      {latest.length ? (
+        <div class="card-grid">{latest.map((c, i) => <CardItem card={c} lead={i === 0} />)}</div>
+      ) : (
+        <p class="empty">最初のカードを準備しています。公開したらメルマガでお知らせします。</p>
+      )}
+    </section>
 
-  <section aria-labelledby="feature">
-    <h2 id="feature">特集</h2>
-    {feature ? (
-      <article class="feature-teaser">
-        <h3><a href={href(`/features/${feature.slug}/`)}>{feature.title}</a></h3>
-        {feature.lead && <p>{feature.lead}</p>}
-        <p class="date"><time datetime={feature.date}>{formatDate(feature.date)}</time></p>
-      </article>
-    ) : (
-      <p>月に1本、複数の事例をつないで読む特集を準備しています。</p>
-    )}
-  </section>
+    <div class="axis-grid">
+      <section class="section" aria-labelledby="themes">
+        <h2 id="themes">テーマから探す</h2>
+        <ul class="chip-list">
+          {THEMES.map((t) => (
+            <li><a class="chip" href={href(browsePath('theme', t))}>{t}<span>{countWith('theme', t)}</span></a></li>
+          ))}
+        </ul>
+      </section>
+      <section class="section" aria-labelledby="regions">
+        <h2 id="regions">エリアから探す</h2>
+        {regions.length ? (
+          <ul class="chip-list">
+            {regions.map((r) => (
+              <li><a class="chip" href={href(browsePath('region', r))}>{r}<span>{countWith('region', r)}</span></a></li>
+            ))}
+          </ul>
+        ) : (
+          <p class="empty">カードが公開されると、国・地域の一覧がここに並びます。</p>
+        )}
+        <p class="section-more-line"><a href={href('/tags/')}>業種・素材・座組でも探す</a></p>
+      </section>
+    </div>
+
+    <div class="axis-grid">
+      <section class="section" aria-labelledby="feature">
+        <h2 id="feature">特集</h2>
+        {feature ? (
+          <article class="feature-teaser">
+            <p class="kicker">最新号</p>
+            <h3><a href={href(`/features/${feature.slug}/`)}>{feature.title}</a></h3>
+            {feature.lead && <p>{feature.lead}</p>}
+            <p class="date"><time datetime={feature.date}>{formatDate(feature.date)}</time></p>
+          </article>
+        ) : (
+          <p class="empty">月に1本、いくつかの事例をつないで読む特集を準備しています。</p>
+        )}
+      </section>
+      <section class="section" aria-labelledby="events">
+        <div class="section-head">
+          <h2 id="events">これからの海外イベント</h2>
+          <a class="section-more" href={href('/events/')}>カレンダー</a>
+        </div>
+        <ul class="mini-events">
+          {nextEvents.map((e) => (
+            <li>
+              <span class="mini-month">{e.month}月</span>
+              <span><a href={e.url} rel="noopener">{e.name}</a><small>{[e.city, e.country].filter(Boolean).join('・')}｜{e.kind}</small></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
 </Base>

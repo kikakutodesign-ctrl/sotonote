@@ -1,7 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import CardItem from '../../../components/CardItem.astro';
-import { TAG_KINDS, tagValues, cardsWithTag, MIN_TAG_CARDS, type TagKind } from '../../../lib/cards';
+import { TAG_KINDS, tagValues, cardsWithTag, MIN_TAG_CARDS, browsePath, type TagKind } from '../../../lib/cards';
 import { SITE, href } from '../../../lib/site';
 
 export function getStaticPaths() {
@@ -14,15 +14,27 @@ export function getStaticPaths() {
 
 const { kind, label, value } = Astro.props as { kind: TagKind; label: string; value: string };
 const list = cardsWithTag(kind, value);
+const siblings = tagValues(kind).filter((v) => v.value !== value);
 const title = `${value}の海外事例`;
 const description = `${label}「${value}」に関わる海外のものづくり事例を、日本の中小製造業・町工場・産地の視点で読み替えたカード ${list.length} 件。`;
 ---
 <Base title={title} description={description}>
-  <nav class="crumbs" aria-label="パンくず">
-    <a href={href('/')}>{SITE.name}</a> › <a href={href('/cards/')}>カード一覧</a> › {label}
-  </nav>
-  <h1>{title}<span class="h1-sub">{label}：{list.length}件</span></h1>
-  <p>{description}</p>
-  <div class="card-grid">{list.map((c) => <CardItem card={c} headingLevel={2} />)}</div>
-  <p class="more"><a href={href('/cards/')}>ほかの分類から探す</a></p>
+  <div class="wrap page">
+    <nav class="crumbs" aria-label="パンくず">
+      <a href={href('/')}>{SITE.name}</a><span aria-hidden="true">／</span><a href={href('/tags/')}>すべての分類</a><span aria-hidden="true">／</span>{label}
+    </nav>
+    <header class="page-head">
+      <p class="kicker">{label}</p>
+      <h1>{title}</h1>
+      <p class="page-lead">{description}</p>
+      <p><a href={href(`/cards/?${kind}=${encodeURIComponent(value)}`)}>ほかの条件と組み合わせて絞り込む</a></p>
+    </header>
+    <div class="card-grid">{list.map((c) => <CardItem card={c} headingLevel={2} />)}</div>
+    {siblings.length > 0 && (
+      <section class="section" aria-labelledby="siblings">
+        <h2 id="siblings">ほかの{label}</h2>
+        <ul class="chip-list">{siblings.map((v) => <li><a class="chip" href={href(browsePath(kind, v.value))}>{v.value}<span>{v.count}</span></a></li>)}</ul>
+      </section>
+    )}
+  </div>
 </Base>

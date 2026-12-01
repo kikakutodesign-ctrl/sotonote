@@ -61,3 +61,8 @@ test('キャッシュの全カードが公開条件を満たす', () => {
   const { cards } = JSON.parse(readFileSync(new URL('../data/cards.json', import.meta.url), 'utf8'));
   for (const c of cards) assert.equal(isPublishable(c), true, c.slug);
 });
+
+test('本番のビルドではサンプルデータを使わない', () => {
+  const wf = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  assert.equal(wf.includes('SOTONOTE_SAMPLE'), false);
+});

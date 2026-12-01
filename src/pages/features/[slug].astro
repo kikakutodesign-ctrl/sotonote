@@ -14,11 +14,12 @@ const { feature } = Astro.props as { feature: Feature };
 const picked = (feature.cards || []).map((s) => cards.find((c) => c.slug === s)).filter((c) => c !== undefined);
 ---
 <Base title={feature.title} description={feature.lead} type="article">
+  <div class="wrap page">
   <nav class="crumbs" aria-label="パンくず"><a href={href('/')}>{SITE.name}</a> › <a href={href('/features/')}>特集</a></nav>
-  <article class="card-detail">
-    <h1>{feature.title}</h1>
-    <p class="case-meta"><time datetime={feature.date}>{formatDate(feature.date)}</time></p>
-    {feature.lead && <p class="lead">{feature.lead}</p>}
+  <article class="article">
+    <h1 class="article-title">{feature.title}</h1>
+    <p class="article-meta-line"><time datetime={feature.date}>{formatDate(feature.date)}</time></p>
+    {feature.lead && <p class="article-lead">{feature.lead}</p>}
     {feature.body && <RichText text={feature.body} />}
   </article>
   {picked.length > 0 && (
@@ -27,4 +28,5 @@ const picked = (feature.cards || []).map((s) => cards.find((c) => c.slug === s))
       <div class="card-grid">{picked.map((c) => <CardItem card={c} />)}</div>
     </section>
   )}
+  </div>
 </Base>

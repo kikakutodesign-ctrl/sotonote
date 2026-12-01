@@ -1,25 +1,103 @@
 ---
 import Base from '../layouts/Base.astro';
-import { events } from '../lib/data';
-const list = events();
+import { upcomingEvents, thisMonth, EVENT_KINDS } from '../lib/data';
+
+const list = upcomingEvents();
+const now = thisMonth();
+const year = Number(new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 4));
+// 今月から12か月分の見出し（年をまたぐ月には翌年を付ける）
 const months = [...new Set(list.map((e) => e.month))];
+const yearOf = (m: number) => (m >= now ? year : year + 1);
+const cities = [...new Set(list.map((e) => e.city).filter(Boolean))].sort((a, b) => a!.localeCompare(b!, 'ja'));
+const kinds = EVENT_KINDS.filter((k) => list.some((e) => e.kind === k));
 ---
-<Base title="海外デザインウィーク・アワードの年間カレンダー" description="ミラノ・デザインウィーク、London Design Festival、Dutch Design Week など、海外のデザインウィーク・見本市・アワードの開催時期の目安。">
-  <h1>海外デザインウィーク・アワードの年間カレンダー</h1>
-  <p>海外の事例が多く発表される催しを、開催月の目安で並べています。日程は年ごとに変わるため、出張や出展を検討するときは必ず公式サイトで確認してください。</p>
-  {months.map((m) => (
-    <section class="month" aria-labelledby={`m${m}`}>
-      <h2 id={`m${m}`}>{m}月</h2>
-      <ul class="event-list">
-        {list.filter((e) => e.month === m).map((e) => (
-          <li>
-            <a href={e.url} rel="noopener">{e.name}</a>
-            <span class="pill">{e.kind}</span>
-            <span class="event-date">{e.dates || `例年${e.month}月ごろ`}</span>
-            {e.note && <span class="note">{e.note}</span>}
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
+<Base title="海外デザインウィーク・見本市・アワードの年間カレンダー" description="ミラノ・デザインウィーク、London Design Festival、Dutch Design Week など、海外のデザインウィーク・見本市・アワードの開催時期を、種類・都市・開催月で探せます。">
+  <div class="wrap page">
+    <header class="page-head">
+      <p class="kicker">記事の種類：イベントカレンダー</p>
+      <h1>海外デザインウィーク・見本市・アワードの年間カレンダー</h1>
+      <p class="page-lead">海外の事例が多く発表される催しを、今月から順に並べています。日程は年ごとに変わるため、出張や出展を考えるときは必ず公式サイトで確かめてください。</p>
+    </header>
+
+    <form class="filter-bar filters filters-events is-open" id="event-filters" aria-label="イベントの絞り込み" hidden>
+      <label>
+        <span>種類</span>
+        <select name="kind">
+          <option value="">すべて</option>
+          {kinds.map((k) => <option value={k}>{k}</option>)}
+        </select>
+      </label>
+      <label>
+        <span>都市</span>
+        <select name="city">
+          <option value="">すべて</option>
+          {cities.map((c) => <option value={c}>{c}</option>)}
+        </select>
+      </label>
+      <label>
+        <span>開催月</span>
+        <select name="month">
+          <option value="">すべて</option>
+          {months.map((m) => <option value={m}>{m}月</option>)}
+        </select>
+      </label>
+      <p class="filter-status" id="event-status" aria-live="polite"></p>
+    </form>
+
+    <div class="event-calendar" id="event-calendar">
+      {months.map((m) => (
+        <section class="event-month" data-month={m} aria-labelledby={`m${m}`}>
+          <h2 id={`m${m}`}>
+            <span class="event-month-num">{m}<small>月</small></span>
+            <span class="event-month-year">{yearOf(m)}年{m === now && <em>今月</em>}</span>
+          </h2>
+          <ul class="event-list">
+            {list.filter((e) => e.month === m).map((e) => (
+              <li class="event-item" data-kind={e.kind} data-city={e.city || ''} data-month={e.month}>
+                <p class="event-kind"><span class="pill">{e.kind}</span></p>
+                <h3><a href={e.url} rel="noopener">{e.name}</a></h3>
+                <p class="event-place">{[e.city, e.country].filter(Boolean).join('・')}</p>
+                <p class="event-date">{e.dates || `例年${e.month}月ごろ`}{e.note && <span>（{e.note}）</span>}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <p class="empty" id="event-empty" hidden>この条件に合う催しはありません。</p>
+  </div>
 </Base>
+
+<script>
+  const form = document.getElementById('event-filters') as HTMLFormElement;
+  const status = document.getElementById('event-status')!;
+  const empty = document.getElementById('event-empty')!;
+  const items = [...document.querySelectorAll<HTMLElement>('.event-item')];
+  const months = [...document.querySelectorAll<HTMLElement>('.event-month')];
+  const keys = ['kind', 'city', 'month'] as const;
+  const sel = (k: string) => form.elements.namedItem(k) as HTMLSelectElement;
+
+  function apply() {
+    let shown = 0;
+    for (const el of items) {
+      const ok = keys.every((k) => !sel(k).value || el.dataset[k] === sel(k).value);
+      el.hidden = !ok;
+      if (ok) shown++;
+    }
+    for (const m of months) m.hidden = ![...m.querySelectorAll<HTMLElement>('.event-item')].some((i) => !i.hidden);
+    const active = keys.some((k) => sel(k).value);
+    status.textContent = active ? `${shown}件が該当します` : `${items.length}件`;
+    empty.hidden = shown > 0;
+    const params = new URLSearchParams();
+    for (const k of keys) if (sel(k).value) params.set(k, sel(k).value);
+    history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
+  }
+  const params = new URLSearchParams(location.search);
+  for (const k of keys) {
+    const v = params.get(k);
+    if (v && [...sel(k).options].some((o) => o.value === v)) sel(k).value = v;
+  }
+  form.hidden = false;
+  form.addEventListener('change', apply);
+  apply();
+</script>

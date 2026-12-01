@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import { cards, TAG_KINDS, tagValues, browsePath, REGIONS, countWith } from '../../lib/cards';
+import { features, events } from '../../lib/data';
+import { href } from '../../lib/site';
+
+const topicKinds = TAG_KINDS.filter((k) => k.key !== 'region').map((k) => ({ ...k, values: tagValues(k.key) }));
+const regionValues = tagValues('region');
+const otherRegions = REGIONS.filter((r) => countWith('region', r) === 0);
+---
+<Base title="すべての分類" description="ソトノテの事例カードを、記事の種類・トピック（テーマ、座組、業種、素材・技術）・エリア（国・地域）の3つの軸から探せます。">
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>すべての分類</h1>
+      <p class="page-lead">「記事の種類」「トピック」「エリア」の3つの軸で整理しています。数字はカードの件数です。</p>
+    </header>
+
+    <section class="axis" aria-labelledby="axis-kind">
+      <h2 id="axis-kind"><span class="axis-no">1</span>記事の種類</h2>
+      <ul class="kind-list">
+        <li><a href={href('/cards/')}><strong>事例カード</strong><span>1事例を1枚に。事実の分解と、日本での読み替え</span><em>{cards.length}件</em></a></li>
+        <li><a href={href('/features/')}><strong>特集</strong><span>いくつかの事例をつないで読む、月1本の読み物</span><em>{features().length}本</em></a></li>
+        <li><a href={href('/events/')}><strong>イベントカレンダー</strong><span>海外のデザインウィーク・見本市・アワード</span><em>{events().length}件</em></a></li>
+      </ul>
+    </section>
+
+    <section class="axis" aria-labelledby="axis-topic">
+      <h2 id="axis-topic"><span class="axis-no">2</span>トピック</h2>
+      {topicKinds.map((k) => (
+        <div class="tag-group">
+          <h3>{k.label}</h3>
+          {k.values.length ? (
+            <ul class="chip-list">{k.values.map((v) => <li><a class="chip" href={href(browsePath(k.key, v.value))}>{v.value}<span>{v.count}</span></a></li>)}</ul>
+          ) : (
+            <p class="empty">カードが公開されると、ここに並びます。</p>
+          )}
+        </div>
+      ))}
+    </section>
+
+    <section class="axis" aria-labelledby="axis-area">
+      <h2 id="axis-area"><span class="axis-no">3</span>エリア</h2>
+      <div class="tag-group">
+        <h3>国・地域</h3>
+        <ul class="chip-list">
+          {regionValues.map((v) => <li><a class="chip" href={href(browsePath('region', v.value))}>{v.value}<span>{v.count}</span></a></li>)}
+          {otherRegions.map((r) => <li><span class="chip chip-muted">{r}<span>0</span></span></li>)}
+        </ul>
+      </div>
+    </section>
+  </div>
+</Base>

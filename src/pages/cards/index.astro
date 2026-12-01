@@ -1,79 +1,143 @@
 ---
 import Base from '../../layouts/Base.astro';
 import CardItem from '../../components/CardItem.astro';
-import { cards, TAG_KINDS, tagValues, hasTagPage, tagPath } from '../../lib/cards';
+import { cards, TAG_KINDS, tagValues, browsePath, isNew } from '../../lib/cards';
 import { href } from '../../lib/site';
 
 const facets = TAG_KINDS.map((k) => ({ ...k, values: tagValues(k.key) }));
+const freshCount = cards.filter((c) => isNew(c)).length;
 ---
-<Base title="カード一覧" description="海外のものづくり事例カードの一覧。国・地域、業種、素材・技術、テーマ、座組で絞り込めます。">
-  <h1>カード一覧</h1>
-  <p>公開中のカードは {cards.length} 件です。新しい順に並んでいます。</p>
+<Base title="事例カード一覧" description="海外のものづくり事例カードの一覧。国・地域、業種、素材・技術、テーマ、座組を組み合わせて絞り込めます。">
+  <div class="wrap page">
+    <header class="page-head">
+      <p class="kicker">記事の種類：事例カード</p>
+      <h1>事例カード一覧</h1>
+      <p class="page-lead">
+        公開中 <strong>{cards.length}</strong> 件{freshCount > 0 && <>（うち新着 {freshCount} 件）</>}。新しいカードから順に並んでいます。国・地域、業種、素材・技術、テーマ、座組を組み合わせて絞り込めます。
+      </p>
+    </header>
 
-  <form class="filters" id="filters" hidden aria-label="カードの絞り込み">
-    {facets.map((f) => (
-      <label>
-        <span>{f.label}</span>
-        <select name={f.key}>
-          <option value="">すべて</option>
-          {f.values.map((v) => <option value={v.value}>{v.value}（{v.count}）</option>)}
-        </select>
-      </label>
-    ))}
-    <button type="reset">条件をクリア</button>
-  </form>
-  <p class="filter-status" id="filter-status" aria-live="polite"></p>
-
-  <div class="card-grid" id="card-list">{cards.map((c) => <CardItem card={c} headingLevel={2} />)}</div>
-
-  <section class="tag-index" aria-labelledby="tag-index">
-    <h2 id="tag-index">分類から探す</h2>
-    {facets.map((f) => (
-      <div>
-        <h3>{f.label}</h3>
-        <p class="pill-row">
-          {f.values.map((v) =>
-            hasTagPage(f.key, v.value) ? <a class="pill pill-link" href={href(tagPath(f.key, v.value))}>{v.value}（{v.count}）</a> : <span class="pill">{v.value}（{v.count}）</span>,
-          )}
-        </p>
+    <div class="filter-bar" id="filter-bar" hidden>
+      <button class="filter-toggle" type="button" aria-expanded="false" aria-controls="filters">条件で絞り込む<span id="filter-count"></span></button>
+      <form class="filters" id="filters" aria-label="カードの絞り込み">
+        {facets.map((f) => (
+          <label>
+            <span>{f.label}</span>
+            <select name={f.key}>
+              <option value="">すべて</option>
+              {f.values.map((v) => <option value={v.value}>{v.value}（{v.count}）</option>)}
+            </select>
+          </label>
+        ))}
+        <label>
+          <span>並び順</span>
+          <select name="sort">
+            <option value="new">新しい順</option>
+            <option value="old">古い順</option>
+          </select>
+        </label>
+      </form>
+      <div class="filter-summary">
+        <p id="filter-status" aria-live="polite"></p>
+        <ul class="active-chips" id="active-chips"></ul>
+        <button type="button" class="link-button" id="filter-clear" hidden>すべて解除</button>
       </div>
-    ))}
-  </section>
+    </div>
+    <noscript><p class="note">絞り込みには JavaScript を使います。<a href={href('/tags/')}>分類の一覧</a>からも同じ条件のカードを開けます。</p></noscript>
+
+    <div class="card-grid" id="card-list">{cards.map((c) => <CardItem card={c} headingLevel={2} />)}</div>
+    <p class="empty" id="filter-empty" hidden>この条件に合うカードはまだありません。条件を減らすか、<a href={href('/tags/')}>分類の一覧</a>から探してください。</p>
+    {cards.length === 0 && <p class="empty">最初のカードを準備しています。</p>}
+
+    <section class="section tag-index" aria-labelledby="tag-index">
+      <h2 id="tag-index">分類から探す</h2>
+      {facets.filter((f) => f.values.length).map((f) => (
+        <div class="tag-group">
+          <h3>{f.label}</h3>
+          <ul class="chip-list">
+            {f.values.map((v) => <li><a class="chip" href={href(browsePath(f.key, v.value))}>{v.value}<span>{v.count}</span></a></li>)}
+          </ul>
+        </div>
+      ))}
+    </section>
+  </div>
 </Base>
 
 <script>
-  // JavaScript が無くても一覧は読める。ここでは絞り込みを足すだけ。
+  // JavaScript が無くても一覧は読める。ここでは絞り込み・並び替えを足すだけ。
+  const bar = document.getElementById('filter-bar')!;
   const form = document.getElementById('filters') as HTMLFormElement;
+  const toggle = bar.querySelector<HTMLButtonElement>('.filter-toggle')!;
   const status = document.getElementById('filter-status')!;
-  const items = [...document.querySelectorAll<HTMLElement>('#card-list .card-item')];
+  const chips = document.getElementById('active-chips')!;
+  const clear = document.getElementById('filter-clear') as HTMLButtonElement;
+  const empty = document.getElementById('filter-empty')!;
+  const count = document.getElementById('filter-count')!;
+  const list = document.getElementById('card-list')!;
+  const items = [...list.querySelectorAll<HTMLElement>('.card-item')];
   const keys = ['region', 'industry', 'material', 'theme', 'scheme'];
+  const labels: Record<string, string> = {};
+  for (const k of keys) labels[k] = (form.elements.namedItem(k) as HTMLSelectElement).closest('label')!.querySelector('span')!.textContent!;
+
+  const sel = (k: string) => form.elements.namedItem(k) as HTMLSelectElement;
 
   function apply() {
-    const data = new FormData(form);
     let shown = 0;
+    const active = keys.filter((k) => sel(k).value);
     for (const el of items) {
-      const ok = keys.every((k) => {
-        const v = String(data.get(k) || '');
-        return !v || (el.dataset[k] || '').split('|').includes(v);
-      });
+      const ok = active.every((k) => (el.dataset[k] || '').split('|').includes(sel(k).value));
       el.hidden = !ok;
       if (ok) shown++;
     }
-    const active = keys.some((k) => data.get(k));
-    status.textContent = active ? `${shown}件が該当します` : '';
+    const order = sel('sort').value === 'old' ? 1 : -1;
+    items
+      .slice()
+      .sort((a, b) => (a.dataset.date! < b.dataset.date! ? -order : a.dataset.date! > b.dataset.date! ? order : 0))
+      .forEach((el) => list.appendChild(el));
+
+    status.textContent = active.length ? `${shown}件が該当します` : `${items.length}件`;
+    empty.hidden = !(active.length && shown === 0);
+    clear.hidden = active.length === 0;
+    count.textContent = active.length ? `（${active.length}）` : '';
+    chips.replaceChildren(
+      ...active.map((k) => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'active-chip';
+        b.textContent = `${labels[k]}：${sel(k).value}`;
+        b.setAttribute('aria-label', `${labels[k]}「${sel(k).value}」の条件を外す`);
+        b.addEventListener('click', () => {
+          sel(k).value = '';
+          apply();
+        });
+        li.appendChild(b);
+        return li;
+      }),
+    );
+
     const params = new URLSearchParams();
-    for (const k of keys) if (data.get(k)) params.set(k, String(data.get(k)));
+    for (const k of active) params.set(k, sel(k).value);
+    if (sel('sort').value === 'old') params.set('sort', 'old');
     history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
   }
 
   const params = new URLSearchParams(location.search);
-  for (const k of keys) {
-    const sel = form.elements.namedItem(k) as HTMLSelectElement | null;
+  for (const k of [...keys, 'sort']) {
     const v = params.get(k);
-    if (sel && v && [...sel.options].some((o) => o.value === v)) sel.value = v;
+    if (v && [...sel(k).options].some((o) => o.value === v)) sel(k).value = v;
   }
-  form.hidden = false;
+  bar.hidden = false;
+  if (keys.some((k) => params.get(k))) bar.classList.add('is-open');
+  toggle.setAttribute('aria-expanded', String(bar.classList.contains('is-open')));
+  toggle.addEventListener('click', () => {
+    bar.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', String(bar.classList.contains('is-open')));
+  });
   form.addEventListener('change', apply);
-  form.addEventListener('reset', () => setTimeout(apply));
+  clear.addEventListener('click', () => {
+    keys.forEach((k) => (sel(k).value = ''));
+    apply();
+  });
   apply();
 </script>
