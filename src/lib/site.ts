@@ -9,7 +9,15 @@ export const SITE = {
   },
   contactUrl: 'https://okunote.tokyo/contact/',
   columnUrl: 'https://okunote.tokyo/column/',
-  newsletterUrl: 'https://news.okunote.tokyo/',
+  /** サイト内の登録ページ（href() を通して使う） */
+  newsletterPath: '/newsletter/',
+  /** Sendy（news.okunote.tokyo）の「ソトノテ」リスト。リスト ID は公開フォーム用の値で、秘密情報ではない */
+  sendy: {
+    subscribeAction: 'https://news.okunote.tokyo/subscribe',
+    listId: 'yGJeop8763bY763IJKfJjXPGuQ',
+  },
+  /** 特定電子メール法の表示用（メールのフッター・登録ページ） */
+  publisherAddress: '〒141-0031 東京都品川区西五反田8丁目4番13号',
   lang: 'ja',
 };
 

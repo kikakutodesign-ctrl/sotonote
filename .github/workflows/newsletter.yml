@@ -1,0 +1,55 @@
+name: ニュースレター配信
+
+on:
+  schedule:
+    - cron: '0 22 * * 4' # 毎週金曜 7:00 JST（木曜 22:00 UTC）
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'preview＝送らず中身だけ確認／draft＝Sendy に下書き／send＝送信'
+        type: choice
+        options: [preview, draft, send]
+        default: preview
+
+permissions:
+  contents: write # 送った記事の記録（data/newsletter-state.json）を保存するため
+
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+
+jobs:
+  newsletter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # 公開条件のテスト。承認されていない記事が混ざっていたら、ここで止まり送らない。
+      - run: npm test
+
+      - name: 配信
+        run: node scripts/send-newsletter.mjs
+        env:
+          MODE: ${{ github.event_name == 'schedule' && 'send' || inputs.mode }}
+          SENDY_API_KEY: ${{ secrets.SENDY_API_KEY }}
+
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('newsletter-preview.html') != ''
+        with:
+          name: newsletter-preview
+          path: newsletter-preview.html
+
+      - name: 送った記事の記録を保存
+        run: |
+          if ! git diff --quiet -- data/newsletter-state.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/newsletter-state.json
+            git commit -m "ニュースレターの送信記録を更新"
+            git pull --rebase
+            git push
+          fi

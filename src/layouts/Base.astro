@@ -64,7 +64,7 @@ const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r }));
       <div class="wrap header-top">
         <a class="logo" href={href('/')}>{SITE.name}</a>
         <p class="header-tagline">{SITE.tagline}</p>
-        <a class="button button-small header-cta" href={SITE.newsletterUrl}>ニュースレター</a>
+        <a class="button button-small header-cta" href={href(SITE.newsletterPath)}>ニュースレター</a>
       </div>
       <nav class="wrap header-nav" aria-label="メイン">
         <ul class="menu">

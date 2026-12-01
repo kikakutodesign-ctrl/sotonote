@@ -32,7 +32,7 @@ import { SITE, href } from '../lib/site';
 
       <h2>運営</h2>
       <p>運営：<a href={SITE.publisher.url}>{SITE.publisher.name}</a></p>
-      <p>新しい記事は<a href={SITE.newsletterUrl}>ニュースレター</a>と<a href={href('/feed.xml')}>RSS</a>でも届けています。</p>
+      <p>新しい記事は<a href={href(SITE.newsletterPath)}>ニュースレター</a>と<a href={href('/feed.xml')}>RSS</a>でも届けています。</p>
     </article>
 
     <div id="consult" class="after-article">

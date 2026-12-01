@@ -1,0 +1,24 @@
+---
+// Sendy の「ソトノテ」リストへの登録フォーム。JavaScript なしで動く（Sendy に POST し、Sendy がサイトの確認ページへ戻す）。
+// ダブルオプトイン：送信後に届く確認メールのリンクを押すと登録が完了する。
+import { SITE, href } from '../lib/site';
+
+interface Props {
+  id: string;
+  /** 背景が濃い枠の中に置くとき */
+  onDark?: boolean;
+}
+const { id, onDark = false } = Astro.props;
+---
+<form class:list={['subscribe-form', { 'on-dark': onDark }]} action={SITE.sendy.subscribeAction} method="POST" accept-charset="utf-8">
+  <label class="visually-hidden" for={`${id}-email`}>メールアドレス</label>
+  <input type="email" name="email" id={`${id}-email`} required autocomplete="email" inputmode="email" placeholder="メールアドレス" />
+  <input type="hidden" name="list" value={SITE.sendy.listId} />
+  <input type="hidden" name="subform" value="yes" />
+  <div class="hp" aria-hidden="true">
+    <label for={`${id}-hp`}>HP</label>
+    <input type="text" name="hp" id={`${id}-hp`} tabindex="-1" autocomplete="off" />
+  </div>
+  <button class="button" type="submit">登録する</button>
+  <p class="subscribe-note">確認メールのリンクを押すと登録が完了します。配信はいつでも停止できます。<a href={href(SITE.newsletterPath + '#privacy')}>個人情報の扱い</a></p>
+</form>

@@ -66,3 +66,27 @@ test('本番のビルドではサンプルデータを使わない', () => {
   const wf = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
   assert.equal(wf.includes('SOTONOTE_SAMPLE'), false);
 });
+
+import { pickIssue, buildEmail } from './newsletter.mjs';
+
+test('ニュースレター：直近7日・未送信・公開条件を満たす記事だけ', () => {
+  const ok = { status: '承認済み', published: true, testData: false, title: 't', application: 'a', region: '北欧', industries: [], slug: 's' };
+  const cards = [
+    { ...ok, id: 'a', date: '2026-12-04' },
+    { ...ok, id: 'b', date: '2026-11-28' },
+    { ...ok, id: 'c', date: '2026-11-27' }, // 8日前
+    { ...ok, id: 'd', date: '2026-12-03', published: false },
+    { ...ok, id: 'e', date: '2026-12-02' },
+    { ...ok, id: 'f', date: '2026-12-05' }, // 未来
+  ];
+  const picked = pickIssue(cards, { today: '2026-12-04', sentIds: ['e'] }).map((c) => c.id);
+  assert.deepEqual(picked, ['a', 'b']);
+});
+
+test('ニュースレター：配信停止のリンクと運営者の表示がある', () => {
+  const c = { id: 'a', slug: 's', title: '<見出し>', application: '本文', region: '北欧', industries: ['木工'], date: '2026-12-04' };
+  const m = buildEmail([c], { today: '2026-12-04' });
+  assert.ok(m.html.includes('[unsubscribe]') && m.text.includes('[unsubscribe]'));
+  assert.ok(m.html.includes('株式会社オクノテ') && m.html.includes('西五反田'));
+  assert.ok(m.html.includes('&lt;見出し&gt;'));
+});

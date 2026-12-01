@@ -69,6 +69,14 @@ URL の構造（`/cards/スラッグ/` など）はドメインに依存しな�
 - 相談窓口（リサーチ・視察の下調べ・研修）：各カードの末尾と `/about/#consult`。中身は `src/components/ConsultBox.astro`。
 - 将来「深掘り／速報」の2段にするときは、Notion に「カード種別」を足し、`scripts/card-rules.mjs` と `CardItem.astro` に項目を足す。
 
+## ニュースレター（Sendy：news.okunote.tokyo）
+
+- 登録：サイトのフォーム（トップ・各記事の末尾・フッター・`/newsletter/`）から、Sendy のブランド「株式会社オクノテ」内のリスト「ソトノテ」に入る。ダブルオプトイン（確認メールのリンクで登録完了）。登録後は `/newsletter/confirm/`・`thanks/`・`already/`・`unsubscribed/` に戻る。既存リスト「Okunote MailMagazine」には送らない。
+- 配信：毎週金曜 7:00 JST に `.github/workflows/newsletter.yml` が動き、直近7日に掲載した未送信の記事（最大10本）をまとめて送る。新しい記事がない週は送らない。送った記事は `data/newsletter-state.json` に記録し、二度と送らない。
+- 差出人：ソトノテ｜株式会社オクノテ <news@okunote.tokyo>、返信先 info@okunote.tokyo。中身は `scripts/newsletter.mjs`。
+- 手動実行：Actions →「ニュースレター配信」→ Run workflow。`preview`（送らずに中身を確認。結果の Artifacts に HTML）、`draft`（Sendy に下書き）、`send`（送信）。
+- 必要な Secret：`SENDY_API_KEY`（Sendy の Settings にある API キー）。
+
 ## 開発
 
 ```bash

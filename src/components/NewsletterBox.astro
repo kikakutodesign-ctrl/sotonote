@@ -1,6 +1,6 @@
 ---
 // メルマガ登録の枠。検索や SNS だけに頼らず、読者と直接つながる入口。
-import { SITE } from '../lib/site';
+import SubscribeForm from './SubscribeForm.astro';
 
 interface Props {
   id: string;
@@ -14,10 +14,10 @@ const { id, compact = false, heading = '新しい事例を、メールで' } = A
     <p class="kicker">ニュースレター</p>
     <h2 id={id}>{heading}</h2>
     {!compact && (
-      <p>新しく掲載した事例と特集を、一通のメールにまとめてお届けします。</p>
+      <p>その週に掲載した事例と特集を、毎週金曜の朝に一通にまとめてお届けします。</p>
     )}
   </div>
-  <p class="newsletter-action">
-    <a class="button button-large" href={SITE.newsletterUrl}>登録する</a>
-  </p>
+  <div class="newsletter-action">
+    <SubscribeForm id={`${id}-form`} onDark />
+  </div>
 </section>

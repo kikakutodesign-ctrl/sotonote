@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import { href } from '../../lib/site';
+---
+<Base title="登録が完了しました" noindex footerNewsletter={false}>
+  <div class="wrap page">
+    <article class="article prose">
+      <header class="article-head">
+        <p class="kicker">NEWSLETTER</p>
+        <h1 class="article-title">登録が完了しました</h1>
+      </header>
+      <p class="article-lead">ソトノテのニュースレターへの登録が完了しました。毎週金曜の朝、その週に掲載した事例をお届けします。</p>
+      <p><a href={href('/cards/')}>事例を読む</a>　<a href={href('/')}>トップへ</a></p>
+    </article>
+  </div>
+</Base>

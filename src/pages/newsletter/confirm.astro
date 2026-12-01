@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import { href } from '../../lib/site';
+---
+<Base title="確認メールを送りました" noindex footerNewsletter={false}>
+  <div class="wrap page">
+    <article class="article prose">
+      <header class="article-head">
+        <p class="kicker">NEWSLETTER</p>
+        <h1 class="article-title">確認メールを送りました</h1>
+      </header>
+      <p class="article-lead">お申し込みありがとうございます。入力したアドレスに確認のメールを送りました。メールの中のリンクを押すと、登録が完了します。</p><p>数分たっても届かないときは、迷惑メールのフォルダをご確認ください。それでも見つからない場合は、アドレスに誤りがないか確かめて、もう一度お申し込みください。</p>
+      <p><a href={href('/cards/')}>事例を読む</a>　<a href={href('/')}>トップへ</a></p>
+    </article>
+  </div>
+</Base>
