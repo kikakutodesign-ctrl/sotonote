@@ -1,6 +1,6 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-02T03:37:58.299Z",
+  "fetchedAt": "2026-12-02T04:36:53.161Z",
   "cards": [
     {
       "id": "4246e752-9730-812b-8bb1-c1adb0fdccab",
@@ -61,7 +61,7 @@
       "testData": false,
       "date": "2026-12-02",
       "dateIsAuto": true,
-      "updatedAt": "2026-12-02T02:42:00.000Z"
+      "updatedAt": "2026-12-02T03:44:00.000Z"
     },
     {
       "id": "41d6e752-9730-813d-8540-e5a19dd88f2a",
@@ -120,7 +120,7 @@
       "testData": false,
       "date": "2026-12-02",
       "dateIsAuto": true,
-      "updatedAt": "2026-12-02T02:43:00.000Z"
+      "updatedAt": "2026-12-02T03:44:00.000Z"
     },
     {
       "id": "4246e752-9730-8163-8982-c8fb9907ec3b",
@@ -180,7 +180,7 @@
       "testData": false,
       "date": "2026-12-02",
       "dateIsAuto": true,
-      "updatedAt": "2026-12-02T02:42:00.000Z"
+      "updatedAt": "2026-12-02T03:44:00.000Z"
     },
     {
       "id": "41e6e752-9730-8161-a03a-dfef4f8b116e",
@@ -235,7 +235,7 @@
       "testData": false,
       "date": "2026-12-02",
       "dateIsAuto": true,
-      "updatedAt": "2026-12-02T02:43:00.000Z"
+      "updatedAt": "2026-12-02T03:44:00.000Z"
     },
     {
       "id": "4236e752-9730-816c-8c18-f6b4c902218a",
@@ -294,7 +294,7 @@
       "testData": false,
       "date": "2026-12-02",
       "dateIsAuto": true,
-      "updatedAt": "2026-12-02T02:43:00.000Z"
+      "updatedAt": "2026-12-02T03:44:00.000Z"
     },
     {
       "id": "41d6e752-9730-81e8-9dd6-e3ecaf2fb3a8",
@@ -352,7 +352,7 @@
       "testData": false,
       "date": "2026-12-02",
       "dateIsAuto": true,
-      "updatedAt": "2026-12-02T02:44:00.000Z"
+      "updatedAt": "2026-12-02T03:44:00.000Z"
     },
     {
       "id": "41e6e752-9730-81c9-b34c-cdfe4db46828",
@@ -413,7 +413,7 @@
       "testData": false,
       "date": "2026-12-02",
       "dateIsAuto": true,
-      "updatedAt": "2026-12-02T02:43:00.000Z"
+      "updatedAt": "2026-12-02T03:44:00.000Z"
     },
     {
       "id": "4296e752-9730-8160-abe5-de81d685ed4f",
@@ -476,7 +476,7 @@
       "testData": false,
       "date": "2026-12-02",
       "dateIsAuto": true,
-      "updatedAt": "2026-12-02T02:41:00.000Z"
+      "updatedAt": "2026-12-02T03:44:00.000Z"
     },
     {
       "id": "4256e752-9730-8151-b3f1-fb4984df59a8",
@@ -540,7 +540,7 @@
       "testData": false,
       "date": "2026-12-02",
       "dateIsAuto": true,
-      "updatedAt": "2026-12-02T02:42:00.000Z"
+      "updatedAt": "2026-12-02T03:44:00.000Z"
     },
     {
       "id": "4206e752-9730-81bc-a8c0-eaa33d40d154",
@@ -603,7 +603,7 @@
       "testData": false,
       "date": "2026-12-02",
       "dateIsAuto": true,
-      "updatedAt": "2026-12-02T02:43:00.000Z"
+      "updatedAt": "2026-12-02T03:44:00.000Z"
     },
     {
       "id": "4236e752-9730-81e9-9e51-fa0ce08268bb",
@@ -661,7 +661,7 @@
       "testData": false,
       "date": "2026-12-02",
       "dateIsAuto": true,
-      "updatedAt": "2026-12-02T02:43:00.000Z"
+      "updatedAt": "2026-12-02T03:44:00.000Z"
     },
     {
       "id": "4266e752-9730-81b2-bf52-cac38af38e06",
@@ -722,7 +722,7 @@
       "testData": false,
       "date": "2026-12-02",
       "dateIsAuto": true,
-      "updatedAt": "2026-12-02T02:42:00.000Z"
+      "updatedAt": "2026-12-02T03:44:00.000Z"
     }
   ]
 }
