@@ -4,13 +4,12 @@ import CardItem from '../../components/CardItem.astro';
 import RichText from '../../components/RichText.astro';
 import TagLinks from '../../components/TagLinks.astro';
 import NewsletterBox from '../../components/NewsletterBox.astro';
-import ConsultBox from '../../components/ConsultBox.astro';
 import Cover from '../../components/Cover.astro';
 import CountryLabel from '../../components/CountryLabel.astro';
 import Headline from '../../components/Headline.astro';
 import TeamFlow from '../../components/TeamFlow.astro';
 import { cards, relatedCards, excerpt, type Card } from '../../lib/cards';
-import { SITE, href, absolute, formatDate } from '../../lib/site';
+import { SITE, href, absolute } from '../../lib/site';
 
 export function getStaticPaths() {
   return cards.map((card) => ({ params: { slug: card.slug }, props: { card } }));
@@ -70,7 +69,6 @@ const hasDomestic = Boolean(card.domestic || card.domesticLinks.length);
         <h1 class="article-title"><Headline text={card.title} /></h1>
         <dl class="article-meta">
           <div><dt>取り上げた事例</dt><dd>{card.caseName}</dd></div>
-          <div><dt>掲載日</dt><dd><time datetime={card.date}>{formatDate(card.date)}</time></dd></div>
         </dl>
       </header>
 
@@ -129,8 +127,7 @@ const hasDomestic = Boolean(card.domestic || card.domesticLinks.length);
     </article>
 
     <div class="after-article">
-      <NewsletterBox id="card-newsletter" heading="次の事例も、メールで" />
-      <ConsultBox id="card-consult" />
+      <NewsletterBox id="card-newsletter" />
     </div>
 
     {related.length > 0 && (

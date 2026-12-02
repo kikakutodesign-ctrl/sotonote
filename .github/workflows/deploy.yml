@@ -37,16 +37,21 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DATA_SOURCE_ID: ${{ secrets.NOTION_DATA_SOURCE_ID }}
 
+      # 株式会社オクノテのコラム一覧（okunote.tokyo/column）から新着を読む。読むだけで書き込まない。
+      # 失敗したときは前回の data/columns.json を使う（このステップは失敗しない）。
+      - name: オクノテのコラムを取得
+        run: node scripts/fetch-columns.mjs
+
       # 公開条件のテスト。承認されていないカードが混ざっていたら、ここで止まり公開しない。
       - run: npm test
 
       - name: キャッシュを保存
         run: |
-          if ! git diff --quiet -- data/cards.json; then
+          if ! git diff --quiet -- data/cards.json data/columns.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/cards.json
-            git commit -m "カードのキャッシュを更新"
+            git add data/cards.json data/columns.json
+            git commit -m "カード・コラムのキャッシュを更新"
             git push
           fi
 

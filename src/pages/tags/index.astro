@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { cards, TAG_KINDS, tagValues, browsePath, REGIONS, countWith } from '../../lib/cards';
-import { features, events } from '../../lib/data';
+import { events } from '../../lib/data';
 import { href } from '../../lib/site';
 import Flag from '../../components/Flag.astro';
 
@@ -22,7 +22,6 @@ const otherRegions = REGIONS.filter((r) => countWith('region', r) === 0);
       <h2 id="axis-kind"><span class="axis-no">1</span>記事</h2>
       <ul class="kind-list">
         <li><a href={href('/cards/')}><strong>事例</strong><span>海外の取り組みを一つずつ、事実と見解に分けて読む</span><em>{cards.length}本</em></a></li>
-        <li><a href={href('/features/')}><strong>特集</strong><span>いくつかの事例をつないで、一つの問いを掘り下げる</span><em>{features().length}本</em></a></li>
         <li><a href={href('/events/')}><strong>海外イベント</strong><span>デザインウィーク・見本市・アワードの年間カレンダー</span><em>{events().length}件</em></a></li>
       </ul>
     </section>

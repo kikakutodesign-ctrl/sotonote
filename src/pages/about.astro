@@ -1,9 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import ConsultBox from '../components/ConsultBox.astro';
 import { SITE, href } from '../lib/site';
 ---
-<Base title="ソトノテについて" description="ソトノテが何を、どう書いているか。編集方針、訂正・掲載取り下げの窓口、リサーチや研修のご相談について。">
+<Base title="ソトノテについて" description="ソトノテが何を、どう書いているか。編集方針と、訂正・掲載取り下げの窓口について。">
   <div class="wrap page">
     <article class="article prose">
       <header class="article-head">
@@ -34,9 +33,5 @@ import { SITE, href } from '../lib/site';
       <p>運営：<a href={SITE.publisher.url}>{SITE.publisher.name}</a></p>
       <p>新しい記事は<a href={href(SITE.newsletterPath)}>ニュースレター</a>と<a href={href('/feed.xml')}>RSS</a>でも届けています。</p>
     </article>
-
-    <div id="consult" class="after-article">
-      <ConsultBox id="about-consult" heading="リサーチ・視察・研修のご相談" />
-    </div>
   </div>
 </Base>

@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { upcomingEvents, thisMonth, EVENT_KINDS } from '../lib/data';
+import { upcomingEvents, thisMonth, EVENT_KINDS, awards, awardState } from '../lib/data';
 
 const list = upcomingEvents();
 const now = thisMonth();
@@ -10,13 +10,14 @@ const months = [...new Set(list.map((e) => e.month))];
 const yearOf = (m: number) => (m >= now ? year : year + 1);
 const cities = [...new Set(list.map((e) => e.city).filter(Boolean))].sort((a, b) => a!.localeCompare(b!, 'ja'));
 const kinds = EVENT_KINDS.filter((k) => list.some((e) => e.kind === k));
+const awardList = awards();
 ---
 <Base title="海外デザインウィーク・見本市・アワードの年間カレンダー" description="ミラノ・デザインウィーク、London Design Festival、Dutch Design Week など、海外のデザインウィーク・見本市・アワードの開催時期を、種類・都市・開催月で探せます。">
   <div class="wrap page">
     <header class="page-head">
       <p class="kicker">CALENDAR</p>
       <h1>海外デザインイベント 年間カレンダー</h1>
-      <p class="page-lead">新しい製品や取り組みが発表される、海外のデザインウィーク・見本市・アワードを今月から並べました。日程は年ごとに変わるので、渡航や出展の前に公式サイトでご確認ください。</p>
+      <p class="page-lead">新しい製品や取り組みが発表される、海外のデザインウィーク・見本市・アワードを今月から並べました。日程は年ごとに変わるので、渡航や出展の前に公式サイトでご確認ください。<a href="#awards">海外アワードの応募スケジュール</a>はページの下にまとめています。</p>
     </header>
 
     <form class="filter-bar filters filters-events is-open" id="event-filters" aria-label="イベントの絞り込み" hidden>
@@ -65,6 +66,34 @@ const kinds = EVENT_KINDS.filter((k) => list.some((e) => e.kind === k));
       ))}
     </div>
     <p class="empty" id="event-empty" hidden>この組み合わせの催しは見つかりませんでした。</p>
+
+    <section class="section award-schedule" aria-labelledby="awards">
+      <h2 id="awards">海外アワードの応募スケジュール</h2>
+      <p class="award-note">応募期間・結果発表・授賞式の時期をまとめました。「例年の目安」は前回の実績から見た時期です。<strong>日程は変わることがあるため、最新の情報は必ず各アワードの公式サイトでご確認ください。</strong></p>
+      <div class="table-scroll">
+        <table class="award-table">
+          <thead>
+            <tr><th scope="col">アワード</th><th scope="col">応募期間</th><th scope="col">結果発表</th><th scope="col">授賞式</th></tr>
+          </thead>
+          <tbody>
+            {awardList.map((a) => {
+              const state = awardState(a);
+              return (
+                <tr>
+                  <th scope="row">
+                    <a href={a.url} rel="noopener">{a.name}</a>
+                    <small>{a.country}｜{a.edition}年度｜{a.status}</small>
+                  </th>
+                  <td>{a.entry}{state && <span class:list={['award-state', { 'is-open': state === '受付中' }]}>{state}</span>}</td>
+                  <td>{a.results || '—'}</td>
+                  <td>{a.ceremony || '—'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
 </Base>
 

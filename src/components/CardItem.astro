@@ -1,7 +1,7 @@
 ---
 import type { Card } from '../lib/cards';
 import { lede, isNew } from '../lib/cards';
-import { href, formatDate } from '../lib/site';
+import { href } from '../lib/site';
 import Cover from './Cover.astro';
 import Headline from './Headline.astro';
 
@@ -32,9 +32,6 @@ const fresh = isNew(card);
     </p>
     <H class="card-title"><a href={href(`/cards/${card.slug}/`)}><Headline text={card.title} /></a></H>
     <p class="excerpt">{lede(card, lead ? 150 : 90)}</p>
-    <p class="card-foot">
-      <time datetime={card.date}>{formatDate(card.date)}</time>
-      {card.themes[0] && <span>{card.themes.slice(0, 2).join('・')}</span>}
-    </p>
+    {card.themes[0] && <p class="card-foot"><span>{card.themes.slice(0, 2).join('・')}</span></p>}
   </div>
 </article>
