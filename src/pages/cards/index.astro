@@ -3,11 +3,12 @@ import Base from '../../layouts/Base.astro';
 import CardItem from '../../components/CardItem.astro';
 import { cards, TAG_KINDS, tagValues, browsePath, isNew } from '../../lib/cards';
 import { href } from '../../lib/site';
+import Flag from '../../components/Flag.astro';
 
 const facets = TAG_KINDS.map((k) => ({ ...k, values: tagValues(k.key) }));
 const freshCount = cards.filter((c) => isNew(c)).length;
 ---
-<Base title="事例" description="海外のものづくり・工芸・デザインの事例。国・地域、業種、素材・技術、テーマ、座組から読みたいものを探せます。">
+<Base title="事例" description="海外のものづくり・工芸・デザインの事例。国、地域、業種、素材・技術、テーマ、座組から読みたいものを探せます。">
   <div class="wrap page">
     <header class="page-head">
       <p class="kicker">CASES</p>
@@ -55,7 +56,7 @@ const freshCount = cards.filter((c) => isNew(c)).length;
         <div class="tag-group">
           <h3>{f.label}</h3>
           <ul class="chip-list">
-            {f.values.map((v) => <li><a class="chip" href={href(browsePath(f.key, v.value))}>{v.value}<span>{v.count}</span></a></li>)}
+            {f.values.map((v) => <li><a class="chip" href={href(browsePath(f.key, v.value))}>{f.key === 'country' ? <Flag name={v.value} size={13} /> : v.value}<span>{v.count}</span></a></li>)}
           </ul>
         </div>
       ))}
@@ -75,7 +76,7 @@ const freshCount = cards.filter((c) => isNew(c)).length;
   const count = document.getElementById('filter-count')!;
   const list = document.getElementById('card-list')!;
   const items = [...list.querySelectorAll<HTMLElement>('.card-item')];
-  const keys = ['region', 'industry', 'material', 'theme', 'scheme'];
+  const keys = ['country', 'region', 'industry', 'material', 'theme', 'scheme'];
   const labels: Record<string, string> = {};
   for (const k of keys) labels[k] = (form.elements.namedItem(k) as HTMLSelectElement).closest('label')!.querySelector('span')!.textContent!;
 

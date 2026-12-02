@@ -1,0 +1,8 @@
+---
+// 見出し。全角スペースで区切った前後を別の塊にし、行頭がそろうように折り返す。
+interface Props {
+  text: string;
+}
+const parts = Astro.props.text.split(/　+/).filter(Boolean);
+---
+{parts.length > 1 ? parts.map((p, i) => <><span class="hl-seg">{p}</span>{i < parts.length - 1 && ' '}</>) : Astro.props.text}

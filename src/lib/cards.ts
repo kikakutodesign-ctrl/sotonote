@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isPublishable } from '../../scripts/card-rules.mjs';
+import { countrySlug } from './countries';
+
+export interface TeamStep {
+  role: string;
+  name: string;
+}
 
 export interface Card {
   id: string;
@@ -8,10 +14,14 @@ export interface Card {
   title: string;
   caseName: string;
   region: string;
+  /** 国（1つ目が主な国）。Notion の「国」。空のこともある */
+  countries: string[];
   industries: string[];
   materials: string[];
   themes: string[];
   schemes: string[];
+  /** 座組図（流れの順）。空のこともある */
+  teamFlow: TeamStep[];
   breakdown: string;
   application: string;
   domestic: string;
@@ -38,10 +48,11 @@ const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 // キャッシュがどこから来たものでも、公開条件を満たさないカードは必ず落とす
 export const cards: Card[] = ((raw as { cards: Card[] }).cards || [])
   .filter(isPublishable)
-  .map((c) => ({ ...c, date: c.date || today }))
+  .map((c) => ({ ...c, countries: c.countries ?? [], teamFlow: c.teamFlow ?? [], date: c.date || today }))
   .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug)));
 
 export const TAG_KINDS = [
+  { key: 'country', label: '国', pick: (c: Card) => c.countries },
   { key: 'region', label: '国・地域', pick: (c: Card) => (c.region ? [c.region] : []) },
   { key: 'industry', label: '業種', pick: (c: Card) => c.industries },
   { key: 'material', label: '素材・技術', pick: (c: Card) => c.materials },
@@ -75,8 +86,13 @@ export function hasTagPage(kind: TagKind, value: string) {
   return cardsWithTag(kind, value).length >= MIN_TAG_CARDS;
 }
 
+/** タグページの URL の末尾。国は /tags/country/it/ のように国コードにする */
+export function tagSlug(kind: TagKind, value: string) {
+  return kind === 'country' ? countrySlug(value) : value;
+}
+
 export function tagPath(kind: TagKind, value: string) {
-  return `/tags/${kind}/${encodeURIComponent(value)}/`;
+  return `/tags/${kind}/${encodeURIComponent(tagSlug(kind, value))}/`;
 }
 
 /** 同じテーマか座組を持つカードを、重なりの多い順に3件 */
@@ -94,6 +110,27 @@ export function relatedCards(card: Card, n = 3) {
 export function excerpt(card: Card, len = 90) {
   const text = card.application.replace(/\s+/g, ' ').trim();
   return text.length > len ? `${text.slice(0, len)}…` : text;
+}
+
+/** 一覧の抜粋：「事例の分解」の「起点：」の1文（出典の注記は省く）。無ければ従来の抜粋 */
+export function lede(card: Card, len = 110) {
+  const line = card.breakdown.split(/\n+/).map((l) => l.trim()).find((l) => /^起点[：:]/.test(l));
+  if (!line) return excerpt(card, len);
+  let body = line.replace(/^起点[：:]\s*/, '');
+  // 括弧の外にある最初の「。」までを1文とする
+  let depth = 0;
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i];
+    if (ch === '（' || ch === '(') depth++;
+    else if (ch === '）' || ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === '。' && depth === 0) {
+      body = body.slice(0, i + 1);
+      break;
+    }
+  }
+  // 文末の「（〜による）」などの注記を外す
+  body = body.replace(/（[^（）]*）(?=。$)/, '').trim();
+  return body.length > len ? `${body.slice(0, len)}…` : body;
 }
 
 /** 掲載から14日以内なら「新着」 */

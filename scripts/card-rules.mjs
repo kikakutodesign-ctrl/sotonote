@@ -27,7 +27,23 @@ export const FIELDS = {
 // 任意項目（無くても動く）。テストデータにチェックがあるものは出さない。
 export const OPTIONAL_FIELDS = {
   testData: { name: 'テストデータ', type: 'checkbox' },
+  countries: { name: '国', type: 'multi_select' }, // 1つ目を主な国として国旗を出す
+  teamFlow: { name: '座組図', type: 'rich_text' }, // 1行に1者、「役割｜名前」
 };
+
+/** 座組図の文字を、流れの順の [{ role, name }] にする。「｜」がない行は役割なし。空行は飛ばす */
+export function parseTeamFlow(text) {
+  return String(text ?? '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const i = line.indexOf('｜');
+      if (i < 0) return { role: '', name: line };
+      return { role: line.slice(0, i).trim(), name: line.slice(i + 1).trim() };
+    })
+    .filter((s) => s.name);
+}
 
 export const APPROVED_STATUS = '承認済み';
 
@@ -97,10 +113,12 @@ export function normalizePage(page, { previous = {}, today }) {
     title: get('title') || '',
     caseName: get('caseName') || '',
     region: get('region') || '',
+    countries: [].concat(readProp(p[OPTIONAL_FIELDS.countries.name]) || []).filter(Boolean),
     industries: get('industries') || [],
     materials: get('materials') || [],
     themes: get('themes') || [],
     schemes: get('schemes') || [],
+    teamFlow: parseTeamFlow(readProp(p[OPTIONAL_FIELDS.teamFlow.name])),
     breakdown: get('breakdown') || '',
     application: get('application') || '',
     domestic: get('domestic') || '',

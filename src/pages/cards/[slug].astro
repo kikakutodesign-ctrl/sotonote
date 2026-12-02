@@ -5,6 +5,10 @@ import RichText from '../../components/RichText.astro';
 import TagLinks from '../../components/TagLinks.astro';
 import NewsletterBox from '../../components/NewsletterBox.astro';
 import ConsultBox from '../../components/ConsultBox.astro';
+import Cover from '../../components/Cover.astro';
+import CountryLabel from '../../components/CountryLabel.astro';
+import Headline from '../../components/Headline.astro';
+import TeamFlow from '../../components/TeamFlow.astro';
 import { cards, relatedCards, excerpt, type Card } from '../../lib/cards';
 import { SITE, href, absolute, formatDate } from '../../lib/site';
 
@@ -15,6 +19,7 @@ export function getStaticPaths() {
 const { card } = Astro.props as { card: Card };
 const related = relatedCards(card);
 const url = absolute(`/cards/${card.slug}/`, Astro.site);
+const ogImage = absolute(`/og/${card.slug}.png`, Astro.site);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -27,7 +32,8 @@ const jsonLd = {
   author: { '@type': 'Organization', name: `${SITE.name}編集部` },
   publisher: { '@type': 'Organization', name: SITE.publisher.name, url: SITE.publisher.url },
   about: card.caseName,
-  keywords: [card.region, ...card.industries, ...card.materials, ...card.themes, ...card.schemes].filter(Boolean).join(','),
+  image: ogImage,
+  keywords: [...card.countries, card.region, ...card.industries, ...card.materials, ...card.themes, ...card.schemes].filter(Boolean).join(','),
   ...(card.sourceUrl || card.primaryUrl ? { citation: [card.sourceUrl, card.primaryUrl].filter(Boolean) } : {}),
 };
 const crumbs = {
@@ -47,19 +53,21 @@ let n = 0;
 const no = () => String(++n).padStart(2, '0');
 const hasDomestic = Boolean(card.domestic || card.domesticLinks.length);
 ---
-<Base title={card.title} description={excerpt(card, 110)} type="article" jsonLd={{ '@graph': [jsonLd, crumbs] }} footerNewsletter={false}>
+<Base title={card.title} description={excerpt(card, 110)} type="article" jsonLd={{ '@graph': [jsonLd, crumbs] }} footerNewsletter={false} ogImage={ogImage}>
   <div class="wrap page">
     <nav class="crumbs" aria-label="パンくず">
       <a href={href('/')}>{SITE.name}</a><span aria-hidden="true">／</span><a href={href('/cards/')}>事例</a>
     </nav>
 
     <article class="article">
+      <Cover card={card} variant="wide" />
       <header class="article-head">
+        <p class="article-countries"><CountryLabel countries={card.countries} fallback={card.region} mode="full" size={22} /></p>
         <p class="pill-row">
           <TagLinks kind="region" values={card.region ? [card.region] : []} />
           <TagLinks kind="industry" values={card.industries} />
         </p>
-        <h1 class="article-title">{card.title}</h1>
+        <h1 class="article-title"><Headline text={card.title} /></h1>
         <dl class="article-meta">
           <div><dt>取り上げた事例</dt><dd>{card.caseName}</dd></div>
           <div><dt>掲載日</dt><dd><time datetime={card.date}>{formatDate(card.date)}</time></dd></div>
@@ -68,7 +76,10 @@ const hasDomestic = Boolean(card.domestic || card.domesticLinks.length);
 
       <section class="article-section" aria-labelledby="breakdown">
         <h2 id="breakdown"><span class="sec-no">{no()}</span>事例の分解<span class="label label-fact">事実</span></h2>
-        <RichText text={card.breakdown} labels={['起点', '座組', '転換点', '再現の条件']} />
+        <RichText text={card.breakdown} labels={['起点', '座組', '転換点', '再現の条件']}>
+          <TeamFlow slot="座組" steps={card.teamFlow} />
+        </RichText>
+        {!/^\s*座組[：:]/m.test(card.breakdown) && <TeamFlow steps={card.teamFlow} />}
       </section>
 
       <section class="article-section article-view" aria-labelledby="apply">

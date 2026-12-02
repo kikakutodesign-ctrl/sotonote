@@ -323,3 +323,60 @@ a.chip:hover { border-color: var(--accent); color: var(--accent); }
 .newsletter-action { min-width: min(100%, 26rem); }
 .subscribe-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem 1.6rem; margin: 1.5rem 0 2rem; }
 @media (max-width: 480px) { .subscribe-form { grid-template-columns: 1fr; } .subscribe-form .button { width: 100%; } }
+
+/* ===== 国旗・表紙の図柄・座組図（12/2 その2） ===== */
+h1, h2, h3, .card-title { word-break: auto-phrase; }
+.hl-seg { display: inline-block; }
+
+.flag { display: inline-flex; align-items: center; gap: 0.4em; vertical-align: middle; line-height: 1.2; }
+.flag-img { display: block; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px rgb(26 29 33 / 0.18); object-fit: cover; }
+.flag-globe { display: block; flex: none; color: var(--accent-strong); }
+.flag-name { font-weight: 700; }
+.country-label { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.35em 0.7em; }
+.flag-more { display: inline-flex; gap: 0.3em; }
+.chip .flag span, .kicker .flag span { all: unset; }
+.chip .flag-name { font-weight: 400; }
+
+/* 一覧のカード：図柄を上に敷き、本文は下 */
+.card-item { padding: 0; overflow: hidden; }
+.card-body { padding: 1rem 1.35rem 1rem; display: flex; flex-direction: column; flex: 1; }
+.card-item-lead { padding: 0; }
+.card-item-lead .card-body { padding: 1.4rem 2rem 1.3rem; }
+@media (max-width: 600px) { .card-item-lead { padding: 0; } .card-item-lead .card-body { padding: 1.1rem 1.35rem 1rem; } }
+
+.cover { position: relative; overflow: hidden; background: #34373c; isolation: isolate; }
+.cover > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
+.cover-list { aspect-ratio: 16 / 9; }
+.cover-wide { aspect-ratio: 3 / 1; border-radius: var(--radius); margin-bottom: 1.6rem; }
+@media (max-width: 600px) { .cover-wide { aspect-ratio: 2 / 1; } }
+/* 図柄の上の文字は、白い札に載せてコントラストを確保する（4.5:1 以上） */
+.cover-country, .cover-case { position: absolute; background: rgb(251 250 246 / 0.95); color: var(--ink); border-radius: 6px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+.cover-country { top: 0.7rem; left: 0.7rem; padding: 0.3em 0.6em; font-size: 0.8rem; }
+.cover-case { bottom: 0.7rem; right: 0.7rem; max-width: calc(100% - 1.4rem); padding: 0.25em 0.6em; font-size: 0.74rem; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cover-wide .cover-country { top: 1rem; left: 1rem; font-size: 0.95rem; padding: 0.4em 0.8em; }
+.cover-wide .cover-case { bottom: 1rem; right: 1rem; font-size: 0.86rem; }
+.cover-light .cover-country, .cover-light .cover-case { box-shadow: 0 0 0 1px var(--line-strong); }
+
+/* カード詳細：見出しの上の国旗＋国名 */
+.article-countries { margin: 0 0 0.9rem; font-size: 1.05rem; }
+.article-countries .country-label { gap: 0.5em 1.1em; }
+
+/* 座組図：左から右へ。スマートフォンでは上から下 */
+.breakdown-extra { grid-column: 1 / -1; }
+.team-flow { margin: 0.9rem 0 0.2rem; }
+.team-flow figcaption { font-size: 0.78rem; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+.team-flow ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: stretch; gap: 1.7rem; }
+.tf-step { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 0.25em; padding: 0.65em 0.75em; border: 1.5px solid var(--accent); border-radius: 8px; background: var(--surface); line-height: 1.55; }
+.tf-step:not(:last-child)::after { content: '→' / ''; position: absolute; top: 50%; right: -1.4rem; transform: translateY(-50%); color: var(--accent); font-weight: 700; font-size: 1.05rem; }
+.tf-role { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: var(--accent-strong); }
+.tf-name { font-size: 0.92rem; overflow-wrap: anywhere; }
+/* 素材＝点線の枠、出口＝塗りつぶし（人・組織と区別する） */
+.tf-material { border-style: dashed; border-color: var(--line-strong); background: transparent; }
+.tf-material .tf-role { color: var(--ink-soft); }
+.tf-exit { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tf-exit .tf-role { color: #e2edeb; }
+@media (max-width: 760px) {
+  .team-flow ol { flex-direction: column; gap: 1.5rem; }
+  .tf-step { flex: none; }
+  .tf-step:not(:last-child)::after { content: '↓' / ''; top: auto; bottom: -1.45rem; right: auto; left: 1.2rem; transform: none; }
+}

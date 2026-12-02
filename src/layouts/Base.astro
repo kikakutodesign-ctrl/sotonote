@@ -15,12 +15,14 @@ interface Props {
   noindex?: boolean;
   /** フッター直前のメルマガ枠を出すか（ページ内に別の枠があるときは false） */
   footerNewsletter?: boolean;
+  /** OGP 画像の絶対 URL（無ければ共通の og.png） */
+  ogImage?: string;
 }
 
-const { title, description = SITE.description, type = 'website', jsonLd, noindex = false, footerNewsletter = true } = Astro.props;
+const { title, description = SITE.description, type = 'website', jsonLd, noindex = false, footerNewsletter = true, ogImage: ogImageProp } = Astro.props;
 const fullTitle = title ? `${title}｜${SITE.name}` : `${SITE.name}｜${SITE.tagline}`;
 const canonical = absolute(Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), ''), Astro.site);
-const ogImage = absolute('/og.png', Astro.site);
+const ogImage = ogImageProp ?? absolute('/og.png', Astro.site);
 const path = Astro.url.pathname;
 const current = (to: string) => (path.startsWith(href(to)) ? 'page' : undefined);
 

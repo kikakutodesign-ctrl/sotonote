@@ -11,10 +11,14 @@
     "build": "astro build",
     "build:full": "node scripts/fetch-notion.mjs && astro build",
     "preview": "astro preview",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "node --test scripts/*.test.mjs",
+    "predev": "node scripts/copy-flags.mjs",
+    "prebuild": "node scripts/copy-flags.mjs"
   },
   "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.4.13",
+    "flag-icons": "^7.6.0",
     "js-yaml": "^4.3.2"
   }
 }

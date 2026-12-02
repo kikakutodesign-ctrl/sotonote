@@ -90,3 +90,49 @@ test('ニュースレター：配信停止のリンクと運営者の表示が�
   assert.ok(m.html.includes('株式会社オクノテ') && m.html.includes('西五反田'));
   assert.ok(m.html.includes('&lt;見出し&gt;'));
 });
+
+import { parseTeamFlow, OPTIONAL_FIELDS } from './card-rules.mjs';
+import { countryCode, areaOf, countrySlug, COUNTRIES } from './countries.mjs';
+
+test('座組図：「｜」で役割と名前に分け、ない行は役割なし、空行は飛ばす', () => {
+  assert.deepEqual(parseTeamFlow('発注｜SNCF（仏国鉄）\n\n  デザイン｜ジャン・クヴルール \nマックス・ラム\n｜\n'), [
+    { role: '発注', name: 'SNCF（仏国鉄）' },
+    { role: 'デザイン', name: 'ジャン・クヴルール' },
+    { role: '', name: 'マックス・ラム' },
+  ]);
+  assert.deepEqual(parseTeamFlow(''), []);
+  assert.deepEqual(parseTeamFlow(undefined), []);
+  assert.deepEqual(parseTeamFlow('素材｜A｜B'), [{ role: '素材', name: 'A｜B' }]);
+});
+
+test('国・座組図が空でも、今までどおり読めて公開条件も変わらない', () => {
+  const c = normalizePage(page(), { today: '2026-12-02' });
+  assert.deepEqual(c.countries, []);
+  assert.deepEqual(c.teamFlow, []);
+  assert.equal(isPublishable(c), true);
+  const filled = normalizePage(
+    page({
+      [OPTIONAL_FIELDS.countries.name]: { type: 'multi_select', multi_select: [{ name: 'イタリア' }, { name: 'イギリス' }] },
+      [OPTIONAL_FIELDS.teamFlow.name]: rt('発注｜在英イタリア大使館\n出口｜ABASK'),
+    }),
+    { today: 'x' },
+  );
+  assert.deepEqual(filled.countries, ['イタリア', 'イギリス']);
+  assert.equal(filled.teamFlow.length, 2);
+  // 項目が無くても checkSchema は止めない（任意項目）
+  assert.ok(!checkSchema({}).some((p) => p.includes('「国」') || p.includes('座組図')));
+});
+
+test('国名 → 国コード：「その他」と未登録の国はコードなし', () => {
+  assert.equal(countryCode('イタリア'), 'it');
+  assert.equal(countryCode('イギリス'), 'gb');
+  assert.equal(countryCode('アメリカ'), 'us');
+  assert.equal(countryCode('台湾'), 'tw');
+  assert.equal(countryCode('その他'), null);
+  assert.equal(countryCode('ペルー'), null);
+  assert.equal(countryCode(''), null);
+  assert.equal(areaOf('ペルー'), 'その他');
+  assert.equal(countrySlug('その他'), 'other');
+  assert.equal(Object.keys(COUNTRIES).length, 21); // Notion の選択肢22件から「その他」を除いた数
+  for (const { code } of Object.values(COUNTRIES)) assert.match(code, /^[a-z]{2}$/);
+});
