@@ -1,0 +1,34 @@
+name: アワード日程の見直しリマインダ
+
+# 年2回、data/awards.yaml の見直しを促す Issue を作る（Issue が作られると GitHub から通知メールが届く）。
+on:
+  schedule:
+    - cron: '0 0 1 6,12 *' # 6月1日・12月1日 9:00 JST
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Issue を作らずに本文だけ確認する'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 本文を作る
+        run: OUT=award-reminder.md node scripts/award-reminder.mjs >> "$GITHUB_STEP_SUMMARY"
+      - name: Issue を作る
+        if: github.event_name == 'schedule' || inputs.dry_run == false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "アワード日程の見直し（$(TZ=Asia/Tokyo date +%Y年%-m月)）" --body-file award-reminder.md

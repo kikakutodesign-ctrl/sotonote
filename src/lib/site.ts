@@ -8,6 +8,8 @@ export const SITE = {
     url: 'https://okunote.tokyo/',
   },
   contactUrl: 'https://okunote.tokyo/contact/',
+  /** アクセス解析：okunote.tokyo と同じ Google タグ（同じ GA で、ホスト名 media.okunote.tokyo として見る）。公開用の ID で秘密情報ではない */
+  googleTagId: 'GT-5TPGZ6M',
   columnUrl: 'https://okunote.tokyo/column/',
   /** サイト内の登録ページ（href() を通して使う） */
   newsletterPath: '/newsletter/',
