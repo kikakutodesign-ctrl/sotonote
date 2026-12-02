@@ -1,6 +1,7 @@
 // 週次ニュースレターを Sendy（news.okunote.tokyo）で配信する。
 // MODE=preview … 送らずに中身だけ作る（newsletter-preview.html）
 // MODE=draft   … Sendy に下書きを作る（送信は Sendy の画面で）
+// MODE=check   … API キーが使えるか、購読者数を問い合わせて確かめる（送信しない）
 // MODE=send    … Sendy で送信する。送った記事は data/newsletter-state.json に記録し、二度と送らない
 // API キーは環境変数 SENDY_API_KEY（GitHub Secrets）から読む。ログに値を出さない。
 import { readFile, writeFile, appendFile } from 'node:fs/promises';
@@ -21,7 +22,21 @@ async function summary(lines) {
 const todayJST = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 
 async function main() {
-  if (!['preview', 'draft', 'send'].includes(MODE)) throw new Error(`MODE が不正です：${MODE}`);
+  if (!['preview', 'draft', 'send', 'check'].includes(MODE)) throw new Error(`MODE が不正です：${MODE}`);
+  if (MODE === 'check') {
+    if (!apiKey) throw new Error('SENDY_API_KEY が未登録です。');
+    const res = await fetch(`${SENDY_URL}/api/subscribers/active-subscriber-count.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ api_key: apiKey, list_id: SENDER.listId }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    const answer = (await res.text()).trim().replaceAll(apiKey, '***');
+    const ok = res.ok && /^\d+$/.test(answer);
+    await summary([`### ニュースレター：接続確認 ${ok ? 'OK' : '失敗'}`, ok ? `「ソトノテ」リストの購読者：${answer} 人` : `Sendy の応答：${answer.slice(0, 200)}`]);
+    if (!ok) process.exitCode = 1;
+    return;
+  }
   const { source, cards = [] } = JSON.parse(await readFile(CARDS, 'utf8'));
   if (source !== 'notion') {
     await summary(['### ニュースレター：中止', 'data/cards.json が Notion から取得したデータではありません（サンプルのまま）。']);

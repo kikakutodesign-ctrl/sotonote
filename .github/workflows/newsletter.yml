@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'preview＝送らず中身だけ確認／draft＝Sendy に下書き／send＝送信'
+        description: 'preview＝送らず中身だけ確認／check＝Sendy への接続確認／draft＝Sendy に下書き／send＝送信'
         type: choice
-        options: [preview, draft, send]
+        options: [preview, check, draft, send]
         default: preview
 
 permissions:
