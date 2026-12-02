@@ -7,6 +7,7 @@ import { cards, type Card } from '../../lib/cards';
 import { ogSvg } from '../../lib/cover';
 import { countryCode } from '../../lib/countries';
 import { SITE } from '../../lib/site';
+import { cardIllustration, illustrationDataUri } from '../../lib/illustrations';
 
 const FONT = join(process.cwd(), 'assets/fonts/NotoSansJP-Bold-subset.ttf');
 
@@ -24,7 +25,9 @@ function flagUri(name: string) {
 export const GET: APIRoute = ({ props }) => {
   const card = (props as { card: Card }).card;
   const name = card.countries[0] || card.region || '';
-  const svg = ogSvg(card, { flag: flagUri(name), countryName: name, siteName: SITE.name });
+  const ill = cardIllustration(card);
+  const illustration = ill ? illustrationDataUri(ill, ill.color) : null;
+  const svg = ogSvg(card, { flag: flagUri(name), countryName: name, siteName: SITE.name, illustration });
   const png = new Resvg(svg, {
     font: { fontFiles: [FONT], loadSystemFonts: false, defaultFontFamily: 'Noto Sans JP' },
     fitTo: { mode: 'width', value: 1200 },
