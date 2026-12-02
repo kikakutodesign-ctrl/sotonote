@@ -67,24 +67,110 @@ test('本番のビルドではサンプルデータを使わない', () => {
   assert.equal(wf.includes('SOTONOTE_SAMPLE'), false);
 });
 
-import { pickIssue, buildEmail } from './newsletter.mjs';
+import { pickIssue, pickPending, buildEmail, subjectFor, excerptOf, labelOf, campaignPlan, nextState, NEWSLETTER_START, SENDER } from './newsletter.mjs';
 
-test('ニュースレター：直近7日・未送信・公開条件を満たす記事だけ', () => {
-  const ok = { status: '承認済み', published: true, testData: false, title: 't', application: 'a', region: '北欧', industries: [], slug: 's' };
+const nlCard = (over = {}) => ({ status: '承認済み', published: true, testData: false, title: '見出し前半　見出し後半', caseName: '事例', breakdown: '起点：A社が新しい取り組みを始めた。\n座組：B', application: '応用の本文', region: '北欧', countries: [], industries: ['木工'], slug: over.id || 's', date: '2026-12-02', ...over });
+
+test('ニュースレター：未送信・公開条件・配信開始日〜今日の記事だけ。未来の記事は入らない', () => {
   const cards = [
-    { ...ok, id: 'a', date: '2026-12-04' },
-    { ...ok, id: 'b', date: '2026-11-28' },
-    { ...ok, id: 'c', date: '2026-11-27' }, // 8日前
-    { ...ok, id: 'd', date: '2026-12-03', published: false },
-    { ...ok, id: 'e', date: '2026-12-02' },
-    { ...ok, id: 'f', date: '2026-12-05' }, // 未来
+    nlCard({ id: 'a', date: '2026-12-04' }),
+    nlCard({ id: 'b', date: '2026-12-01' }), // 配信開始日ちょうど
+    nlCard({ id: 'c', date: '2026-11-30' }), // 配信開始日より前
+    nlCard({ id: 'd', date: '2026-12-03', published: false }),
+    nlCard({ id: 'e', date: '2026-12-02' }), // 送信済み
+    nlCard({ id: 'f', date: '2026-12-05' }), // 未来
+    nlCard({ id: 'g', date: '2026-12-03', status: '確認待ち' }),
+    nlCard({ id: 'h', date: '2026-12-03', testData: true }),
   ];
-  const picked = pickIssue(cards, { today: '2026-12-04', sentIds: ['e'] }).map((c) => c.id);
-  assert.deepEqual(picked, ['a', 'b']);
+  assert.equal(NEWSLETTER_START, '2026-12-01');
+  assert.deepEqual(pickIssue(cards, { today: '2026-12-04', sentIds: ['e'] }).map((c) => c.id), ['a', 'b']);
+});
+
+test('ニュースレター：同じ日に12本出たら、1週目に10本、2週目に残り2本（7日を過ぎても繰り越す）', () => {
+  const cards = Array.from({ length: 12 }, (_, i) => nlCard({ id: `k${String(i).padStart(2, '0')}`, date: '2026-12-02' }));
+  const w1 = pickIssue(cards, { today: '2026-12-04' });
+  assert.equal(w1.length, 10);
+  const w2 = pickIssue(cards, { today: '2026-12-11', sentIds: w1.map((c) => c.id) });
+  assert.deepEqual(w2.map((c) => c.id), ['k10', 'k11']);
+  assert.equal(pickIssue(cards, { today: '2026-12-18', sentIds: [...w1, ...w2].map((c) => c.id) }).length, 0);
+});
+
+test('ニュースレター：金曜は木曜の組み合わせを使い、その後に外れた記事・送信済みは落とす', () => {
+  const cards = [nlCard({ id: 'a' }), nlCard({ id: 'b', published: false }), nlCard({ id: 'c' }), nlCard({ id: 'new', date: '2026-12-04' })];
+  assert.deepEqual(pickPending(cards, { decidedOn: '2026-12-03', ids: ['a', 'b', 'c', 'gone'] }, { sentIds: ['c'] }).map((c) => c.id), ['a']);
+  assert.deepEqual(pickPending(cards, null), []);
+});
+
+test('ニュースレター：抜粋は「起点」の本文。無ければ「日本で応用するなら」で、空にならない', () => {
+  assert.equal(excerptOf(nlCard()), 'A社が新しい取り組みを始めた。');
+  assert.equal(excerptOf(nlCard({ breakdown: '起点：X社が発表した（媒体による。原文は未確認）。続き' })), 'X社が発表した。続き');
+  assert.equal(excerptOf(nlCard({ breakdown: '座組：だけ' })), '応用の本文');
+  assert.ok(excerptOf(nlCard({ breakdown: '', application: '' })).startsWith('見出し前半'));
+  const long = excerptOf(nlCard({ breakdown: `起点：${'あ'.repeat(60)}。${'い'.repeat(60)}。` }));
+  assert.equal(long, `${'あ'.repeat(60)}。`);
+  assert.ok(excerptOf(nlCard({ breakdown: `起点：${'う'.repeat(150)}` })).length <= 100);
+});
+
+test('ニュースレター：ラベルは主な国＋業種1つ、国が無ければ国・地域', () => {
+  assert.deepEqual(labelOf(nlCard({ countries: ['メキシコ', 'アメリカ'], industries: ['工芸', '繊維'] })), { country: 'メキシコ', code: 'mx', text: 'メキシコ／工芸' });
+  assert.deepEqual(labelOf(nlCard({ countries: [], region: 'その他', industries: [] })), { country: 'その他', code: null, text: 'その他' });
+});
+
+test('ニュースレター：件名は見出しの前半。28字を超えるときだけ読点で切り、「…」を使わない', () => {
+  assert.equal(subjectFor([nlCard({ title: '航空会社の新客室に、230人超の手刺繍タグ　自国の工芸を「部材」として組み込む' }), nlCard()]), '【ソトノテ】航空会社の新客室に、230人超の手刺繍タグ ほか1本');
+  assert.equal(subjectFor([nlCard({ title: 'デザイナーが職人の工房に10日間滞在し、廃材の硬木で椅子37脚' })]), '【ソトノテ】デザイナーが職人の工房に10日間滞在し'); // 31字なので読点で切る
+  assert.equal(subjectFor([nlCard({ title: `${'あ'.repeat(20)}、${'い'.repeat(20)}` })]), `【ソトノテ】${'あ'.repeat(20)}`);
+  assert.equal(subjectFor([nlCard({ title: 'あ'.repeat(40) })]), `【ソトノテ】${'あ'.repeat(40)}`);
+  // 実際のカードすべてで「…」が入らない
+  const { cards } = JSON.parse(readFileSync(new URL('../data/cards.json', import.meta.url), 'utf8'));
+  for (const c of cards) assert.ok(!subjectFor([c, c]).includes('…'), c.slug);
+});
+
+test('ニュースレター：テスト送信は記録（送信済み）を変えず、NEWSLETTER_HOLD=true なら send_campaign は 0', () => {
+  const items = [nlCard({ id: 'a' }), nlCard({ id: 'b' })];
+  const state = { sentIds: ['x'], issues: [] };
+  const test = campaignPlan({ mode: 'test', testListId: 'T' });
+  assert.equal(test.listId, 'T');
+  assert.equal(test.subjectPrefix, '【テスト】');
+  const afterTest = nextState(state, { plan: test, items, today: '2026-12-03', subject: 's', sent: true });
+  assert.deepEqual(afterTest.sentIds, ['x']);
+  assert.deepEqual(afterTest.issues, []);
+  assert.deepEqual(afterTest.pending, { decidedOn: '2026-12-03', ids: ['a', 'b'] });
+  assert.equal(campaignPlan({ mode: 'test', testListId: '' }).sendCampaign, null); // 未登録なら送らない
+
+  const held = campaignPlan({ mode: 'send', hold: true });
+  assert.equal(held.sendCampaign, '0');
+  assert.equal(held.listId, SENDER.listId);
+  assert.deepEqual(nextState(afterTest, { plan: held, items, today: '2026-12-04', subject: 's', sent: false }).sentIds, ['x']);
+
+  const send = campaignPlan({ mode: 'send', hold: false });
+  assert.equal(send.sendCampaign, '1');
+  assert.equal(send.listId, SENDER.listId); // 宛先は「ソトノテ」リストだけ
+  const afterSend = nextState(afterTest, { plan: send, items, today: '2026-12-04', subject: 's', sent: true });
+  assert.deepEqual(afterSend.sentIds, ['x', 'a', 'b']);
+  assert.equal(afterSend.pending, undefined);
+});
+
+test('ニュースレター：宛先リストは「ソトノテ」から変わっていない', () => {
+  assert.equal(SENDER.listId, 'yGJeop8763bY763IJKfJjXPGuQ');
+  const wf = readFileSync(new URL('../.github/workflows/newsletter.yml', import.meta.url), 'utf8');
+  assert.ok(wf.includes("'0 9 * * 4'") && wf.includes("'0 22 * * 4'"));
+  assert.ok(wf.includes('vars.NEWSLETTER_HOLD') && wf.includes('secrets.SENDY_TEST_LIST_ID'));
+});
+
+test('ニュースレター：画像は確かめたものだけ出し、幅・高さ・alt を付ける。冒頭の一文', () => {
+  const items = [nlCard({ id: 'a', slug: 'a', countries: ['メキシコ'] }), nlCard({ id: 'b', slug: 'b' })];
+  const all = buildEmail(items, { today: '2026-12-04' });
+  assert.ok(all.html.includes('/og/cards/a.png') && all.html.includes('/email/thumbs/b.png') && all.html.includes('/email/flags/mx.png'));
+  for (const img of all.html.match(/<img [^>]+>/g)) assert.match(img, /width="\d+" height="\d+" alt="[^"]+"/);
+  assert.ok(all.html.includes('今週は 2 本の海外事例をお届けします。') && all.text.includes('今週は 2 本の海外事例をお届けします。'));
+  const none = buildEmail(items, { today: '2026-12-04', images: new Set() });
+  assert.equal(none.html.includes('<img'), false);
+  assert.ok(none.html.includes('メキシコ／木工')); // 国旗が無くても国名は残る
 });
 
 test('ニュースレター：配信停止のリンクと運営者の表示がある', () => {
-  const c = { id: 'a', slug: 's', title: '<見出し>', application: '本文', region: '北欧', industries: ['木工'], date: '2026-12-04' };
+  const c = nlCard({ id: 'a', title: '<見出し>' });
   const m = buildEmail([c], { today: '2026-12-04' });
   assert.ok(m.html.includes('[unsubscribe]') && m.text.includes('[unsubscribe]'));
   assert.ok(m.html.includes('株式会社オクノテ') && m.html.includes('西五反田'));
