@@ -1,0 +1,23 @@
+---
+// 座組図。左から右への流れ（スマートフォンでは上から下）。HTML と CSS だけで、文字として読める。
+import type { TeamStep } from '../lib/cards';
+
+interface Props {
+  steps: TeamStep[];
+}
+const { steps } = Astro.props;
+const kind = (role: string) => (role === '素材' ? 'material' : role === '出口' ? 'exit' : 'actor');
+---
+{steps.length > 0 && (
+  <figure class="team-flow">
+    <figcaption>座組図</figcaption>
+    <ol>
+      {steps.map((s) => (
+        <li class={`tf-step tf-${kind(s.role)}`}>
+          {s.role && <span class="tf-role">{s.role}</span>}
+          <span class="tf-name">{s.name}</span>
+        </li>
+      ))}
+    </ol>
+  </figure>
+)}

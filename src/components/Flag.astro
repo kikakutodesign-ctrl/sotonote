@@ -1,0 +1,28 @@
+---
+// 国旗（flag-icons の SVG）。対応表にない国・「その他」は地球のアイコン。
+// 国旗だけで国を伝えないよう、alt に国名を入れ、ふつうは国名の文字も並べる。
+import { countryCode } from '../lib/countries';
+import { href } from '../lib/site';
+
+interface Props {
+  name: string;
+  /** 国旗の高さ（px）。幅は 4:3 */
+  size?: number;
+  /** 国名の文字を添えるか（2か国目以降の小さな国旗だけ false にする） */
+  label?: boolean;
+  class?: string;
+}
+const { name, size = 15, label = true, class: cls } = Astro.props;
+const code = countryCode(name);
+const w = Math.round((size * 4) / 3);
+---
+<span class:list={['flag', cls]} title={label ? undefined : name}>
+  {code ? (
+    <img class="flag-img" src={href(`/flags/${code}.svg`)} alt={`${name}の国旗`} width={w} height={size} loading="lazy" decoding="async" />
+  ) : (
+    <svg class="flag-globe" viewBox="0 0 24 24" width={size} height={size} role="img" aria-label={label ? undefined : name} aria-hidden={label ? 'true' : undefined}>
+      <g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10" /><ellipse cx="12" cy="12" rx="4.3" ry="10" /><path d="M2 12h20M4 6.5h16M4 17.5h16" /></g>
+    </svg>
+  )}
+  {label && <span class="flag-name">{name}</span>}
+</span>

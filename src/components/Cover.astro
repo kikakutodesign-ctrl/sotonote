@@ -1,0 +1,21 @@
+---
+// 表紙の図柄（写真の代わり）。模様は SVG、文字は HTML で重ねる（読み上げ・検索できるように）。
+import type { Card } from '../lib/cards';
+import { coverSvg, coverArea } from '../lib/cover';
+import CountryLabel from './CountryLabel.astro';
+
+interface Props {
+  card: Card;
+  variant?: 'list' | 'wide';
+}
+const { card, variant = 'list' } = Astro.props;
+const svg = variant === 'wide' ? coverSvg(card, { w: 1200, h: 400, idPrefix: 'cw' }) : coverSvg(card, { w: 800, h: 450, idPrefix: 'cl' });
+// 事例名の原語（最後の括弧の中）。無ければ事例名そのもの
+const m = card.caseName.match(/[（(]([^（）()]+)[）)]\s*$/);
+const original = m ? m[1] : card.caseName;
+---
+<div class:list={['cover', `cover-${variant}`, { 'cover-light': coverArea(card) === 'その他' }]}>
+  <Fragment set:html={svg} />
+  <CountryLabel class="cover-country" countries={card.countries} fallback={card.region} size={variant === 'wide' ? 18 : 14} />
+  {original && <span class="cover-case" lang="">{original}</span>}
+</div>

@@ -69,6 +69,14 @@ URL の構造（`/cards/スラッグ/` など）はドメインに依存しな�
 - 相談窓口（リサーチ・視察の下調べ・研修）：各カードの末尾と `/about/#consult`。中身は `src/components/ConsultBox.astro`。
 - 将来「深掘り／速報」の2段にするときは、Notion に「カード種別」を足し、`scripts/card-rules.mjs` と `CardItem.astro` に項目を足す。
 
+## 国旗・表紙の図柄・座組図（12/2 その2）
+
+- **国旗**：Notion の「国」（複数選択、1つ目が主な国）から出す。国名→国コードの対応表は `scripts/countries.mjs`（`src/lib/countries.ts` から読む）。国旗の SVG は flag-icons（MIT）から、対応表にある国の分だけをビルド前に `public/flags/` へ写す（`scripts/copy-flags.mjs`、`npm run dev`／`build` の前に自動）。「その他」と対応表にない国は地球のアイコン。国を足すときは対応表に1行足す。
+- **表紙の図柄**：`scripts/cover.mjs`。背景色は主な国の地域、模様は 素材・技術 → 業種 の順で最初に当てはまったもの。スラッグから決まる乱数で少しずつ変わり、同じ事例は毎回同じ図柄になる。写真・外部画像は使わない。
+- **OGP 画像**：事例ごとに `/og/<スラッグ>.png` をビルド時に書き出す（`src/pages/og/[slug].png.ts`、@resvg/resvg-js）。文字は `assets/fonts/NotoSansJP-Bold-subset.ttf`（JIS 第1・第2水準まで）。
+- **座組図**：Notion の「座組図」（1行に1者、「役割｜名前」）。「事例の分解」の「座組」の下に、左から右への流れ図で出す（スマートフォンでは縦）。役割が「素材」なら点線の枠、「出口」なら塗りつぶし。空なら出さない。
+- 「国」「座組図」は任意項目。空でも、項目そのものが無くても、ビルドは止まらず公開条件も変わらない。
+
 ## ニュースレター（Sendy：news.okunote.tokyo）
 
 - 登録：サイトのフォーム（トップ・各記事の末尾・フッター・`/newsletter/`）から、Sendy のブランド「株式会社オクノテ」内のリスト「ソトノテ」に入る。ダブルオプトイン（確認メールのリンクで登録完了）。登録後は `/newsletter/confirm/`・`thanks/`・`already/`・`unsubscribed/` に戻る。既存リスト「Okunote MailMagazine」には送らない。
