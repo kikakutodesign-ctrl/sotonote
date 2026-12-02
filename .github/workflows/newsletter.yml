@@ -1,14 +1,18 @@
 name: ニュースレター配信
 
+# 木曜 18:00 JST：テスト送信（「ソトノテ_テスト」リストへ。記事の組み合わせをここで決める）
+# 金曜  7:00 JST：本番送信（「ソトノテ」リストへ。木曜と同じ組み合わせ）
+#   変数 NEWSLETTER_HOLD を true にすると、金曜は送らずに Sendy に下書きだけ作る（止め方は README）
 on:
   schedule:
-    - cron: '0 22 * * 4' # 毎週金曜 7:00 JST（木曜 22:00 UTC）
+    - cron: '0 9 * * 4' # 毎週木曜 18:00 JST（木曜 9:00 UTC）＝テスト送信
+    - cron: '0 22 * * 4' # 毎週金曜 7:00 JST（木曜 22:00 UTC）＝本番送信
   workflow_dispatch:
     inputs:
       mode:
-        description: 'preview＝送らず中身だけ確認／check＝Sendy への接続確認／draft＝Sendy に下書き／send＝送信'
+        description: 'preview＝送らず中身だけ確認／test＝テスト用リストに送る／check＝Sendy への接続確認／draft＝Sendy に下書き／send＝送信'
         type: choice
-        options: [preview, check, draft, send]
+        options: [preview, test, check, draft, send]
         default: preview
 
 permissions:
@@ -34,8 +38,10 @@ jobs:
       - name: 配信
         run: node scripts/send-newsletter.mjs
         env:
-          MODE: ${{ github.event_name == 'schedule' && 'send' || inputs.mode }}
+          MODE: ${{ github.event_name == 'schedule' && (github.event.schedule == '0 9 * * 4' && 'test' || 'send') || inputs.mode }}
           SENDY_API_KEY: ${{ secrets.SENDY_API_KEY }}
+          SENDY_TEST_LIST_ID: ${{ secrets.SENDY_TEST_LIST_ID }}
+          NEWSLETTER_HOLD: ${{ vars.NEWSLETTER_HOLD }}
 
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('newsletter-preview.html') != ''
@@ -49,7 +55,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/newsletter-state.json
-            git commit -m "ニュースレターの送信記録を更新"
+            git commit -m "ニュースレターの記録を更新"
             git pull --rebase
             git push
           fi

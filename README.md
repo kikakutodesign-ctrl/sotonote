@@ -120,10 +120,20 @@ URL の構造（`/cards/スラッグ/` など）はドメインに依存しな�
 ## ニュースレター（Sendy：news.okunote.tokyo）
 
 - 登録：サイトのフォーム（トップ・各記事の末尾・フッター・`/newsletter/`）から、Sendy のブランド「株式会社オクノテ」内のリスト「ソトノテ」に入る。ダブルオプトイン（確認メールのリンクで登録完了）。登録後は `/newsletter/confirm/`・`thanks/`・`already/`・`unsubscribed/` に戻る。既存リスト「Okunote MailMagazine」には送らない。
-- 配信：毎週金曜 7:00 JST に `.github/workflows/newsletter.yml` が動き、直近7日に掲載した未送信の記事（最大10本）をまとめて送る。新しい記事がない週は送らない。送った記事は `data/newsletter-state.json` に記録し、二度と送らない。
-- 差出人：ソトノテ｜株式会社オクノテ <news@okunote.tokyo>、返信先 info@okunote.tokyo。中身は `scripts/newsletter.mjs`。
-- 手動実行：Actions →「ニュースレター配信」→ Run workflow。`preview`（送らずに中身を確認。結果の Artifacts に HTML）、`check`（API キーで Sendy につながるか、購読者数で確認）、`draft`（Sendy に下書き）、`send`（送信）。
-- 必要な Secret：`SENDY_API_KEY`（Sendy の Settings にある API キー）。
+- 配信は2段階（`.github/workflows/newsletter.yml`、12/2 改修）：
+  - **木曜 18:00 JST：テスト送信**。その週に送る記事を決め、Sendy の「ソトノテ_テスト」リスト（Secret `SENDY_TEST_LIST_ID`）に件名「【テスト】…」で送る。決めた組み合わせは `data/newsletter-state.json` の `pending` に置く（送信済みの記録は変えない）。`SENDY_TEST_LIST_ID` が未登録ならテスト送信だけ飛ばし、ジョブの要約に「テスト用リストが未登録」と出る。
+  - **金曜 7:00 JST：本番送信**。木曜と同じ組み合わせを「ソトノテ」リストに送る。木曜のあとに承認された記事は翌週に回る。
+- 記事の選び方：公開条件を満たし、まだ送っていない、掲載日が配信開始日（2026-12-01）〜当日の記事を、新しい順に最大10本。11本目以降は翌週に回る。0本の週は送らない。送った記事は `data/newsletter-state.json` に記録し、二度と送らない。
+- 中身：件名は1本目の見出しの前半（全角スペースの前。28字を超えるときだけ読点で切る）＋「ほか◯本」。各記事はラベル（主な国＋業種1つ、国旗の PNG）・見出し・抜粋（「事例の分解」の「起点」）。1本目は表紙の図柄を大きく（`/og/cards/<スラッグ>.png`）、2本目以降は正方形のサムネイル（`/email/thumbs/<スラッグ>.png`）。国旗は `/email/flags/<コード>.png`。どれもサイトの公開時に書き出し、配信の直前に URL が 200 を返すか確かめ、返さない画像は出さない。
+- **金曜の送信を止めたいとき**（木曜のテストメールを見て直したいときなど）：
+  1. GitHub の sotonote リポジトリを開く
+  2. 「Settings」→「Secrets and variables」→「Actions」→「Variables」タブ
+  3. 「New repository variable」で、名前 `NEWSLETTER_HOLD`、値 `true` を登録する（すでにあれば編集で `true` にする）
+  4. 金曜 7:00 は送信せず、Sendy に下書きだけ作る。直したら Sendy の画面から送るか、翌週に回す
+  5. 次の週から送るときは、値を `false` にする（または変数を削除する）
+- 差出人：ソトノテ｜株式会社オクノテ <news@okunote.tokyo>、返信先 info@okunote.tokyo。中身は `scripts/newsletter.mjs`、送信は `scripts/send-newsletter.mjs`。
+- 手動実行：Actions →「ニュースレター配信」→ Run workflow。`preview`（送らずに中身を確認。結果の Artifacts に HTML）、`test`（テスト用リストに送る）、`check`（API キーで Sendy につながるか、購読者数で確認）、`draft`（Sendy に下書き）、`send`（送信）。
+- 必要な Secret：`SENDY_API_KEY`（Sendy の Settings にある API キー）、`SENDY_TEST_LIST_ID`（「ソトノテ_テスト」リストの ID）。変数：`NEWSLETTER_HOLD`（任意）。
 
 ## 開発
 
