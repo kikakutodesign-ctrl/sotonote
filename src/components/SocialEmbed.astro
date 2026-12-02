@@ -1,5 +1,5 @@
 ---
-// 当事者の公式 SNS 投稿。最初は SNS に何も送らない「表示する」ボタンだけを出し、押されたら公式の埋め込みを読み込む。
+// 当事者の公式 SNS 投稿。画面に近づいたら公式の埋め込みを自動で読み込む（ページを開いた瞬間には読み込まず、表示を軽くする）。
 // 読み込み先は scripts/embeds.mjs で確かめた id から組み立てる（Notion の文字をそのまま HTML に入れない）。
 import type { Embed } from '../lib/embeds';
 import { EMBED_PLATFORMS, embedFrameSrc } from '../lib/embeds';
@@ -17,10 +17,7 @@ const isVideo = (e: Embed) => e.platform === 'youtube' || e.platform === 'vimeo'
     {embeds.map((e) => (
       <figure class={`sns-embed sns-${e.platform}${isVideo(e) ? ' sns-video' : ''}`} data-platform={e.platform} data-url={e.url} data-frame={embedFrameSrc(e) ?? ''} data-title={`${credit(e)}（${label(e)}）`}>
         <div class="sns-slot">
-          <button type="button" class="sns-load">
-            <span class="sns-load-main">{label(e)}の{isVideo(e) ? '動画' : '投稿'}を表示する</span>
-            <span class="sns-load-note">押すと {label(e)} から読み込みます。{label(e)} の Cookie が使われることがあります。</span>
-          </button>
+          <a class="sns-placeholder" href={e.url} rel="noopener" target="_blank">{label(e)}の{isVideo(e) ? '動画' : '投稿'}を読み込んでいます…</a>
         </div>
         <figcaption>
           {credit(e)}（{label(e)}）<a href={e.url} rel="noopener" target="_blank">{label(e)}で見る<span class="visually-hidden">（新しいタブ）</span></a>
@@ -99,7 +96,21 @@ const isVideo = (e: Embed) => e.platform === 'youtube' || e.platform === 'vimeo'
     fig.classList.add('sns-loaded');
   }
 
-  document.querySelectorAll<HTMLElement>('.sns-embed').forEach((fig) => {
-    fig.querySelector('.sns-load')?.addEventListener('click', () => show(fig), { once: true });
-  });
+  // 画面の少し手前（600px）に来たら読み込む。IntersectionObserver が無い環境ではすぐ読み込む
+  const figs = [...document.querySelectorAll<HTMLElement>('.sns-embed')];
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          io.unobserve(en.target);
+          show(en.target as HTMLElement);
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    figs.forEach((f) => io.observe(f));
+  } else {
+    figs.forEach(show);
+  }
 </script>
