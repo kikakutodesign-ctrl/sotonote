@@ -36,6 +36,24 @@ export function coverArea(card) {
   return areaOf((card.countries || [])[0]);
 }
 
+/** イラストの差し色（地域の地色。生成りの「その他」はサイトの緑） */
+export function accentOf(card) {
+  const area = coverArea(card);
+  return area === 'その他' ? '#1f5f5b' : AREAS[area].bg;
+}
+
+/** #rrggbb を白っぽい紙色と混ぜる（イラストを載せる明るい地） */
+function tint(hex, amount = 0.86, paper = [251, 250, 246]) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  return `#${c.map((v, i) => Math.round(v * (1 - amount) + paper[i] * amount).toString(16).padStart(2, '0')).join('')}`;
+}
+
+function rgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
 /** スラッグから決まる乱数（FNV-1a → mulberry32） */
 export function seededRandom(seed) {
   let h = 2166136261;
@@ -149,11 +167,15 @@ function patternBody(kind, rnd, w, h, color, id) {
  * w×h は viewBox。表示側で preserveAspectRatio="xMidYMid slice" により切り抜くので、
  * スマートフォンで縦横比を変えても模様は潰れない。
  */
-export function coverSvg(card, { w = 800, h = 450, idPrefix = 'cv', inner = false } = {}) {
+export function coverSvg(card, { w = 800, h = 450, idPrefix = 'cv', inner = false, light = false } = {}) {
   const area = AREAS[coverArea(card)];
   const rnd = seededRandom(card.slug);
   const id = `${idPrefix}-${card.slug}`;
-  const body = `<rect width="${w}" height="${h}" fill="${area.bg}"/>${patternBody(patternOf(card), rnd, w, h, area.line, id)}`;
+  // light：イラストを載せるときの明るい地（地色を薄めた紙色に、地色の模様をうっすら）
+  const accent = accentOf(card);
+  const bg = light ? (coverArea(card) === 'その他' ? area.bg : tint(area.bg)) : area.bg;
+  const line = light ? rgba(accent, 0.16) : area.line;
+  const body = `<rect width="${w}" height="${h}" fill="${bg}"/>${patternBody(patternOf(card), rnd, w, h, line, id)}`;
   if (inner) return body;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${body}</svg>`;
 }
@@ -193,7 +215,7 @@ export function wrapTitle(title, maxUnits = 19, maxLines = 3) {
  * OGP 画像（1200×630）の SVG。図柄の上に、主な国の国旗＋国名と見出しを置く。
  * flag は国旗 SVG の data URI（無ければ地球のアイコン）。
  */
-export function ogSvg(card, { flag = null, countryName = '', siteName = 'ソトノテ', font = 'Noto Sans JP' } = {}) {
+export function ogSvg(card, { flag = null, countryName = '', siteName = 'ソトノテ', font = 'Noto Sans JP', illustration = null } = {}) {
   const W = 1200;
   const H = 630;
   const lines = wrapTitle(card.title);
@@ -206,12 +228,13 @@ export function ogSvg(card, { flag = null, countryName = '', siteName = 'ソト�
   const globe = `<g transform="translate(80 ${fy})" fill="none" stroke="#1a1d21" stroke-width="2.4"><circle cx="22" cy="18" r="17"/><ellipse cx="22" cy="18" rx="7.5" ry="17"/><path d="M5 18H39M8 9H36M8 27H36"/></g>`;
   const flagEl = flag ? `<image href="${flag}" x="80" y="${fy}" width="48" height="36" preserveAspectRatio="none"/><rect x="80" y="${fy}" width="48" height="36" fill="none" stroke="rgba(26,29,33,.25)"/>` : globe;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-${coverSvg(card, { w: W, h: H, idPrefix: 'og', inner: true })}
-<rect x="48" y="${plateY}" width="${W - 96}" height="${H - 48 - plateY}" rx="18" fill="#fbfaf6"/>
+${coverSvg(card, { w: W, h: H, idPrefix: 'og', inner: true, light: Boolean(illustration) })}
+${illustration ? `<image href="${illustration}" x="560" y="40" width="592" height="${Math.max(120, plateY - 56)}" preserveAspectRatio="xMaxYMax meet"/>` : ''}
+<rect x="48" y="${plateY}" width="${W - 96}" height="${H - 48 - plateY}" rx="18" fill="#fbfaf6"${illustration ? ' stroke="rgba(26,29,33,.14)"' : ''}/>
 ${flagEl}
 <text x="142" y="${countryY}" font-family="${font}" font-weight="700" font-size="30" fill="#1a1d21">${esc(countryName)}</text>
 ${lines.map((l, i) => `<text x="80" y="${titleY + i * 70}" font-family="${font}" font-weight="700" font-size="52" fill="#1a1d21">${esc(l)}</text>`).join('\n')}
-<rect x="48" y="48" width="236" height="72" rx="12" fill="#fbfaf6"/>
+<rect x="48" y="48" width="236" height="72" rx="12" fill="#fbfaf6"${illustration ? ' stroke="rgba(26,29,33,.14)"' : ''}/>
 <text x="166" y="96" text-anchor="middle" font-family="${font}" font-weight="700" font-size="32" letter-spacing="8" fill="#1f5f5b">${esc(siteName)}</text>
 </svg>`;
 }
