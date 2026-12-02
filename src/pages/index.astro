@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import CardItem from '../components/CardItem.astro';
-import NewsletterBox from '../components/NewsletterBox.astro';
 import { cards, THEMES, REGIONS, browsePath, countWith } from '../lib/cards';
-import { features, upcomingEvents } from '../lib/data';
-import { SITE, href, absolute, formatDate } from '../lib/site';
+import { columns, upcomingEvents } from '../lib/data';
+import { SITE, href, absolute } from '../lib/site';
 
-const latest = cards.slice(0, 12);
-const feature = features()[0];
+// ファーストビューに最新の1本を大きく、その下に続きを3列で
+const [top, ...rest] = cards;
+const latest = rest.slice(0, 12);
+const okunoteColumns = columns().slice(0, 6);
 const nextEvents = upcomingEvents().slice(0, 4);
 const regions = REGIONS.filter((r) => countWith('region', r) > 0);
 const jsonLd = {
@@ -21,14 +22,20 @@ const jsonLd = {
 ---
 <Base jsonLd={jsonLd}>
   <div class="wrap page">
-    <section class="hero">
-      <h1 class="hero-title">海外のものづくり事例を、<br class="br-pc" />日本の町工場・産地の言葉で</h1>
-      <p class="hero-lead">
-        海外の工房やメーカー、産地は、何をきっかけに、誰と組み、どこで変わったのか。事実を分解し、日本の町工場や産地に置き換えたら何ができるかを考えます。
-      </p>
+    <section class:list={['hero', { 'hero-with-card': top }]}>
+      <div class="hero-text">
+        <h1 class="hero-title">海の向こうの、<br />ものづくり企業たち</h1>
+        <p class="hero-lead">
+          海外の工房やメーカー、産地は、何をきっかけに、誰と組み、どこで変わったのか。事実を分解し、日本の町工場や産地に置き換えたら何ができるかを考えます。
+        </p>
+      </div>
+      {top && (
+        <div class="hero-card">
+          <p class="hero-card-label">最新の事例</p>
+          <CardItem card={top} lead headingLevel={2} />
+        </div>
+      )}
     </section>
-
-    <NewsletterBox id="top-newsletter" />
 
     <section class="section" aria-labelledby="latest">
       <div class="section-head">
@@ -36,9 +43,9 @@ const jsonLd = {
         <a class="section-more" href={href('/cards/')}>事例をすべて見る</a>
       </div>
       {latest.length ? (
-        <div class="card-grid">{latest.map((c, i) => <CardItem card={c} lead={i === 0} />)}</div>
+        <div class="card-grid">{latest.map((c) => <CardItem card={c} />)}</div>
       ) : (
-        <p class="empty">最初の事例を準備しています。掲載はニュースレターでお知らせします。</p>
+        <p class="empty">{top ? '次の事例を準備しています。掲載はニュースレターでお知らせします。' : '最初の事例を準備しています。掲載はニュースレターでお知らせします。'}</p>
       )}
     </section>
 
@@ -67,17 +74,24 @@ const jsonLd = {
     </div>
 
     <div class="axis-grid">
-      <section class="section" aria-labelledby="feature">
-        <h2 id="feature">特集</h2>
-        {feature ? (
-          <article class="feature-teaser">
-            <p class="kicker">最新号</p>
-            <h3><a href={href(`/features/${feature.slug}/`)}>{feature.title}</a></h3>
-            {feature.lead && <p>{feature.lead}</p>}
-            <p class="date"><time datetime={feature.date}>{formatDate(feature.date)}</time></p>
-          </article>
+      <section class="section" aria-labelledby="columns">
+        <div class="section-head">
+          <h2 id="columns">株式会社オクノテの新着コラム</h2>
+          <a class="section-more" href={SITE.columnUrl} rel="noopener">コラムをすべて見る</a>
+        </div>
+        {okunoteColumns.length ? (
+          <ul class="column-list">
+            {okunoteColumns.map((c) => (
+              <li>
+                <a href={c.url} rel="noopener">
+                  {c.category && <small>{c.category}</small>}
+                  <strong>{c.title}</strong>
+                </a>
+              </li>
+            ))}
+          </ul>
         ) : (
-          <p class="empty">創刊号を準備しています。</p>
+          <p class="empty"><a href={SITE.columnUrl} rel="noopener">株式会社オクノテのコラム</a>をご覧ください。</p>
         )}
       </section>
       <section class="section" aria-labelledby="events">

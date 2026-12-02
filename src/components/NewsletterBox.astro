@@ -4,18 +4,15 @@ import SubscribeForm from './SubscribeForm.astro';
 
 interface Props {
   id: string;
-  compact?: boolean;
   heading?: string;
 }
-const { id, compact = false, heading = '新しい事例を、メールで' } = Astro.props;
+const { id, heading = '海外事例を、まとめ読み。' } = Astro.props;
 ---
-<section class:list={['newsletter', { 'newsletter-compact': compact }]} aria-labelledby={id}>
+<section class="newsletter" aria-labelledby={id}>
   <div class="newsletter-text">
     <p class="kicker">ニュースレター</p>
     <h2 id={id}>{heading}</h2>
-    {!compact && (
-      <p>その週に掲載した事例と特集を、毎週金曜の朝に一通にまとめてお届けします。</p>
-    )}
+    <p>その週に掲載した海外の事例を、毎週金曜の朝に一通にまとめてお届けします。</p>
   </div>
   <div class="newsletter-action">
     <SubscribeForm id={`${id}-form`} onDark />

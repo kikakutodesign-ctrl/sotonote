@@ -176,3 +176,16 @@ test('イラスト：全事例に割り当てるとき、同じ絵に偏らず�
   const m2 = assignIllustrations([...cards, mk(9, '2026-02-01')], lib);
   for (const c of cards) assert.equal(m2.get(c.slug).id, m.get(c.slug).id);
 });
+
+// ---- オクノテのコラム一覧の読み取り ----
+import { parseColumns } from './fetch-columns.mjs';
+
+test('コラム：一覧の HTML から見出し・分類・URL を読み、上限で止める', () => {
+  const item = (slug, t) => `<li class="reveal"><a class="c-list__link" href="https://okunote.tokyo/column/${slug}" style="align-items:flex-start"><span style="display:flex"><small class="list-cat">BRAND STRATEGY</small><span style="font-family:var(--f-serif);font-size:20px">${t}</span><span style="font-size:14px;color:var(--c-ink-2)">抜粋&amp;続き</span></span><span class="c-arrow">→</span></a></li>`;
+  const html = item('a', '見出しA') + item('b', '見出し&#12354;B') + '<a class="c-list__link" href="https://example.com/x">外部</a>' + item('c', 'C');
+  const cols = parseColumns(html, 2);
+  assert.equal(cols.length, 2);
+  assert.deepEqual(cols[0], { url: 'https://okunote.tokyo/column/a', title: '見出しA', category: 'BRAND STRATEGY', excerpt: '抜粋&続き' });
+  assert.equal(cols[1].title, '見出しあB');
+  assert.deepEqual(parseColumns('<p>なし</p>'), []);
+});

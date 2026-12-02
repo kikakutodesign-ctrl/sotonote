@@ -18,13 +18,34 @@ export interface EventItem {
   note?: string;
 }
 
-export interface Feature {
-  slug: string;
+export interface Award {
+  name: string;
+  country: string;
+  url: string;
+  edition: string;
+  entry: string;
+  deadline?: string;
+  results?: string;
+  ceremony?: string;
+  status: string;
+}
+
+/** 海外アワードの応募スケジュール（data/awards.yaml の並び順のまま） */
+export const awards = (): Award[] => loadYaml<Award[]>('awards.yaml').map((a) => ({ ...a, edition: String(a.edition), deadline: a.deadline ? String(a.deadline).slice(0, 10) : '' }));
+
+/** 締切とビルドした日（日本時間）を比べた応募の状況 */
+export function awardState(a: Award): '受付中' | '締切済み' | '' {
+  if (!a.deadline) return '';
+  const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+  return a.deadline >= today ? '受付中' : '締切済み';
+}
+
+/** 株式会社オクノテのコラム（scripts/fetch-columns.mjs が okunote.tokyo/column から取得） */
+export interface Column {
+  url: string;
   title: string;
-  date: string;
-  lead?: string;
-  cards?: string[];
-  body?: string;
+  category: string;
+  excerpt: string;
 }
 
 export const EVENT_KINDS = ['デザインウィーク', '見本市', 'アワード'];
@@ -40,7 +61,10 @@ export function upcomingEvents(): EventItem[] {
   return events().sort((a, b) => ((a.month - m + 12) % 12) - ((b.month - m + 12) % 12));
 }
 
-export const features = (): Feature[] =>
-  loadYaml<Feature[]>('features.yaml')
-    .map((f) => ({ ...f, date: String(f.date).slice(0, 10) }))
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+export function columns(): Column[] {
+  try {
+    return JSON.parse(readFileSync(join(process.cwd(), 'data', 'columns.json'), 'utf8')).columns ?? [];
+  } catch {
+    return [];
+  }
+}

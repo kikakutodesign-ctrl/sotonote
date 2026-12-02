@@ -3,14 +3,14 @@ import Base from '../../layouts/Base.astro';
 import SubscribeForm from '../../components/SubscribeForm.astro';
 import { SITE, href } from '../../lib/site';
 ---
-<Base title="ニュースレター" description="ソトノテのニュースレター。その週に掲載した海外のものづくり事例と特集を、毎週金曜の朝にまとめて届けます。" footerNewsletter={false}>
+<Base title="ニュースレター" description="ソトノテのニュースレター。その週に掲載した海外のものづくり事例を、毎週金曜の朝にまとめて届けます。" footerNewsletter={false}>
   <div class="wrap page">
     <article class="article prose">
       <header class="article-head">
         <p class="kicker">NEWSLETTER</p>
         <h1 class="article-title">ニュースレター</h1>
       </header>
-      <p class="article-lead">その週に掲載した事例と特集を、毎週金曜の朝7時に一通にまとめて届けます。新しい記事がない週はお休みします。</p>
+      <p class="article-lead">海外事例を、まとめ読み。その週に掲載した事例を、毎週金曜の朝7時に一通にまとめて届けます。新しい記事がない週はお休みします。</p>
 
       <div class="subscribe-panel">
         <SubscribeForm id="page-form" />
@@ -19,7 +19,6 @@ import { SITE, href } from '../../lib/site';
       <h2>届くもの</h2>
       <ul>
         <li>その週に掲載した事例の見出しと、日本で応用するときの要点</li>
-        <li>特集を公開した週は、特集の案内</li>
       </ul>
 
       <h2>登録のながれ</h2>

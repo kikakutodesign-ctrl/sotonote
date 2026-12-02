@@ -104,6 +104,10 @@ p, ul, ol, dl { margin: 0 0 1em; }
 
 /* トップ */
 .hero { padding: 2.5rem 0 2.5rem; max-width: 50rem; }
+.hero-with-card { max-width: none; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem 3rem; align-items: center; }
+.hero-card-label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; color: var(--accent); margin: 0 0 0.5rem; }
+.hero-card .card-item-lead { grid-column: auto; }
+@media (max-width: 960px) { .hero-with-card { grid-template-columns: 1fr; } }
 .hero-title { font-size: 2.5rem; line-height: 1.55; letter-spacing: 0.06em; margin-bottom: 1.1rem; }
 .hero-lead { color: var(--ink-soft); font-size: 1.02rem; line-height: 2; max-width: 40em; }
 @media (max-width: 760px) { .hero-title { font-size: 1.65rem; } .br-pc { display: none; } .hero { padding-top: 1rem; } }
@@ -114,8 +118,12 @@ p, ul, ol, dl { margin: 0 0 1em; }
 .mini-month { font-family: var(--serif); font-weight: 600; font-size: 1.1rem; color: var(--accent); }
 .mini-events a { font-weight: 700; }
 .mini-events small { display: block; font-size: 0.8rem; color: var(--ink-soft); }
-.feature-teaser { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.4rem; }
-.feature-teaser h3 { font-family: var(--serif); font-size: 1.2rem; }
+.column-list { list-style: none; padding: 0; margin: 0; }
+.column-list li { border-bottom: 1px solid var(--line); }
+.column-list a { display: block; padding: 0.85rem 0; text-decoration: none; color: inherit; }
+.column-list small { display: block; font-size: 0.72rem; letter-spacing: 0.1em; color: var(--accent); font-weight: 700; }
+.column-list strong { display: block; font-family: var(--serif); font-weight: 600; font-size: 1rem; line-height: 1.7; }
+.column-list a:hover strong { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 0.2em; }
 
 /* チップ（分類） */
 .chip-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -249,18 +257,9 @@ a.chip:hover { border-color: var(--accent); color: var(--accent); }
 .newsletter .button { background: #fff; color: var(--accent-strong); border-color: #fff; }
 .newsletter .button:hover { background: var(--accent-soft); }
 .newsletter :focus-visible { outline-color: #fff; }
-.newsletter-compact { padding: 1.4rem 2rem; }
-.newsletter-compact h2 { font-size: 1.2rem; margin: 0; }
 @media (max-width: 760px) { .newsletter { grid-template-columns: 1fr; padding: 1.6rem 1.4rem; } .newsletter .button { width: 100%; } .newsletter h2 { font-size: 1.25rem; } }
 
 /* 相談窓口 */
-.consult { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 2rem 2.4rem 1.2rem; }
-.consult h2 { font-size: 1.4rem; }
-.consult-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin: 1.2rem 0 1.5rem; }
-.consult-list li { border-top: 2px solid var(--accent); padding-top: 0.8rem; }
-.consult-list h3 { font-size: 0.98rem; }
-.consult-list p { font-size: 0.88rem; color: var(--ink-soft); margin: 0; line-height: 1.85; }
-@media (max-width: 760px) { .consult { padding: 1.5rem 1.3rem 0.8rem; } .consult-list { grid-template-columns: 1fr; } }
 
 /* イベントカレンダー */
 .event-calendar { margin-top: 0.5rem; }
@@ -288,15 +287,6 @@ a.chip:hover { border-color: var(--accent); color: var(--accent); }
   .event-date { text-align: left; }
 }
 
-/* 特集（号ごと） */
-.issue-list { list-style: none; padding: 0; max-width: 46rem; }
-.issue-list li { padding: 1.5rem 0; border-top: 1px solid var(--ink); }
-.issue-list h2 { font-size: 1.4rem; margin: 0.2rem 0 0.5rem; }
-.issue-no { font-family: var(--serif); font-weight: 600; font-size: 1.1rem; color: var(--accent); letter-spacing: 0.08em; margin: 0; }
-.issue-no span { font-family: var(--sans); font-weight: 400; font-size: 0.82rem; color: var(--ink-soft); margin-left: 1em; }
-.issue-empty { max-width: 46rem; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); padding: 2rem 0; }
-.issue-empty .issue-no { font-size: 2.4rem; color: var(--line-strong); }
-
 /* フッター */
 .site-footer { background: #ece9e0; border-top: 1px solid var(--line); padding: 2.5rem 0 2.5rem; font-size: 0.88rem; }
 .footer-body { display: grid; grid-template-columns: minmax(14rem, 1fr) 2fr; gap: 1.5rem 3rem; margin-top: 2.2rem; }
@@ -322,6 +312,7 @@ a.chip:hover { border-color: var(--accent); color: var(--accent); }
 .subscribe-form.on-dark :focus-visible { outline-color: #fff; }
 .newsletter-action { min-width: min(100%, 26rem); }
 .subscribe-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem 1.6rem; margin: 1.5rem 0 2rem; }
+.subscribe-panel .subscribe-form { max-width: none; }
 @media (max-width: 480px) { .subscribe-form { grid-template-columns: 1fr; } .subscribe-form .button { width: 100%; } }
 
 /* ===== 国旗・表紙の図柄・座組図（12/2 その2） ===== */
@@ -383,3 +374,15 @@ h1, h2, h3, .card-title { word-break: auto-phrase; }
   .tf-step { flex: none; }
   .tf-step:not(:last-child)::after { content: '↓' / ''; top: auto; bottom: -1.45rem; right: auto; left: 1.2rem; transform: none; }
 }
+
+/* 海外アワードの応募スケジュール */
+.award-note { color: var(--ink-soft); font-size: 0.92rem; max-width: 46rem; }
+.award-note strong { color: var(--ink); }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.award-table { width: 100%; min-width: 44rem; border-collapse: collapse; font-size: 0.9rem; }
+.award-table th, .award-table td { text-align: left; vertical-align: top; padding: 0.8rem 0.9rem 0.8rem 0; border-bottom: 1px solid var(--line); }
+.award-table thead th { font-size: 0.78rem; color: var(--ink-soft); border-bottom: 1px solid var(--ink); }
+.award-table tbody th a { font-weight: 700; }
+.award-table tbody th small { display: block; font-weight: 400; font-size: 0.76rem; color: var(--ink-soft); margin-top: 0.2rem; }
+.award-state { display: inline-block; margin-left: 0.5em; padding: 0.05em 0.55em; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--line); color: var(--ink-soft); }
+.award-state.is-open { background: var(--accent); color: #fff; }

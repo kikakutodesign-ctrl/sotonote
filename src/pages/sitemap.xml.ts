@@ -1,6 +1,5 @@
 import type { APIRoute } from 'astro';
 import { cards, TAG_KINDS, tagValues, MIN_TAG_CARDS, tagPath } from '../lib/cards';
-import { features } from '../lib/data';
 import { absolute } from '../lib/site';
 
 export const GET: APIRoute = ({ site }) => {
@@ -8,11 +7,9 @@ export const GET: APIRoute = ({ site }) => {
   const entries: { path: string; lastmod?: string }[] = [
     { path: '/', lastmod: latest },
     { path: '/cards/', lastmod: latest },
-    { path: '/features/' },
     { path: '/events/' },
     { path: '/about/' },
     ...cards.map((c) => ({ path: `/cards/${c.slug}/`, lastmod: c.date })),
-    ...features().map((f) => ({ path: `/features/${f.slug}/`, lastmod: f.date })),
     ...TAG_KINDS.flatMap((k) => tagValues(k.key).filter((v) => v.count >= MIN_TAG_CARDS).map((v) => ({ path: tagPath(k.key, v.value) }))),
   ];
   const body = entries

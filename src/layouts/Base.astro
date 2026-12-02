@@ -29,7 +29,6 @@ const current = (to: string) => (path.startsWith(href(to)) ? 'page' : undefined)
 // メニュー：「記事」「テーマ」「エリア」の3軸で並べる
 const kinds = [
   { to: '/cards/', label: '事例', note: '海外の取り組みを一つずつ' },
-  { to: '/features/', label: '特集', note: '月に一度' },
   { to: '/events/', label: '海外イベント', note: 'デザインウィーク・見本市・賞' },
 ];
 const themes = THEMES.map((t) => ({ to: browsePath('theme', t), label: t }));
@@ -110,7 +109,7 @@ const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r }));
     <footer class="site-footer">
       {footerNewsletter && (
         <div class="wrap">
-          <NewsletterBox id="footer-newsletter" compact />
+          <NewsletterBox id="footer-newsletter" />
         </div>
       )}
       <div class="wrap footer-body">
@@ -120,11 +119,9 @@ const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r }));
         </div>
         <ul class="footer-links">
           <li><a href={href('/cards/')}>事例</a></li>
-          <li><a href={href('/features/')}>特集</a></li>
           <li><a href={href('/events/')}>海外イベント</a></li>
           <li><a href={href('/tags/')}>索引</a></li>
           <li><a href={href('/about/')}>ソトノテについて</a></li>
-          <li><a href={href('/about/#consult')}>ご相談</a></li>
           <li><a href={SITE.contactUrl}>訂正・掲載取り下げ</a></li>
           <li><a href={href('/feed.xml')}>RSS</a></li>
         </ul>

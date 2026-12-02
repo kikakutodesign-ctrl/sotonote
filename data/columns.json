@@ -1,0 +1,42 @@
+{
+  "source": "https://okunote.tokyo/column",
+  "fetchedAt": "2026-12-02T08:12:38.588Z",
+  "columns": [
+    {
+      "url": "https://okunote.tokyo/column/traditional-craft-b2b-processing-technology",
+      "title": "完成品で売るか、技術を他社の商品に入れるか。京都の金彩と漆の事例で比べる伝統工芸の売り方",
+      "category": "BRAND STRATEGY",
+      "excerpt": "金彩の廣岡京染工芸がOEMの窓口を開き、紙の器asanohaは堤淺吉漆店と組んだ。京都の2事例をもとに、完成品として売る方法と加工技術として外に出す方法を表で比べ、使い分けの目安を…"
+    },
+    {
+      "url": "https://okunote.tokyo/column/tsubame-sanjo-matcha-spoon-collaboration",
+      "title": "抹茶スプーンはどう生まれたか。燕三条の3社に学ぶ共同開発の分担",
+      "category": "BUSINESS DEVELOPMENT",
+      "excerpt": "「抹茶を漉す専用の道具がない」というカフェの不満から、新越ワークスと燕物産が加わり商品化されたThreeSnow 抹茶スプーン。開発の流れを追い、町工場が共同開発で崩れないための分…"
+    },
+    {
+      "url": "https://okunote.tokyo/column/jimtof2026-machine-tools-planning-power",
+      "title": "工作機械が賢くなったら、町工場は何で差をつけるのか？JIMTOF2026後に考えたい5つの疑問",
+      "category": "INSIGHTS",
+      "excerpt": "JIMTOF2026では工作機械の知能化が潮流に。金型なしの小ロット生産も広がる中、設備投資を考える町工場の経営者が抱きそうな5つの疑問に、報道と事例をもとに順に答えます。"
+    },
+    {
+      "url": "https://okunote.tokyo/column/traditional-craft-keep-mechanism-not-form",
+      "title": "伝統技術を商品にするときの3つの思い込み。和傘の照明「古都里」20年の開発史から",
+      "category": "PRODUCT INNOVATION",
+      "excerpt": "累計12,000台超、発売20年を迎える日吉屋の照明「古都里」。和傘の形を手放し開閉機構を残した開発史から、伝統技術の商品化で陥りがちな3つの思い込みと、残す要素の選び方を紹介しま…"
+    },
+    {
+      "url": "https://okunote.tokyo/column/branding-support-test-marketing-design",
+      "title": "岐阜県の県産品ブランディング事業は何が違うのか。助言の先に「店頭での検証」を組み込む支援",
+      "category": "DESIGN MANAGEMENT",
+      "excerpt": "商品改良からPR冊子、AKOMEYA TOKYOでのテスト販売までを一つにまとめた岐阜県の事業を読み解きます。香港deTourの試作展示の動きも交え、支援機関と事業者がそれぞれ確か…"
+    },
+    {
+      "url": "https://okunote.tokyo/column/open-factory-beyond-visitors",
+      "title": "オープンファクトリーは「来場者数」で測るな。採用・OEM・自社ブランドにつなげる設計の考え方",
+      "category": "BUSINESS DEVELOPMENT",
+      "excerpt": "越前鯖江のRENEW/2026は延べ約5.2万人を集め、就業・移住の導線も用意した。各地で生まれたOEM受注・採用・自社ブランドの成果をもとに、オープンファクトリーを来場者数ではな…"
+    }
+  ]
+}
