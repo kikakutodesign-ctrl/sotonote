@@ -31,15 +31,39 @@ export function loadLibrary(dir = ILLUSTRATION_DIR) {
   return lib;
 }
 
-/** 事例に当てるイラスト。{ key, file, id } か null */
-export function illustrationOf(card, lib) {
+const idOf = (key, file) => `${key}-${basename(file, '.svg').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x'}`;
+
+/** 事例の候補：合う種類のフォルダと common を合わせたもの（スラッグで決まる順に並べる） */
+function candidatesOf(card, lib) {
   const kind = patternOf(card);
-  const key = lib[kind]?.length ? kind : lib.common?.length ? 'common' : null;
-  if (!key) return null;
-  const files = lib[key];
-  const file = files[Math.floor(seededRandom(`${card.slug}:illustration`)() * files.length)];
-  const id = `${key}-${basename(file, '.svg').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x'}`;
-  return { key, file, id };
+  const list = [...(lib[kind] || []).map((file) => ({ key: kind, file })), ...(kind === 'common' ? [] : (lib.common || []).map((file) => ({ key: 'common', file })))];
+  const rnd = seededRandom(`${card.slug}:illustration`);
+  return list.map((c) => ({ ...c, id: idOf(c.key, c.file), r: rnd() })).sort((a, b) => a.r - b.r).map(({ r, ...c }) => c);
+}
+
+/** 1件だけ見るとき（重なりは避けない）。{ key, file, id } か null */
+export function illustrationOf(card, lib) {
+  return candidatesOf(card, lib)[0] ?? null;
+}
+
+/**
+ * 全事例への割り当て。掲載日の古い順に、候補のうちまだ使われた回数が少ないものを選ぶ。
+ * 古い事例から決めるので、新しい事例が増えても既存の事例の絵は変わらない（イラストを足したときは変わることがある）。
+ * @returns {Map<string, {key: string, file: string, id: string}>} スラッグ → イラスト
+ */
+export function assignIllustrations(cards, lib) {
+  const used = new Map();
+  const out = new Map();
+  const order = [...cards].sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.slug).localeCompare(String(b.slug)));
+  for (const card of order) {
+    const cands = candidatesOf(card, lib);
+    if (!cands.length) continue;
+    let best = cands[0];
+    for (const c of cands) if ((used.get(c.id) || 0) < (used.get(best.id) || 0)) best = c;
+    used.set(best.id, (used.get(best.id) || 0) + 1);
+    out.set(card.slug, best);
+  }
+  return out;
 }
 
 /**

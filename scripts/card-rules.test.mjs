@@ -138,14 +138,14 @@ test('国名 → 国コード：「その他」と未登録の国はコードな
 });
 
 // ---- 表紙のイラスト ----
-import { illustrationOf, recolor, loadLibrary } from './illustrations.mjs';
+import { illustrationOf, assignIllustrations, recolor, loadLibrary } from './illustrations.mjs';
 
-test('イラスト：図柄の種類のフォルダ → common の順で選び、同じ事例には同じものを当てる', () => {
+test('イラスト：合う種類のフォルダと common から選び、同じ事例には同じものを当てる', () => {
   const lib = { weave: ['a.svg', 'b.svg'], common: ['c.svg'], wood: [] };
   const knit = { slug: 'knit-1', materials: ['織り・編み'], industries: [] };
   const wood = { slug: 'wood-1', materials: [], industries: ['木工'] };
   const a = illustrationOf(knit, lib);
-  assert.equal(a.key, 'weave');
+  assert.ok(['weave', 'common'].includes(a.key));
   assert.deepEqual(illustrationOf(knit, lib), a);
   assert.equal(illustrationOf(wood, lib).key, 'common');
   assert.equal(illustrationOf(wood, lib).file, 'c.svg');
@@ -165,4 +165,14 @@ test('イラスト：差し色を置き換え、危ない要素と外部参照�
 test('イラスト：フォルダが無くても空の一覧になる', () => {
   const lib = loadLibrary(new URL('./no-such-dir/', import.meta.url));
   assert.ok(Object.values(lib).every((v) => Array.isArray(v) && v.length === 0));
+});
+
+test('イラスト：全事例に割り当てるとき、同じ絵に偏らず、事例が増えても既存の事例の絵は変わらない', () => {
+  const lib = { dots: ['d.svg'], common: ['c1.svg', 'c2.svg', 'c3.svg'] };
+  const mk = (n, date) => ({ slug: `s${n}`, date, materials: ['再生素材'], industries: [] });
+  const cards = [1, 2, 3, 4].map((n) => mk(n, `2026-01-0${n}`));
+  const m = assignIllustrations(cards, lib);
+  assert.equal(new Set([...m.values()].map((v) => v.id)).size, 4);
+  const m2 = assignIllustrations([...cards, mk(9, '2026-02-01')], lib);
+  for (const c of cards) assert.equal(m2.get(c.slug).id, m.get(c.slug).id);
 });
