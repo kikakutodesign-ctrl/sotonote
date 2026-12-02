@@ -5,6 +5,8 @@ import { SITE, href, absolute } from '../lib/site';
 import { IS_SAMPLE, cards, THEMES, REGIONS, browsePath } from '../lib/cards';
 
 // サンプルのとき・カードが0件のとき・仮公開先（BASE_PATH 付き）のときは検索に載せない
+// アクセス解析は本番のビルド（独自ドメイン・Notion のデータ）だけで読み込む
+const useAnalytics = import.meta.env.PROD && !IS_SAMPLE && import.meta.env.BASE_URL === '/' && Boolean(SITE.googleTagId);
 const hideFromSearch = IS_SAMPLE || cards.length === 0 || import.meta.env.BASE_URL !== '/';
 
 interface Props {
@@ -58,6 +60,17 @@ const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r }));
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@600&display=swap" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {useAnalytics && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.googleTagId}`}></script>
+        <script is:inline define:vars={{ id: SITE.googleTagId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          gtag('js', new Date());
+          gtag('config', id);
+        </script>
+      </>
+    )}
   </head>
   <body>
     <a class="skip" href="#main">本文へ移動</a>
