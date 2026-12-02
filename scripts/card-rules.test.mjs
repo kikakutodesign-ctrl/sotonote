@@ -189,3 +189,48 @@ test('コラム：一覧の HTML から見出し・分類・URL を読み、上�
   assert.equal(cols[1].title, '見出しあB');
   assert.deepEqual(parseColumns('<p>なし</p>'), []);
 });
+
+import { parseEmbedUrl, parseEmbeds, embedFrameSrc } from './embeds.mjs';
+
+test('SNS埋め込み：対応する5つの SNS の URL だけを受け取る', () => {
+  assert.deepEqual(parseEmbedUrl('https://www.instagram.com/p/C1a2B3c4D5e/?igsh=xyz'), { platform: 'instagram', id: 'C1a2B3c4D5e', kind: 'p', url: 'https://www.instagram.com/p/C1a2B3c4D5e/' });
+  assert.equal(parseEmbedUrl('https://www.instagram.com/materdesign/reel/DAbcdEFgh12/').id, 'DAbcdEFgh12');
+  assert.equal(parseEmbedUrl('https://youtu.be/dQw4w9WgXcQ?t=10').id, 'dQw4w9WgXcQ');
+  assert.equal(parseEmbedUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=x').id, 'dQw4w9WgXcQ');
+  assert.equal(parseEmbedUrl('https://www.youtube.com/shorts/dQw4w9WgXcQ').id, 'dQw4w9WgXcQ');
+  assert.deepEqual(parseEmbedUrl('https://twitter.com/SNCF/status/1234567890123456789?s=20'), { platform: 'x', id: '1234567890123456789', user: 'SNCF', url: 'https://x.com/SNCF/status/1234567890123456789' });
+  assert.equal(parseEmbedUrl('https://vimeo.com/123456789/abcdef1234').hash, 'abcdef1234');
+  assert.equal(parseEmbedUrl('https://www.linkedin.com/posts/mater-design_coffee-activity-7123456789012345678-AbCd').id, 'urn:li:activity:7123456789012345678');
+  assert.equal(parseEmbedUrl('https://www.linkedin.com/feed/update/urn:li:share:7123456789012345678/').id, 'urn:li:share:7123456789012345678');
+  // 対応外・形の崩れたもの
+  for (const bad of ['', 'not a url', 'javascript:alert(1)', 'https://www.instagram.com/materdesign/', 'https://evil.example/instagram.com/p/abc', 'https://www.youtube.com/watch?v=short', 'https://x.com/home', 'https://www.facebook.com/x/posts/1', 'https://instagram.com.evil.example/p/C1a2B3c4D5e/']) {
+    assert.equal(parseEmbedUrl(bad), null, bad);
+  }
+});
+
+test('SNS埋め込み：1行1件、「｜」の後ろは発信者。重複は1件、上限は3件', () => {
+  const skipped = [];
+  const list = parseEmbeds(
+    ['https://youtu.be/dQw4w9WgXcQ｜Mater 公式', '', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://example.com/x', 'https://vimeo.com/123456', 'https://x.com/a/status/123456', 'https://www.instagram.com/p/AAAAAA/'].join('\n'),
+    { onSkip: (u, why) => skipped.push(why) },
+  );
+  assert.deepEqual(list.map((e) => e.platform), ['youtube', 'vimeo', 'x']);
+  assert.equal(list[0].by, 'Mater 公式');
+  assert.equal(list[1].by, '');
+  assert.deepEqual(skipped, ['対応していない URL', '1事例3件まで']);
+  assert.deepEqual(parseEmbeds(''), []);
+  assert.deepEqual(parseEmbeds(undefined), []);
+});
+
+test('SNS埋め込み：読み込み先は id から組み立てる（YouTube は Cookie を抑えたドメイン）', () => {
+  assert.equal(embedFrameSrc(parseEmbedUrl('https://youtu.be/dQw4w9WgXcQ')), 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0');
+  assert.equal(embedFrameSrc(parseEmbedUrl('https://vimeo.com/123456789')), 'https://player.vimeo.com/video/123456789?dnt=1');
+  assert.equal(embedFrameSrc(parseEmbedUrl('https://www.linkedin.com/feed/update/urn:li:activity:7123456789012345678/')), 'https://www.linkedin.com/embed/feed/update/urn:li:activity:7123456789012345678');
+  assert.equal(embedFrameSrc(parseEmbedUrl('https://www.instagram.com/p/C1a2B3c4D5e/')), null);
+});
+
+test('SNS埋め込み：Notion の項目から読み、無ければ空', () => {
+  const withEmbeds = normalizePage(page({ 'SNS埋め込み': rt('https://youtu.be/dQw4w9WgXcQ｜公式') }), { today: '2026-12-02' });
+  assert.equal(withEmbeds.embeds.length, 1);
+  assert.equal(normalizePage(page(), { today: '2026-12-02' }).embeds.length, 0);
+});

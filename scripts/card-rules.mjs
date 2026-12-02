@@ -1,5 +1,6 @@
 // カードの公開判定と、Notion のページを cards.json の形へ変える処理。
 // ビルド時（src/lib/cards.ts）と取得時（fetch-notion.mjs）の両方から使う。
+import { parseEmbeds } from './embeds.mjs';
 
 // Notion の項目名。実際の DB と違う場合は、ここを推測で書き換えず、まず代表に確認する。
 export const FIELDS = {
@@ -29,6 +30,7 @@ export const OPTIONAL_FIELDS = {
   testData: { name: 'テストデータ', type: 'checkbox' },
   countries: { name: '国', type: 'multi_select' }, // 1つ目を主な国として国旗を出す
   teamFlow: { name: '座組図', type: 'rich_text' }, // 1行に1者、「役割｜名前」
+  embeds: { name: 'SNS埋め込み', type: 'rich_text' }, // 1行に1件、「URL｜発信者」。当事者の公式投稿だけ（embeds.mjs）
 };
 
 /** 座組図の文字を、流れの順の [{ role, name }] にする。「｜」がない行は役割なし。空行は飛ばす */
@@ -103,7 +105,7 @@ export function toSlug(raw, pageId) {
 }
 
 /** Notion のページ 1 件を cards.json の 1 件へ */
-export function normalizePage(page, { previous = {}, today }) {
+export function normalizePage(page, { previous = {}, today, onSkip } = {}) {
   const p = page.properties || {};
   const get = (key) => readProp(p[FIELDS[key].name]);
   const prev = previous[page.id];
@@ -119,6 +121,7 @@ export function normalizePage(page, { previous = {}, today }) {
     themes: get('themes') || [],
     schemes: get('schemes') || [],
     teamFlow: parseTeamFlow(readProp(p[OPTIONAL_FIELDS.teamFlow.name])),
+    embeds: parseEmbeds(readProp(p[OPTIONAL_FIELDS.embeds.name]), { onSkip }),
     breakdown: get('breakdown') || '',
     application: get('application') || '',
     domestic: get('domestic') || '',

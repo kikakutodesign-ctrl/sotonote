@@ -1,0 +1,105 @@
+---
+// 当事者の公式 SNS 投稿。最初は SNS に何も送らない「表示する」ボタンだけを出し、押されたら公式の埋め込みを読み込む。
+// 読み込み先は scripts/embeds.mjs で確かめた id から組み立てる（Notion の文字をそのまま HTML に入れない）。
+import type { Embed } from '../lib/embeds';
+import { EMBED_PLATFORMS, embedFrameSrc } from '../lib/embeds';
+
+interface Props {
+  embeds: Embed[];
+}
+const { embeds } = Astro.props;
+const label = (e: Embed) => EMBED_PLATFORMS[e.platform];
+const credit = (e: Embed) => (e.by ? `${e.by}の投稿` : e.platform === 'x' && e.user ? `@${e.user} の投稿` : '公式の投稿');
+const isVideo = (e: Embed) => e.platform === 'youtube' || e.platform === 'vimeo';
+---
+{embeds.length > 0 && (
+  <div class="sns-embeds">
+    {embeds.map((e) => (
+      <figure class={`sns-embed sns-${e.platform}${isVideo(e) ? ' sns-video' : ''}`} data-platform={e.platform} data-url={e.url} data-frame={embedFrameSrc(e) ?? ''} data-title={`${credit(e)}（${label(e)}）`}>
+        <div class="sns-slot">
+          <button type="button" class="sns-load">
+            <span class="sns-load-main">{label(e)}の{isVideo(e) ? '動画' : '投稿'}を表示する</span>
+            <span class="sns-load-note">押すと {label(e)} から読み込みます。{label(e)} の Cookie が使われることがあります。</span>
+          </button>
+        </div>
+        <figcaption>
+          {credit(e)}（{label(e)}）<a href={e.url} rel="noopener" target="_blank">{label(e)}で見る<span class="visually-hidden">（新しいタブ）</span></a>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+)}
+
+<script>
+  const scripts: Record<string, { src: string; ready: () => boolean; run: (el: HTMLElement) => void }> = {
+    instagram: {
+      src: 'https://www.instagram.com/embed.js',
+      ready: () => Boolean((window as any).instgrm),
+      run: () => (window as any).instgrm.Embeds.process(),
+    },
+    x: {
+      src: 'https://platform.twitter.com/widgets.js',
+      ready: () => Boolean((window as any).twttr?.widgets),
+      run: (el) => (window as any).twttr.widgets.load(el),
+    },
+  };
+  const loading = new Map<string, Promise<void>>();
+  function loadScript(src: string) {
+    if (!loading.has(src)) {
+      loading.set(
+        src,
+        new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error(src));
+          document.head.appendChild(s);
+        }),
+      );
+    }
+    return loading.get(src)!;
+  }
+
+  function show(fig: HTMLElement) {
+    const slot = fig.querySelector<HTMLElement>('.sns-slot');
+    if (!slot) return;
+    const { platform = '', url = '', frame = '', title = '' } = fig.dataset;
+    slot.replaceChildren();
+    if (frame) {
+      const f = document.createElement('iframe');
+      f.src = frame;
+      f.title = title;
+      f.loading = 'lazy';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      slot.appendChild(f);
+    } else if (scripts[platform]) {
+      const q = document.createElement('blockquote');
+      const a = document.createElement('a');
+      a.href = url;
+      a.textContent = title;
+      if (platform === 'instagram') {
+        q.className = 'instagram-media';
+        q.dataset.instgrmPermalink = url;
+        q.dataset.instgrmVersion = '14';
+      } else {
+        q.className = 'twitter-tweet';
+        q.dataset.dnt = 'true';
+        q.dataset.lang = 'ja';
+      }
+      q.appendChild(a);
+      slot.appendChild(q);
+      const s = scripts[platform];
+      loadScript(s.src)
+        .then(() => s.ready() && s.run(slot))
+        .catch(() => slot.classList.add('sns-failed'));
+    }
+    fig.classList.add('sns-loaded');
+  }
+
+  document.querySelectorAll<HTMLElement>('.sns-embed').forEach((fig) => {
+    fig.querySelector('.sns-load')?.addEventListener('click', () => show(fig), { once: true });
+  });
+</script>
