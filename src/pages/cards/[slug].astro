@@ -8,6 +8,7 @@ import Cover from '../../components/Cover.astro';
 import CountryLabel from '../../components/CountryLabel.astro';
 import Headline from '../../components/Headline.astro';
 import TeamFlow from '../../components/TeamFlow.astro';
+import SocialEmbed from '../../components/SocialEmbed.astro';
 import { cards, relatedCards, excerpt, type Card } from '../../lib/cards';
 import { SITE, href, absolute } from '../../lib/site';
 
@@ -79,6 +80,14 @@ const hasDomestic = Boolean(card.domestic || card.domesticLinks.length);
         </RichText>
         {!/^\s*座組[：:]/m.test(card.breakdown) && <TeamFlow steps={card.teamFlow} />}
       </section>
+
+      {card.embeds.length > 0 && (
+        <section class="article-section" aria-labelledby="sns">
+          <h2 id="sns"><span class="sec-no">{no()}</span>当事者の発信<span class="label label-fact">公式SNS</span></h2>
+          <p class="note">事例の当事者が公式アカウントで公開している投稿を、各 SNS の埋め込み機能で紹介しています。</p>
+          <SocialEmbed embeds={card.embeds} />
+        </section>
+      )}
 
       <section class="article-section article-view" aria-labelledby="apply">
         <h2 id="apply"><span class="sec-no">{no()}</span>日本で応用するなら<span class="label label-view">編集部の見解</span></h2>

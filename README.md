@@ -108,6 +108,15 @@ URL の構造（`/cards/スラッグ/` など）はドメインに依存しな�
 - 中身は `scripts/illustrations.mjs`（選び方・色の置き換え）と `src/pages/illustrations/[name].svg.ts`（色を変えたファイルの書き出し）。SVG の中のスクリプト・外部参照は取り除く。
 - 写真・ロゴ・実在の製品や人物に似せた画像は置かない。
 
+## 当事者の SNS 埋め込み（12/2 その5）
+
+- Notion の任意項目「SNS埋め込み」（テキスト）に、1行に1件「URL｜発信者」と書く。例：`https://www.instagram.com/p/XXXX/｜ジャン・クヴルール`。1事例3件まで。
+- 載せてよいのは、**事例の当事者（企業・デザイナー・発注者・作り手）の公式アカウントの公開投稿だけ**。メディア・個人・転載アカウントは入れない。候補はこちらが探し、代表が承認したものだけを入れる。
+- 対応は Instagram・YouTube・X・LinkedIn・Vimeo の公式の埋め込み機能だけ。それ以外の URL は取り込み時に捨てる（ログに「SNS埋め込みを飛ばしました」と出る）。画像の保存・再掲載はしない。
+- ページを開いた時点では SNS に何も送らない。「表示する」を押したときに初めて読み込む（YouTube は youtube-nocookie.com）。説明はニュースレターのページの「SNS の埋め込み」。
+- 投稿が削除・非公開になると埋め込みは表示されなくなる。見つけたら Notion から行を消す。
+- 処理：scripts/embeds.mjs（URL の確認）、src/components/SocialEmbed.astro（表示）。
+
 ## ニュースレター（Sendy：news.okunote.tokyo）
 
 - 登録：サイトのフォーム（トップ・各記事の末尾・フッター・`/newsletter/`）から、Sendy のブランド「株式会社オクノテ」内のリスト「ソトノテ」に入る。ダブルオプトイン（確認メールのリンクで登録完了）。登録後は `/newsletter/confirm/`・`thanks/`・`already/`・`unsubscribed/` に戻る。既存リスト「Okunote MailMagazine」には送らない。

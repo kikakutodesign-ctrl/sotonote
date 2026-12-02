@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isPublishable } from '../../scripts/card-rules.mjs';
 import { countrySlug } from './countries';
+import type { Embed } from './embeds';
 
 export interface TeamStep {
   role: string;
@@ -22,6 +23,8 @@ export interface Card {
   schemes: string[];
   /** 座組図（流れの順）。空のこともある */
   teamFlow: TeamStep[];
+  /** 当事者の公式 SNS 投稿（クリックで読み込む）。空のこともある */
+  embeds: Embed[];
   breakdown: string;
   application: string;
   domestic: string;
@@ -48,7 +51,7 @@ const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 // キャッシュがどこから来たものでも、公開条件を満たさないカードは必ず落とす
 export const cards: Card[] = ((raw as { cards: Card[] }).cards || [])
   .filter(isPublishable)
-  .map((c) => ({ ...c, countries: c.countries ?? [], teamFlow: c.teamFlow ?? [], date: c.date || today }))
+  .map((c) => ({ ...c, countries: c.countries ?? [], teamFlow: c.teamFlow ?? [], embeds: c.embeds ?? [], date: c.date || today }))
   .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug)));
 
 export const TAG_KINDS = [

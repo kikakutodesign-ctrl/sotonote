@@ -87,7 +87,7 @@ async function main() {
   // API の絞り込みに加えて、こちらでも公開条件を確かめる（二重の確認）
   const cards = dedupeSlugs(
     pages
-      .map((p) => normalizePage(p, { previous, today }))
+      .map((p) => normalizePage(p, { previous, today, onSkip: (url, why) => console.warn(`SNS埋め込みを飛ばしました（${why}）：${url}`) }))
       .filter(isPublishable)
       .filter((c) => c.title)
       .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug))),

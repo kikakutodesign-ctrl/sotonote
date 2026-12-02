@@ -386,3 +386,20 @@ h1, h2, h3, .card-title { word-break: auto-phrase; }
 .award-table tbody th small { display: block; font-weight: 400; font-size: 0.76rem; color: var(--ink-soft); margin-top: 0.2rem; }
 .award-state { display: inline-block; margin-left: 0.5em; padding: 0.05em 0.55em; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--line); color: var(--ink-soft); }
 .award-state.is-open { background: var(--accent); color: #fff; }
+
+/* 当事者の公式 SNS 投稿（クリックで読み込む） */
+.sns-embeds { display: grid; gap: 1.2rem; margin-top: 0.9rem; max-width: var(--measure); }
+.sns-embed { margin: 0; }
+.sns-slot { display: flex; justify-content: center; }
+.sns-load { width: 100%; min-height: 9rem; display: grid; place-content: center; gap: 0.35rem; padding: 1.2rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; text-align: center; cursor: pointer; }
+.sns-video .sns-load { aspect-ratio: 16 / 9; min-height: 0; }
+.sns-load:hover, .sns-load:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+.sns-load-main { font-weight: 700; color: var(--accent-strong); }
+.sns-load-main::before { content: '▶ '; }
+.sns-load-note { font-size: 0.8rem; color: var(--ink-soft); }
+.sns-embed iframe { width: 100%; border: 0; border-radius: var(--radius); background: var(--surface); }
+.sns-video iframe { aspect-ratio: 16 / 9; }
+.sns-linkedin iframe { height: 640px; }
+.sns-embed .instagram-media, .sns-embed .twitter-tweet { margin: 0 auto !important; max-width: 540px; width: 100%; }
+.sns-failed::after { content: '読み込めませんでした。下のリンクから元の投稿をご覧ください。'; font-size: 0.85rem; color: var(--ink-soft); }
+.sns-embed figcaption { margin-top: 0.45rem; font-size: 0.82rem; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; }
