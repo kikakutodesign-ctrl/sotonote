@@ -9,9 +9,9 @@ import type { Card } from './cards';
 
 export type Tone = 'white' | 'stone' | 'clay' | 'signal';
 export const TONES: Record<Tone, { bg: string; line: string; accent: string }> = {
-  white: { bg: '#ffffff', line: 'rgba(24,24,24,.16)', accent: '#1f3a68' },
-  stone: { bg: '#e9e6de', line: 'rgba(24,24,24,.17)', accent: '#1f3a68' },
-  clay: { bg: '#d9d4c6', line: 'rgba(24,24,24,.2)', accent: '#f5f3ee' },
+  white: { bg: '#ffffff', line: 'rgba(31,58,104,.16)', accent: '#1f3a68' },
+  stone: { bg: '#e8edf4', line: 'rgba(31,58,104,.17)', accent: '#1f3a68' },
+  clay: { bg: '#d3dce9', line: 'rgba(31,58,104,.2)', accent: '#1f3a68' },
   signal: { bg: '#dfe5f0', line: 'rgba(31,58,104,.22)', accent: '#1f3a68' },
 };
 
@@ -109,8 +109,9 @@ const toHex = (c: number[]) => `#${c.map((v) => Math.round(v).toString(16).padSt
 const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
 const lum = (c: number[]) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
 
-/** unDraw の SVG を「墨〜紙」の濃淡と差し色1色にする。差し色（#6c63ff）だけ accent に置き換える */
-export function duotone(svgText: string, accent: string, paper = '#f5f3ee', ink = '#181818') {
+/** unDraw の SVG を「青みの墨〜青みの白」の濃淡と差し色1色にする。差し色（#6c63ff）だけ accent に置き換える。
+ *  濃淡は灰色ではなく青みのスレート（差し色のネイビーより明るく、彩度を落として見分けられるように） */
+export function duotone(svgText: string, accent: string, paper = '#f3f6fa', ink = '#34425c') {
   const P = hex(paper);
   const I = hex(ink);
   // 差し色は先に印をつけておき、濃淡の置き換えから外す
