@@ -1,7 +1,13 @@
 {
   "source": "https://okunote.tokyo/column",
-  "fetchedAt": "2026-12-02T08:12:38.588Z",
+  "fetchedAt": "2026-12-05T01:41:38.123Z",
   "columns": [
+    {
+      "url": "https://okunote.tokyo/column/machikouba-trade-show-choice",
+      "title": "業界の見本市か、異業種の大型展か。脱炭素展に相乗りする「町工場見本市」から考える出展先の選び方",
+      "category": "BUSINESS DEVELOPMENT",
+      "excerpt": "第13回町工場見本市は脱炭素展ENEX2027の中で開催されます。単独の見本市と異業種の大型展を、来場者・説明の仕方・準備物・成果の測り方で表に並べ、町工場が出展先を選ぶときの目安…"
+    },
     {
       "url": "https://okunote.tokyo/column/traditional-craft-b2b-processing-technology",
       "title": "完成品で売るか、技術を他社の商品に入れるか。京都の金彩と漆の事例で比べる伝統工芸の売り方",
@@ -31,12 +37,6 @@
       "title": "岐阜県の県産品ブランディング事業は何が違うのか。助言の先に「店頭での検証」を組み込む支援",
       "category": "DESIGN MANAGEMENT",
       "excerpt": "商品改良からPR冊子、AKOMEYA TOKYOでのテスト販売までを一つにまとめた岐阜県の事業を読み解きます。香港deTourの試作展示の動きも交え、支援機関と事業者がそれぞれ確か…"
-    },
-    {
-      "url": "https://okunote.tokyo/column/open-factory-beyond-visitors",
-      "title": "オープンファクトリーは「来場者数」で測るな。採用・OEM・自社ブランドにつなげる設計の考え方",
-      "category": "BUSINESS DEVELOPMENT",
-      "excerpt": "越前鯖江のRENEW/2026は延べ約5.2万人を集め、就業・移住の導線も用意した。各地で生まれたOEM受注・採用・自社ブランドの成果をもとに、オープンファクトリーを来場者数ではな…"
     }
   ]
 }
