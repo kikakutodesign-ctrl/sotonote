@@ -1,7 +1,13 @@
 {
   "source": "https://okunote.tokyo/column",
-  "fetchedAt": "2026-12-05T01:41:38.123Z",
+  "fetchedAt": "2026-12-05T16:04:29.363Z",
   "columns": [
+    {
+      "url": "https://okunote.tokyo/column/factory-showroom-reception-room",
+      "title": "工場のショールームは「売り場」ではなく「会社の応接室」として設計する",
+      "category": "BRAND STRATEGY",
+      "excerpt": "工業用塗料メーカーの武蔵塗料が青梅の元料亭で営む茶寮、イヨベ工芸社の工場併設ギャラリー、バリの工房付き店舗。BtoBの会社が人を迎える場を持つときの三つの見方を確かめ、運営負担も含…"
+    },
     {
       "url": "https://okunote.tokyo/column/machikouba-trade-show-choice",
       "title": "業界の見本市か、異業種の大型展か。脱炭素展に相乗りする「町工場見本市」から考える出展先の選び方",
@@ -31,12 +37,6 @@
       "title": "伝統技術を商品にするときの3つの思い込み。和傘の照明「古都里」20年の開発史から",
       "category": "PRODUCT INNOVATION",
       "excerpt": "累計12,000台超、発売20年を迎える日吉屋の照明「古都里」。和傘の形を手放し開閉機構を残した開発史から、伝統技術の商品化で陥りがちな3つの思い込みと、残す要素の選び方を紹介しま…"
-    },
-    {
-      "url": "https://okunote.tokyo/column/branding-support-test-marketing-design",
-      "title": "岐阜県の県産品ブランディング事業は何が違うのか。助言の先に「店頭での検証」を組み込む支援",
-      "category": "DESIGN MANAGEMENT",
-      "excerpt": "商品改良からPR冊子、AKOMEYA TOKYOでのテスト販売までを一つにまとめた岐阜県の事業を読み解きます。香港deTourの試作展示の動きも交え、支援機関と事業者がそれぞれ確か…"
     }
   ]
 }
