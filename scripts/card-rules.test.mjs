@@ -67,7 +67,7 @@ test('本番のビルドではサンプルデータを使わない', () => {
   assert.equal(wf.includes('SOTONOTE_SAMPLE'), false);
 });
 
-import { pickIssue, pickPending, buildEmail, subjectFor, excerptOf, labelOf, campaignPlan, nextState, NEWSLETTER_START, SENDER } from './newsletter.mjs';
+import { pickIssue, pickPending, buildEmail, subjectFor, excerptOf, labelOf, campaignPlan, campaignFields, isSuccess, checkRecipients, scheduleFor, sendyDateTime, nextState, revertIssue, NEWSLETTER_START, SENDER } from './newsletter.mjs';
 
 const nlCard = (over = {}) => ({ status: '承認済み', published: true, testData: false, title: '見出し前半　見出し後半', caseName: '事例', breakdown: '起点：A社が新しい取り組みを始めた。\n座組：B', application: '応用の本文', region: '北欧', countries: [], industries: ['木工'], slug: over.id || 's', date: '2026-12-02', ...over });
 
@@ -126,36 +126,101 @@ test('ニュースレター：件名は見出しの前半。28字を超えると
   for (const c of cards) assert.ok(!subjectFor([c, c]).includes('…'), c.slug);
 });
 
-test('ニュースレター：テスト送信は記録（送信済み）を変えず、NEWSLETTER_HOLD=true なら send_campaign は 0', () => {
+const jst = (iso) => new Date(`${iso}+09:00`);
+const mailOf = { title: 't', subject: 's', text: 'x', html: '<p>x</p>' };
+
+test('ニュースレター：予約は木曜の実行から見て翌日（金曜）7:00am、分は5の倍数。年末年始もずれない', () => {
+  assert.equal(scheduleFor(jst('2026-12-10T18:07:00')).text, 'December 11, 2026 7:00am');
+  assert.equal(scheduleFor(jst('2026-12-31T18:07:00')).text, 'January 1, 2027 7:00am');
+  assert.equal(scheduleFor(jst('2026-12-31T18:07:00')).date, '2027-01-01');
+  assert.equal(scheduleFor(jst('2026-12-10T23:59:00')).date, '2026-12-11'); // 木曜の深夜でも翌日
+  assert.equal(scheduleFor(jst('2026-12-11T00:17:00')).text, 'December 11, 2026 7:00am'); // 予備の実行（金曜 0:17）
+  assert.equal(scheduleFor(jst('2026-12-11T06:45:00')), null); // 遅れすぎ（間に合わない）
+  assert.equal(scheduleFor(jst('2026-12-12T09:00:00')), null); // 木・金以外
+  // 手動で時刻を指定：5分刻みに切り上げ。15分より先でなければ予約しない
+  assert.equal(scheduleFor(jst('2026-12-05T10:00:00'), '2026-12-05 13:02').text, 'December 5, 2026 1:05pm');
+  assert.equal(scheduleFor(jst('2026-12-05T10:00:00'), '2026-12-05 10:10'), null);
+  assert.equal(scheduleFor(jst('2026-12-05T10:00:00'), 'あした'), null);
+  assert.equal(sendyDateTime('2026-12-31', 23, 58).text, 'January 1, 2027 12:00am');
+  for (const m of [0, 1, 7, 33, 55]) assert.equal(sendyDateTime('2026-12-11', 7, m).minute % 5, 0);
+});
+
+test('ニュースレター：宛先が 0 件・上限以上・オクノテ本体のリストなら作らない', () => {
+  assert.equal(checkRecipients({ listId: 'L', count: 2 }).ok, true);
+  assert.equal(checkRecipients({ listId: 'L', count: 0 }).ok, false);
+  assert.equal(checkRecipients({ listId: 'L', count: 100 }).ok, false); // 既定の上限 100
+  assert.equal(checkRecipients({ listId: 'L', count: 1932 }).ok, false);
+  assert.equal(checkRecipients({ listId: 'L', count: 150, max: 200 }).ok, true); // 変数で上限を変えられる
+  assert.equal(checkRecipients({ listId: 'L', count: null }).ok, false); // 件数が取れない
+  assert.equal(checkRecipients({ listId: '', count: 2 }).ok, false); // Secret 未登録
+  assert.equal(checkRecipients({ listId: 'SDsU4xxxxxxxx', count: 2 }).ok, false); // オクノテ本体のリスト
+  // 送信の処理は、件数の確認より前にキャンペーン作成の API を呼ばない
+  const src = readFileSync(new URL('./send-newsletter.mjs', import.meta.url), 'utf8');
+  const tail = src.slice(src.indexOf('// ② 本番'));
+  assert.ok(tail.indexOf('checkRecipients') < tail.indexOf('/api/campaigns/create.php'));
+});
+
+test('ニュースレター：NEWSLETTER_HOLD=true なら send_campaign=0 で予約時刻を渡さない。予約は「Campaign scheduled」だけ成功', () => {
+  const at = scheduleFor(jst('2026-12-10T18:07:00'));
+  const held = campaignPlan({ mode: 'schedule', hold: true, listId: 'L', at });
+  const f = campaignFields(held, mailOf);
+  assert.equal(f.send_campaign, '0');
+  assert.equal(f.brand_id, '1');
+  assert.equal(f.schedule_date_time, undefined);
+  assert.equal(f.schedule_timezone, undefined);
+  assert.equal(isSuccess(held, 'Campaign created'), true);
+
+  const plan = campaignPlan({ mode: 'schedule', hold: false, listId: 'L', at });
+  const g = campaignFields(plan, mailOf);
+  assert.equal(g.send_campaign, '1');
+  assert.equal(g.list_ids, 'L');
+  assert.equal(g.schedule_date_time, 'December 11, 2026 7:00am');
+  assert.equal(g.schedule_timezone, 'Asia/Tokyo');
+  assert.equal(g.track_opens, '1');
+  assert.equal(g.track_clicks, '1');
+  assert.equal(isSuccess(plan, 'Campaign scheduled'), true);
+  for (const a of ['Campaign created', 'Campaign created and now sending', 'Invalid API key', 'List ID(s) not passed', '']) assert.equal(isSuccess(plan, a), false, a);
+  assert.equal(campaignPlan({ mode: 'schedule', listId: 'L', at: null }).sendCampaign, null); // 時刻が決まらなければ作らない
+});
+
+test('ニュースレター：テスト送信は記録を変えない。予約できたら送信済みとして記録し、取り消した号は戻せる', () => {
   const items = [nlCard({ id: 'a' }), nlCard({ id: 'b' })];
   const state = { sentIds: ['x'], issues: [] };
   const test = campaignPlan({ mode: 'test', testListId: 'T' });
   assert.equal(test.listId, 'T');
   assert.equal(test.subjectPrefix, '【テスト】');
-  const afterTest = nextState(state, { plan: test, items, today: '2026-12-03', subject: 's', sent: true });
-  assert.deepEqual(afterTest.sentIds, ['x']);
-  assert.deepEqual(afterTest.issues, []);
-  assert.deepEqual(afterTest.pending, { decidedOn: '2026-12-03', ids: ['a', 'b'] });
+  assert.deepEqual(nextState(state, { plan: test, items, issueDate: '2026-12-11', title: 't', subject: 's', done: true }), state);
   assert.equal(campaignPlan({ mode: 'test', testListId: '' }).sendCampaign, null); // 未登録なら送らない
 
-  const held = campaignPlan({ mode: 'send', hold: true });
-  assert.equal(held.sendCampaign, '0');
-  assert.equal(held.listId, SENDER.listId);
-  assert.deepEqual(nextState(afterTest, { plan: held, items, today: '2026-12-04', subject: 's', sent: false }).sentIds, ['x']);
+  const held = campaignPlan({ mode: 'schedule', hold: true, listId: 'L', at: scheduleFor(jst('2026-12-10T18:07:00')) });
+  assert.deepEqual(nextState(state, { plan: held, items, issueDate: '2026-12-11', title: 't', subject: 's', done: true }).sentIds, ['x']);
 
-  const send = campaignPlan({ mode: 'send', hold: false });
-  assert.equal(send.sendCampaign, '1');
-  assert.equal(send.listId, SENDER.listId); // 宛先は「ソトノテ」リストだけ
-  const afterSend = nextState(afterTest, { plan: send, items, today: '2026-12-04', subject: 's', sent: true });
-  assert.deepEqual(afterSend.sentIds, ['x', 'a', 'b']);
-  assert.equal(afterSend.pending, undefined);
+  const plan = campaignPlan({ mode: 'schedule', listId: 'L', at: scheduleFor(jst('2026-12-10T18:07:00')) });
+  const after = nextState(state, { plan, items, issueDate: '2026-12-11', title: 'ソトノテ 2026-12-11 号', subject: 's', done: true });
+  assert.deepEqual(after.sentIds, ['x', 'a', 'b']);
+  assert.equal(after.issues[0].title, 'ソトノテ 2026-12-11 号');
+  assert.equal(after.issues[0].scheduledFor, 'December 11, 2026 7:00am');
+  const back = revertIssue(after, '2026-12-11');
+  assert.deepEqual(back.sentIds, ['x']);
+  assert.deepEqual(back.issues, []);
+  assert.equal(revertIssue(after, '2026-12-18'), null);
 });
 
-test('ニュースレター：宛先リストは「ソトノテ」から変わっていない', () => {
-  assert.equal(SENDER.listId, 'yGJeop8763bY763IJKfJjXPGuQ');
+test('ニュースレター：宛先リストの ID はコードに書かず Secret から読む。定期実行は木曜だけ', () => {
+  assert.equal(SENDER.listId, undefined);
   const wf = readFileSync(new URL('../.github/workflows/newsletter.yml', import.meta.url), 'utf8');
-  assert.ok(wf.includes("'0 9 * * 4'") && wf.includes("'0 22 * * 4'"));
-  assert.ok(wf.includes('vars.NEWSLETTER_HOLD') && wf.includes('secrets.SENDY_TEST_LIST_ID'));
+  assert.ok(wf.includes('secrets.SENDY_LIST_ID') && wf.includes('secrets.SENDY_TEST_LIST_ID') && wf.includes('vars.NEWSLETTER_HOLD'));
+  const crons = [...wf.matchAll(/cron: '([^']+)'/g)].map((m) => m[1]);
+  assert.ok(crons.length > 0);
+  for (const c of crons) {
+    const [min, hourUtc, , , dow] = c.split(' ');
+    assert.equal(dow, '4', c); // UTC の木曜（日本時間の木曜夜〜金曜未明）
+    assert.notEqual(min, '0', c); // 毎時0分は避ける
+    assert.ok(Number(hourUtc) < 22, c); // 金曜 7:00 JST（木曜 22:00 UTC）より前
+  }
+  for (const f of ['scripts/newsletter.mjs', 'scripts/send-newsletter.mjs', '.github/workflows/newsletter.yml']) {
+    assert.ok(!/yGJeo[A-Za-z0-9]{10,}/.test(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')), f);
+  }
 });
 
 test('ニュースレター：画像は確かめたものだけ出し、幅・高さ・alt を付ける。冒頭の一文', () => {

@@ -120,20 +120,31 @@ URL の構造（`/cards/スラッグ/` など）はドメインに依存しな�
 ## ニュースレター（Sendy：news.okunote.tokyo）
 
 - 登録：サイトのフォーム（トップ・各記事の末尾・フッター・`/newsletter/`）から、Sendy のブランド「株式会社オクノテ」内のリスト「ソトノテ」に入る。ダブルオプトイン（確認メールのリンクで登録完了）。登録後は `/newsletter/confirm/`・`thanks/`・`already/`・`unsubscribed/` に戻る。既存リスト「Okunote MailMagazine」には送らない。
-- 配信は2段階（`.github/workflows/newsletter.yml`、12/2 改修）：
-  - **木曜 18:00 JST：テスト送信**。その週に送る記事を決め、Sendy の「ソトノテ_テスト」リスト（Secret `SENDY_TEST_LIST_ID`）に件名「【テスト】…」で送る。決めた組み合わせは `data/newsletter-state.json` の `pending` に置く（送信済みの記録は変えない）。`SENDY_TEST_LIST_ID` が未登録ならテスト送信だけ飛ばし、ジョブの要約に「テスト用リストが未登録」と出る。
-  - **金曜 7:00 JST：本番送信**。木曜と同じ組み合わせを「ソトノテ」リストに送る。木曜のあとに承認された記事は翌週に回る。
-- 記事の選び方：公開条件を満たし、まだ送っていない、掲載日が配信開始日（2026-12-01）〜当日の記事を、新しい順に最大10本。11本目以降は翌週に回る。0本の週は送らない。送った記事は `data/newsletter-state.json` に記録し、二度と送らない。
+- 配信の流れ（`.github/workflows/newsletter.yml`、12/5 に予約送信へ改修）：
+
+  | 時刻（日本時間） | 動き | 内容 |
+  |---|---|---|
+  | 毎週木曜 18:07 | ① テスト送信 | その週に送る記事を決め、Sendy の「ソトノテ_テスト」リスト（Secret `SENDY_TEST_LIST_ID`）に件名「【テスト】…」で送る。未登録なら飛ばし、ジョブの要約に出る |
+  | 同じ実行の中で | ② 本番を予約 | 同じ中身で、「ソトノテ」リスト（Secret `SENDY_LIST_ID`）宛てのキャンペーン「ソトノテ YYYY-MM-DD 号」（金曜の日付）を、**金曜 7:00 の予約付き**で作る。予約できた時点で、その記事を送信済みとして `data/newsletter-state.json` に記録する |
+  | 毎週金曜 7:00 | ③ Sendy が送信 | Sendy の CRON（ロリポップ、10分ごと）が送る。GitHub は何もしない |
+
+  - GitHub の定期実行は遅れたり飛ばされたりするので、予備の実行を木曜 20:37 と金曜 0:17 に置いている。その号をすでに予約していれば、予備の実行は何もしない。金曜 6:30 を過ぎてから動いた場合は予約せず、ジョブが赤になる（手動で予約する）。
+  - 予約の前に、Sendy で「ソトノテ」リストの購読者数を確かめる。**0件、または上限（既定 100件、変数 `NEWSLETTER_MAX_RECIPIENTS` で変更）以上のときは作らずに止める**。オクノテ本体のリスト（Okunote MailMagazine）の ID のときも止める。
+  - Sendy の応答が「Campaign scheduled」でなければ失敗としてジョブを赤にし、要約に応答を出す。
+  - 金曜 9:00 の送信結果の確認は入れていない（Sendy の API にキャンペーンの状態を返すものがないため）。送られたかは Sendy の「All campaigns」で「Sent」になっているかで見る。
+- 記事の選び方：公開条件を満たし、まだ送っていない、掲載日が配信開始日（2026-12-01）〜当日の記事を、新しい順に最大10本。11本目以降は翌週に回る。0本の週は送らない。送った（予約した）記事は `data/newsletter-state.json` に記録し、二度と送らない。
 - 中身：件名は1本目の見出しの前半（全角スペースの前。28字を超えるときだけ読点で切る）＋「ほか◯本」。各記事はラベル（主な国＋業種1つ、国旗の PNG）・見出し・抜粋（「事例の分解」の「起点」）。1本目は表紙の図柄を大きく（`/og/cards/<スラッグ>.png`）、2本目以降は正方形のサムネイル（`/email/thumbs/<スラッグ>.png`）。国旗は `/email/flags/<コード>.png`。どれもサイトの公開時に書き出し、配信の直前に URL が 200 を返すか確かめ、返さない画像は出さない。
-- **金曜の送信を止めたいとき**（木曜のテストメールを見て直したいときなど）：
-  1. GitHub の sotonote リポジトリを開く
-  2. 「Settings」→「Secrets and variables」→「Actions」→「Variables」タブ
-  3. 「New repository variable」で、名前 `NEWSLETTER_HOLD`、値 `true` を登録する（すでにあれば編集で `true` にする）
-  4. 金曜 7:00 は送信せず、Sendy に下書きだけ作る。直したら Sendy の画面から送るか、翌週に回す
-  5. 次の週から送るときは、値を `false` にする（または変数を削除する）
+- **その週の送信を止めたいとき**（木曜のテストメールを見て直したいときなど。金曜 7:00 までに）：
+  1. Sendy（https://news.okunote.tokyo）にログインし、ブランド「株式会社オクノテ」の「All campaigns」を開く
+  2. 予約中の「ソトノテ YYYY-MM-DD 号」の行で、名前を押して送信の画面（「Define recipients」がある画面）を開く
+  3. 「Schedule this campaign?」の欄で予約を取り消す。一覧の表示が「Draft」に変われば取り消しできている（予約中の画面の正確なボタン名は、最初の予約ができたときに確かめてここに書き足す）
+  4. その号の記事を翌週に回すため、GitHub の Actions →「ニュースレター配信」→「Run workflow」で、mode に `revert`、revert_date に号の日付（例 `2026-12-11`）を入れて実行する。記録から外れ、次の木曜の号に入る
+  5. 直して同じ週に送りたいときは、Sendy の画面でその下書きを直して送るか、手順4のあと Actions で mode `schedule`（send_at に送る時刻）を実行する
+- **毎週止めたいとき**：GitHub の sotonote →「Settings」→「Secrets and variables」→「Actions」→「Variables」で `NEWSLETTER_HOLD` を `true` にする。木曜は予約せずに下書きだけ作る（テスト送信はする）。再開するときは `false` にするか変数を削除する。
+  - この下書きを Sendy の画面から送るときは、送信の画面の「Choose your lists & segments」で **「ソトノテ」だけ** を選ぶ（API で作った下書きは宛先が選ばれていない。「Okunote MailMagazine」は選ばない）。「Recipients」の件数が「ソトノテ」の購読者数と同じことを確かめてから「Send newsletter now!」を押す。送ったあとは Actions で記録を残す必要がある（Claude Code に依頼する）。
 - 差出人：ソトノテ｜株式会社オクノテ <news@okunote.tokyo>、返信先 info@okunote.tokyo。中身は `scripts/newsletter.mjs`、送信は `scripts/send-newsletter.mjs`。
-- 手動実行：Actions →「ニュースレター配信」→ Run workflow。`preview`（送らずに中身を確認。結果の Artifacts に HTML）、`test`（テスト用リストに送る）、`check`（API キーで Sendy につながるか、購読者数で確認）、`draft`（Sendy に下書き）、`send`（送信）。
-- 必要な Secret：`SENDY_API_KEY`（Sendy の Settings にある API キー）、`SENDY_TEST_LIST_ID`（「ソトノテ_テスト」リストの ID）。変数：`NEWSLETTER_HOLD`（任意）。
+- 手動実行：Actions →「ニュースレター配信」→ Run workflow。`preview`（送らずに中身を確認。結果の Artifacts に HTML）、`weekly`（木曜と同じ：テスト送信＋本番の予約）、`schedule`（本番の予約だけ。send_at で時刻を指定、空なら木曜の実行と同じ）、`test`（テスト送信だけ）、`draft`（Sendy に下書き）、`check`（API キーと購読者数の確認）、`revert`（予約を取り消した号を記録から外す）。
+- 必要な Secret：`SENDY_API_KEY`（Sendy の Settings にある API キー）、`SENDY_LIST_ID`（「ソトノテ」リストの ID）、`SENDY_TEST_LIST_ID`（「ソトノテ_テスト」リストの ID）。変数：`NEWSLETTER_HOLD`・`NEWSLETTER_MAX_RECIPIENTS`（どちらも任意）。リストの ID は Sendy の「View all lists」の ID 欄で確かめる。
 
 ## 開発
 
