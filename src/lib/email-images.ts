@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import type { Card } from './cards';
 import { countryCode } from './countries';
-import { cardIllustration, illustrationDataUri } from './illustrations';
+import { cardIllustration } from './illustrations';
+import { toneOf, TONES, patternSvg, readDuotone } from './plate';
 
 export const FONT = join(process.cwd(), 'assets/fonts/NotoSansJP-Bold-subset.ttf');
 
@@ -17,9 +18,19 @@ export function flagUri(name: string) {
   return code ? `data:image/svg+xml;base64,${flagSvg(code).toString('base64')}` : null;
 }
 
+/** イラスト（サイトの図版と同じカラフルな塗り分け）の data URI */
 export function illustrationOf(card: Card) {
   const ill = cardIllustration(card);
-  return ill ? illustrationDataUri(ill, ill.color) : null;
+  if (!ill) return null;
+  const svg = readDuotone(ill.key, ill.file, toneOf(card));
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+}
+
+/** 図版の地と模様（サイトの図版と同じ）。w×h の SVG の中に置く部品 */
+export function plateBackground(card: Card, w: number, h: number) {
+  const tone = toneOf(card);
+  const pattern = patternSvg(card, tone).replace(/^<svg\b[^>]*>/, `<svg x="0" y="0" width="${w}" height="${h}" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">`);
+  return `<rect width="${w}" height="${h}" fill="${TONES[tone].bg}"/>${pattern}`;
 }
 
 /** 事例名から、末尾の原語表記（括弧）を外したもの */
