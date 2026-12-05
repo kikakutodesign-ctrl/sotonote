@@ -1,5 +1,5 @@
 // 事例の図版（プレート）。写真を使わない編集方針のもとで、素材・技術から決まる細い線の模様と、
-// 代表が選んだイラスト（unDraw）を墨とネイビーの2色に塗り直したものを重ねる。
+// 代表が選んだイラスト（unDraw）を、役割ごとにパレットの色で塗り直したもの（カラフル版）を重ねる。
 // 同じ事例は毎回同じ図版になる（スラッグから決まる乱数）。OGP・メール用の画像（scripts/cover.mjs）は別。
 import { readFileSync } from 'node:fs';
 import { patternOf, seededRandom } from '../../scripts/cover.mjs';
@@ -8,11 +8,17 @@ import { cardIllustration } from './illustrations';
 import type { Card } from './cards';
 
 export type Tone = 'white' | 'stone' | 'clay' | 'signal';
-export const TONES: Record<Tone, { bg: string; line: string; accent: string }> = {
-  white: { bg: '#ffffff', line: 'rgba(31,58,104,.14)', accent: '#1f3a68' },
-  stone: { bg: '#eaeef5', line: 'rgba(31,58,104,.15)', accent: '#1f3a68' },
-  clay: { bg: '#dde4ef', line: 'rgba(31,58,104,.18)', accent: '#1f3a68' },
-  signal: { bg: '#e3e9f3', line: 'rgba(31,58,104,.18)', accent: '#1f3a68' },
+/**
+ * 図版の配色（地の色 bg・模様の線 line・イラストの塗り分け）。
+ * イラストは役割ごとに色を当てる：a＝差し色、b＝二つめの差し色、c＝服など濃い部分、
+ * deep＝髪・靴など最も濃い部分、light＝背景の小物などの淡い部分。肌の色は元のまま。
+ * どのパレットも「服などの濃い部分」はキーカラーのネイビーにして、サイト全体の色とつなげる。
+ */
+export const TONES: Record<Tone, { bg: string; line: string; a: string; b: string; c: string; deep: string; light: string }> = {
+  white: { bg: '#ffffff', line: 'rgba(31,58,104,.13)', a: '#ef6f53', b: '#f2b33d', c: '#1f3a68', deep: '#1a2134', light: '#f3e6dc' }, // 白地×コーラル
+  stone: { bg: '#fbf1de', line: 'rgba(160,110,30,.18)', a: '#1f9e8f', b: '#ef6f53', c: '#1f3a68', deep: '#1a2134', light: '#f3e3c2' }, // 生成り×ティール
+  clay: { bg: '#fbe6dd', line: 'rgba(190,80,60,.16)', a: '#f2b33d', b: '#1f9e8f', c: '#1f3a68', deep: '#1a2134', light: '#f5d3c6' }, // 桜色×マスタード
+  signal: { bg: '#e4eefa', line: 'rgba(31,58,104,.16)', a: '#ef6f53', b: '#f2b33d', c: '#1f3a68', deep: '#1a2134', light: '#d3e2f5' }, // 空色×コーラル
 };
 
 /** 模様の種類ごとの地の色。種類が同じでも、事例ごとに少しずらす */
@@ -109,23 +115,38 @@ const toHex = (c: number[]) => `#${c.map((v) => Math.round(v).toString(16).padSt
 const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
 const lum = (c: number[]) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
 
-/** unDraw の SVG を「青みの墨〜青みの白」の濃淡と差し色1色にする。差し色（#6c63ff）だけ accent に置き換える。
- *  濃淡はネイビー（#1f3a68）を白で薄めた色だけで作る。いちばん濃いところでも差し色の半分ほどの濃さにとどめ、差し色だけが締まって見えるように */
-export function duotone(svgText: string, accent: string, paper = '#f4f6fb', ink = '#8493ad') {
-  const P = hex(paper);
-  const I = hex(ink);
-  // 差し色は先に印をつけておき、濃淡の置き換えから外す
-  const marked = recolor(svgText, '#ACCE57');
-  return marked
+/** unDraw の色の役割（元の SVG の色 → 役割）。ここにない色は明るさで振り分け、肌などの有彩色は元のまま */
+const ROLE: Record<string, 'a' | 'aLight' | 'b' | 'c' | 'deep' | 'light' | 'lighter'> = {
+  '#6c63ff': 'a', '#7f77ff': 'aLight', '#ff6584': 'b',
+  '#3f3d56': 'c', '#444053': 'c', '#575a89': 'c', '#707070': 'c',
+  '#2f2e41': 'deep', '#090814': 'deep', '#272223': 'deep', '#080807': 'deep',
+  '#e6e6e6': 'light', '#d6d6e3': 'light', '#cacaca': 'light', '#dddedf': 'light', '#dedede': 'light', '#d0cde1': 'light', '#cfcce0': 'light', '#e4e4e4': 'light',
+  '#f2f2f2': 'lighter', '#f0f0f0': 'lighter',
+};
+const sat = (c: number[]) => { const mx = Math.max(...c), mn = Math.min(...c); return mx === 0 ? 0 : (mx - mn) / mx; };
+
+/** unDraw の SVG を、役割ごとにパレットの色で塗り直す（カラフル版）。肌の色は元のまま残す */
+export function colorize(svgText: string, tone: Tone) {
+  const t = TONES[tone];
+  const W = hex('#ffffff');
+  const pick: Record<string, string> = {
+    a: t.a, aLight: toHex(mix(hex(t.a), W, 0.35)), b: t.b, c: t.c, deep: t.deep, light: t.light, lighter: toHex(mix(hex(t.light), W, 0.5)),
+  };
+  return recolor(svgText, '#6c63ff')
     .replace(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi, (m) => {
-      if (m.toUpperCase() === '#ACCE57') return accent;
-      const full = m.length === 4 ? `#${m[1]}${m[1]}${m[2]}${m[2]}${m[3]}${m[3]}` : m;
-      const L = lum(hex(full));
-      // 明るい色ほど紙に寄せる。肌色などの中間色も、くすんだ灰に落ち着く
-      return toHex(mix(I, P, Math.min(1, Math.pow(L, 0.85) * 1.08)));
+      const full = (m.length === 4 ? `#${m[1]}${m[1]}${m[2]}${m[2]}${m[3]}${m[3]}` : m).toLowerCase();
+      const role = ROLE[full];
+      if (role) return pick[role];
+      const c = hex(full);
+      if (sat(c) > 0.2) return full; // 肌・唇など
+      const L = lum(c);
+      return L < 0.2 ? t.deep : L < 0.55 ? t.c : L < 0.93 ? t.light : pick.lighter;
     })
-    .replace(/\bfill="(white|black)"/gi, (_, c) => `fill="${c.toLowerCase() === 'white' ? paper : ink}"`);
+    .replace(/\bfill="black"/gi, `fill="${t.deep}"`);
 }
+
+/** 互換用：以前の2色版の呼び名 */
+export const duotone = (svgText: string, tone: Tone) => colorize(svgText, tone);
 
 /** 事例の図版のイラスト（2色版）の URL。無ければ null */
 export function plateIllustration(card: Card, tone: Tone = toneOf(card)) {
@@ -136,7 +157,7 @@ export function plateIllustration(card: Card, tone: Tone = toneOf(card)) {
 
 export function readDuotone(key: string, file: string, tone: Tone) {
   const text = readFileSync(new URL(`${key}/${file}`, ILLUSTRATION_DIR), 'utf8');
-  return duotone(text, TONES[tone].accent);
+  return colorize(text, tone);
 }
 
 /** 事例名の原語（最後の括弧の中）。無ければ事例名そのもの */
