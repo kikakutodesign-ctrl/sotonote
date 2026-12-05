@@ -27,7 +27,7 @@ for (const i of items) if (i.label && Astro.slots.has(i.label)) extras[i.label] 
       <div>
         <dt>{i.label}</dt>
         <dd>{split(i.body).map((s) => (s.isUrl ? <a href={s.part} rel="noopener">{s.part}</a> : s.part))}</dd>
-        {extras[i.label] && <div class="breakdown-extra"><Fragment set:html={extras[i.label]} /></div>}
+        {extras[i.label] && <dd class="breakdown-extra"><Fragment set:html={extras[i.label]} /></dd>}
       </div>
     ))}
   </dl>

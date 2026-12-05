@@ -1,12 +1,16 @@
 import type { APIRoute } from 'astro';
 import { cards, TAG_KINDS, tagValues, MIN_TAG_CARDS, tagPath } from '../lib/cards';
 import { absolute } from '../lib/site';
+import { activeCollections } from '../lib/explore';
 
 export const GET: APIRoute = ({ site }) => {
   const latest = cards[0]?.date;
   const entries: { path: string; lastmod?: string }[] = [
     { path: '/', lastmod: latest },
     { path: '/cards/', lastmod: latest },
+    { path: '/collections/', lastmod: latest },
+    ...activeCollections().map((c) => ({ path: `/collections/${c.slug}/`, lastmod: c.cards.reduce((m, x) => (x.date > m ? x.date : m), '') })),
+    { path: '/tags/', lastmod: latest },
     { path: '/events/' },
     { path: '/about/' },
     ...cards.map((c) => ({ path: `/cards/${c.slug}/`, lastmod: c.date })),

@@ -1,144 +1,441 @@
 ---
 import Base from '../../layouts/Base.astro';
-import CardItem from '../../components/CardItem.astro';
-import { cards, TAG_KINDS, tagValues, browsePath, isNew } from '../../lib/cards';
-import { href } from '../../lib/site';
+import CaseCard from '../../components/CaseCard.astro';
+import WorldMap from '../../components/WorldMap.astro';
 import Flag from '../../components/Flag.astro';
+import { cards } from '../../lib/cards';
+import { FACETS, facetValues, caseNo, challengesOf, activeChallenges } from '../../lib/explore';
+import { countryCode } from '../../lib/countries';
+import { href } from '../../lib/site';
 
-const facets = TAG_KINDS.map((k) => ({ ...k, values: tagValues(k.key) }));
-const freshCount = cards.filter((c) => isNew(c)).length;
+const facets = FACETS.map((f) => ({ key: f.key, label: f.label, values: facetValues(f.key) })).filter((f) => f.values.length > 0);
+// 絞り込みに使う分類（本文は持たない。キーワードは検索用の索引を読み込んで探す）
+const data = cards.map((c) => ({
+  slug: c.slug,
+  no: caseNo(c),
+  date: c.date,
+  challenge: challengesOf(c),
+  industry: c.industries,
+  material: c.materials,
+  theme: c.themes,
+  scheme: c.schemes,
+  country: c.countries.length ? c.countries : c.region ? [c.region] : [],
+  region: c.region ? [c.region] : [],
+}));
+const labels = Object.fromEntries(facets.map((f) => [f.key, Object.fromEntries(f.values.map((v) => [v.value, v.label]))]));
+const facetNames = Object.fromEntries([...facets.map((f) => [f.key, f.label]), ['region', '国・地域']]);
+const countries = facetValues('country').filter((v) => countryCode(v.value));
+// サーバーで出す最初の並び（JavaScript が無いときもこの形で読める）
+const wide = (i: number) => i % 10 === 0 || i % 10 === 6;
+const suggestions = activeChallenges().slice(0, 6);
 ---
-<Base title="事例" description="海外のものづくり・工芸・デザインの事例。国、地域、業種、素材・技術、テーマ、座組から読みたいものを探せます。">
+<Base title="事例一覧" description="海外のものづくり・工芸・デザインの事例の一覧。事業課題・業種・素材・テーマ・座組・国を組み合わせて絞り込めます。">
   <div class="wrap page">
     <header class="page-head">
-      <p class="kicker">CASES</p>
-      <h1>事例</h1>
-      <p class="page-lead">
-        海外の工房・メーカー・産地の取り組みを、新しい順に。<span class="count-note">全{cards.length}本{freshCount > 0 && <>・新着{freshCount}本</>}</span>
-      </p>
+      <p class="eyebrow">Archive <b>事例一覧</b></p>
+      <h1>事例一覧</h1>
+      <p class="page-lead">海外の工房・メーカー・産地の取り組み。事業課題、業種、素材、テーマ、座組、国を組み合わせて絞り込めます。</p>
+      <div class="head-side">
+        <p class="big-count" aria-hidden="true"><span data-hits>{cards.length}</span><small>/ {cards.length}本</small></p>
+      </div>
     </header>
 
-    <div class="filter-bar" id="filter-bar" hidden>
-      <button class="filter-toggle" type="button" aria-expanded="false" aria-controls="filters">絞り込む<span id="filter-count"></span></button>
-      <form class="filters" id="filters" aria-label="事例の絞り込み">
-        {facets.map((f) => (
-          <label>
-            <span>{f.label}</span>
-            <select name={f.key}>
-              <option value="">すべて</option>
-              {f.values.map((v) => <option value={v.value}>{v.value}（{v.count}）</option>)}
-            </select>
-          </label>
-        ))}
-        <label>
+    <div class="ex" data-ex>
+      <div class="ex-bar">
+        <label class="ex-q">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7" /><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.7" /></svg>
+          <span class="visually-hidden">キーワードで絞り込む</span>
+          <input type="search" name="q" placeholder="キーワード（例：刺繍、廃材、3Dプリント）" autocomplete="off" data-q />
+        </label>
+        <button class="btn btn-line ex-open" type="button" data-sheet-open aria-controls="ex-side" aria-expanded="false" hidden>
+          絞り込み<span class="ex-open-n" data-active-n></span>
+        </button>
+        <div class="ex-views" role="group" aria-label="表示の切り替え" data-views hidden>
+          <button type="button" data-view="gallery" aria-pressed="true"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z" fill="currentColor" /></svg>ギャラリー</button>
+          <button type="button" data-view="list" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1 2h14v2H1zM1 7h14v2H1zM1 12h14v2H1z" fill="currentColor" /></svg>リスト</button>
+          <button type="button" data-view="map" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M1.5 8h13M8 1.5c-2.5 3-2.5 10 0 13M8 1.5c2.5 3 2.5 10 0 13" fill="none" stroke="currentColor" stroke-width="1.2" /></svg>地図</button>
+        </div>
+        <label class="ex-sort" data-sort-wrap hidden>
           <span>並び順</span>
-          <select name="sort">
+          <select data-sort aria-label="並び順">
             <option value="new">新しい順</option>
             <option value="old">古い順</option>
+            <option value="no">事例番号順</option>
           </select>
         </label>
-      </form>
-      <div class="filter-summary">
-        <p id="filter-status" aria-live="polite"></p>
-        <ul class="active-chips" id="active-chips"></ul>
-        <button type="button" class="link-button" id="filter-clear" hidden>すべて解除</button>
+      </div>
+
+      <div class="ex-status">
+        <p class="ex-count" data-status aria-live="polite">{cards.length}本の事例</p>
+        <ul class="ex-chips" data-chips aria-label="選んでいる条件"></ul>
+        <button class="link-button" type="button" data-reset hidden>すべて解除</button>
+      </div>
+
+      <div class="ex-body">
+        <aside class="ex-side" id="ex-side" aria-label="絞り込みの条件" data-side>
+          <div class="ex-side-hd">
+            <p class="eyebrow" style="margin:0">Filter <b>絞り込み</b></p>
+            <button class="panel-close" type="button" data-sheet-close>閉じる</button>
+          </div>
+          <form class="ex-form" data-form onsubmit="return false">
+            {facets.map((f) => (
+              <fieldset class="facet" data-facet={f.key}>
+                <legend>{f.label}</legend>
+                <div class="facet-opts">
+                  {f.values.map((v) => (
+                    <label class="opt">
+                      <input type="checkbox" name={f.key} value={v.value} />
+                      <span class="opt-l">{f.key === 'country' && countryCode(v.value) ? <Flag name={v.value} size={11} /> : v.label}</span>
+                      <span class="opt-n" data-n>{v.count}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+          </form>
+          <div class="ex-side-ft">
+            <button class="btn" type="button" data-sheet-close>結果を見る（<span data-hits>{cards.length}</span>本）</button>
+          </div>
+        </aside>
+
+        <div class="ex-main">
+          <div class="ex-map" data-mapview hidden>
+            <WorldMap items={countries.map((c) => ({ name: c.value, count: c.count }))} label="国ごとの事例の数（絞り込みの結果）。国の印を押すと、その国で絞り込みます。" />
+          </div>
+          <div class="results" data-results data-view="gallery">
+            {cards.map((c, i) => <CaseCard card={c} variant="medium" ratio="landscape" headingLevel={2} vt from="list" class={wide(i) ? 'is-wide' : ''} />)}
+          </div>
+          <div class="ex-empty" data-empty hidden>
+            <p class="ex-empty-t">この組み合わせの事例は、まだありません。</p>
+            <p class="ex-empty-actions">
+              <button class="btn" type="button" data-undo>最後に選んだ条件を外す</button>
+              <button class="btn btn-line" type="button" data-reset>すべて解除</button>
+            </p>
+            {suggestions.length > 0 && (
+              <div>
+                <p class="eyebrow">課題から探し直す</p>
+                <ul class="chip-list">
+                  {suggestions.map((s) => <li><a class="chip" href={href(`/cards/?challenge=${s.key}`)}>{s.label}<span class="chip-n">{s.count}</span></a></li>)}
+                </ul>
+              </div>
+            )}
+          </div>
+          <p class="ex-more"><button class="btn btn-line" type="button" data-more hidden>もっと見る</button></p>
+          <noscript><p class="note">絞り込みには JavaScript が必要です。<a href={href('/tags/')}>事例を探す</a>のページから、分類ごとの一覧もたどれます。</p></noscript>
+        </div>
       </div>
     </div>
-    <noscript><p class="note">絞り込みには JavaScript が必要です。<a href={href('/tags/')}>索引</a>からも同じ条件で探せます。</p></noscript>
-
-    <div class="card-grid" id="card-list">{cards.map((c) => <CardItem card={c} headingLevel={2} />)}</div>
-    <p class="empty" id="filter-empty" hidden>この組み合わせの事例は、まだありません。条件を減らすか、<a href={href('/tags/')}>索引</a>から探してみてください。</p>
-    {cards.length === 0 && <p class="empty">最初の事例を準備しています。</p>}
-
-    <section class="section tag-index" aria-labelledby="tag-index">
-      <h2 id="tag-index">索引</h2>
-      {facets.filter((f) => f.values.length).map((f) => (
-        <div class="tag-group">
-          <h3>{f.label}</h3>
-          <ul class="chip-list">
-            {f.values.map((v) => <li><a class="chip" href={href(browsePath(f.key, v.value))}>{f.key === 'country' ? <Flag name={v.value} size={13} /> : v.value}<span>{v.count}</span></a></li>)}
-          </ul>
-        </div>
-      ))}
-    </section>
   </div>
+  <div class="sheet-backdrop" data-backdrop hidden></div>
+  <script type="application/json" id="ex-data" set:html={JSON.stringify({ cards: data, labels, names: facetNames })} />
 </Base>
 
 <script>
-  // JavaScript が無くても一覧は読める。ここでは絞り込み・並び替えを足すだけ。
-  const bar = document.getElementById('filter-bar')!;
-  const form = document.getElementById('filters') as HTMLFormElement;
-  const toggle = bar.querySelector<HTMLButtonElement>('.filter-toggle')!;
-  const status = document.getElementById('filter-status')!;
-  const chips = document.getElementById('active-chips')!;
-  const clear = document.getElementById('filter-clear') as HTMLButtonElement;
-  const empty = document.getElementById('filter-empty')!;
-  const count = document.getElementById('filter-count')!;
-  const list = document.getElementById('card-list')!;
-  const items = [...list.querySelectorAll<HTMLElement>('.card-item')];
-  const keys = ['country', 'region', 'industry', 'material', 'theme', 'scheme'];
-  const labels: Record<string, string> = {};
-  for (const k of keys) labels[k] = (form.elements.namedItem(k) as HTMLSelectElement).closest('label')!.querySelector('span')!.textContent!;
+  import { loadIndex, searchEntries, reveal } from '../../scripts/site';
 
-  const sel = (k: string) => form.elements.namedItem(k) as HTMLSelectElement;
+  type Row = { slug: string; no: number; date: string } & Record<string, string[]>;
+  const { cards: rows, labels, names } = JSON.parse(document.getElementById('ex-data')!.textContent!) as {
+    cards: Row[];
+    labels: Record<string, Record<string, string>>;
+    names: Record<string, string>;
+  };
+  const KEYS = ['challenge', 'industry', 'material', 'theme', 'scheme', 'country', 'region'];
+  const PAGE = 24;
+  const root = document.querySelector<HTMLElement>('[data-ex]')!;
+  const results = root.querySelector<HTMLElement>('[data-results]')!;
+  const items = new Map([...results.querySelectorAll<HTMLElement>(':scope > .case')].map((el) => [el.dataset.slug!, el]));
+  const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+  const qInput = root.querySelector<HTMLInputElement>('[data-q]')!;
+  const sortSel = root.querySelector<HTMLSelectElement>('[data-sort]')!;
+  const status = root.querySelector<HTMLElement>('[data-status]')!;
+  const chips = root.querySelector<HTMLUListElement>('[data-chips]')!;
+  const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+  const more = root.querySelector<HTMLButtonElement>('[data-more]')!;
+  const mapView = root.querySelector<HTMLElement>('[data-mapview]')!;
+  const side = root.querySelector<HTMLElement>('[data-side]')!;
+  const opener = root.querySelector<HTMLButtonElement>('[data-sheet-open]')!;
+  const backdrop = document.querySelector<HTMLElement>('[data-backdrop]')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function apply() {
-    let shown = 0;
-    const active = keys.filter((k) => sel(k).value);
-    for (const el of items) {
-      const ok = active.every((k) => (el.dataset[k] || '').split('|').includes(sel(k).value));
-      el.hidden = !ok;
-      if (ok) shown++;
+  const state = { q: '', sel: Object.fromEntries(KEYS.map((k) => [k, [] as string[]])) as Record<string, string[]>, sort: 'new', view: 'gallery', limit: PAGE };
+  const history_: [string, string][] = []; // 選んだ順（「最後の条件を外す」用）
+  let textHits: Set<string> | null = null;
+
+  // 使える状態になったら、操作の部品を見せる
+  root.querySelectorAll<HTMLElement>('[data-views],[data-sort-wrap],[data-sheet-open]').forEach((el) => (el.hidden = false));
+
+  /* ---------- URL ⇄ 状態 ---------- */
+  function readUrl() {
+    const p = new URLSearchParams(location.search);
+    state.q = p.get('q') ?? '';
+    for (const k of KEYS) state.sel[k] = p.getAll(k).flatMap((v) => v.split(',')).filter(Boolean);
+    state.sort = ['new', 'old', 'no'].includes(p.get('sort') ?? '') ? p.get('sort')! : 'new';
+    state.view = ['gallery', 'list', 'map'].includes(p.get('view') ?? '') ? p.get('view')! : 'gallery';
+    history_.length = 0;
+    for (const k of KEYS) for (const v of state.sel[k]) history_.push([k, v]);
+  }
+  function writeUrl() {
+    const p = new URLSearchParams();
+    if (state.q) p.set('q', state.q);
+    for (const k of KEYS) for (const v of state.sel[k]) p.append(k, v);
+    if (state.sort !== 'new') p.set('sort', state.sort);
+    if (state.view !== 'gallery') p.set('view', state.view);
+    const s = p.toString();
+    history.replaceState(history.state, '', s ? `?${s}` : location.pathname);
+  }
+
+  /* ---------- 絞り込み ---------- */
+  const matchesFacets = (r: Row, skip?: string) =>
+    KEYS.every((k) => k === skip || !state.sel[k].length || state.sel[k].some((v) => (r[k] ?? []).includes(v)));
+  const matchesText = (r: Row) => !state.q || !textHits || textHits.has(r.slug);
+  const sorters: Record<string, (a: Row, b: Row) => number> = {
+    new: (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.no - a.no),
+    old: (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.no - b.no),
+    no: (a, b) => a.no - b.no,
+  };
+
+  async function ensureText() {
+    if (!state.q) return (textHits = null);
+    const idx = await loadIndex();
+    textHits = new Set(searchEntries(idx as never, state.q).map((e: { slug: string }) => e.slug));
+  }
+
+  function render(animate = true) {
+    const run = () => {
+      const hit = rows.filter((r) => matchesFacets(r) && matchesText(r)).sort(sorters[state.sort]);
+      const shown = state.view === 'map' ? hit : hit.slice(0, state.limit);
+      const shownSet = new Set(shown.map((r) => r.slug));
+      // 並び替え：DOM の順番を結果の順にする
+      for (const r of [...hit, ...rows.filter((x) => !hit.includes(x))]) results.append(items.get(r.slug)!);
+      let i = 0;
+      for (const r of rows) {
+        const el = items.get(r.slug)!;
+        el.hidden = !shownSet.has(r.slug);
+      }
+      for (const r of shown) {
+        const el = items.get(r.slug)!;
+        el.classList.toggle('is-wide', state.view === 'gallery' && (i % 10 === 0 || i % 10 === 6));
+        i++;
+      }
+      results.dataset.view = state.view === 'map' ? 'list' : state.view;
+      mapView.hidden = state.view !== 'map';
+      empty.hidden = hit.length > 0;
+      const rest = hit.length - shown.length;
+      more.hidden = rest <= 0;
+      more.textContent = `もっと見る（残り${rest}本）`;
+      // 件数・条件
+      const n = String(hit.length);
+      document.querySelectorAll('[data-hits]').forEach((el) => (el.textContent = n));
+      const active = KEYS.reduce((s, k) => s + state.sel[k].length, 0) + (state.q ? 1 : 0);
+      status.textContent = active ? `${hit.length}本の事例が条件に合います` : `${hit.length}本の事例`;
+      root.querySelector('[data-active-n]')!.textContent = active ? `（${active}）` : '';
+      root.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.hidden = !active && b.closest('.ex-status') !== null));
+      renderChips();
+      renderFacetCounts();
+      renderMap(hit);
+      root.querySelectorAll<HTMLButtonElement>('button[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+      sortSel.value = state.sort;
+      writeUrl();
+    };
+    type VT = { ready: Promise<void>; finished: Promise<void>; updateCallbackDone: Promise<void> };
+    const vt = (document as Document & { startViewTransition?: (cb: () => void) => VT }).startViewTransition;
+    if (animate && vt && !reduced) {
+      const t = vt.call(document, run);
+      // 続けて押したときに前の切り替えが飛ばされるのは正常（エラーとして扱わない）
+      t.ready.catch(() => {});
+      t.finished.catch(() => {});
+      t.updateCallbackDone.catch(() => {}); // 切り替え中にページを離れたときも同じ
+    } else run();
+  }
+
+  function renderChips() {
+    const parts: string[] = [];
+    if (state.q) parts.push(`<li><button type="button" class="ex-chip" data-chip="q" aria-label="キーワード「${esc(state.q)}」を外す"><small>キーワード</small>${esc(state.q)}</button></li>`);
+    for (const k of KEYS)
+      for (const v of state.sel[k]) {
+        const label = labels[k]?.[v] ?? v;
+        parts.push(`<li><button type="button" class="ex-chip" data-chip="${k}" data-value="${esc(v)}" aria-label="${esc(names[k])}「${esc(label)}」を外す"><small>${esc(names[k])}</small>${esc(label)}</button></li>`);
+      }
+    chips.innerHTML = parts.join('');
+  }
+
+  function renderFacetCounts() {
+    form.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((cb) => {
+      const k = cb.name;
+      cb.checked = state.sel[k].includes(cb.value);
+      const n = rows.filter((r) => matchesFacets(r, k) && matchesText(r) && (r[k] ?? []).includes(cb.value)).length;
+      const lab = cb.closest('label')!;
+      lab.querySelector('[data-n]')!.textContent = String(n);
+      cb.disabled = n === 0 && !cb.checked;
+      lab.classList.toggle('is-zero', n === 0 && !cb.checked);
+    });
+  }
+
+  function renderMap(hit: Row[]) {
+    if (state.view !== 'map') return;
+    const counts = new Map<string, number>();
+    for (const r of hit) for (const c of r.country) counts.set(c, (counts.get(c) ?? 0) + 1);
+    const max = Math.max(1, ...counts.values());
+    mapView.querySelectorAll<SVGGElement>('.wmap-pin').forEach((g) => {
+      const n = counts.get(g.dataset.country!) ?? 0;
+      g.classList.toggle('is-on', n > 0);
+      const t = g.querySelector('text');
+      if (t) t.textContent = String(n);
+      const c = g.querySelector('circle')!;
+      if (!g.classList.contains('is-mini')) c.setAttribute('r', String(n ? (8 + 8 * Math.sqrt(n / max)) * (g.closest('.wmap-inset') ? 0.82 : 1) : 0));
+      g.classList.toggle('is-hover', state.sel.country.includes(g.dataset.country!));
+    });
+    mapView.querySelectorAll<SVGPathElement>('.wmap-country').forEach((p) => p.classList.toggle('is-on', (counts.get(p.dataset.country!) ?? 0) > 0));
+  }
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  function toggle(k: string, v: string, on: boolean) {
+    const list = state.sel[k];
+    if (on && !list.includes(v)) {
+      list.push(v);
+      history_.push([k, v]);
+      window.soto?.track('filter_apply', { facet: k, value: v });
     }
-    const order = sel('sort').value === 'old' ? 1 : -1;
-    items
-      .slice()
-      .sort((a, b) => (a.dataset.date! < b.dataset.date! ? -order : a.dataset.date! > b.dataset.date! ? order : 0))
-      .forEach((el) => list.appendChild(el));
-
-    status.textContent = active.length ? `${shown}本` : `全${items.length}本`;
-    empty.hidden = !(active.length && shown === 0);
-    clear.hidden = active.length === 0;
-    count.textContent = active.length ? `（${active.length}）` : '';
-    chips.replaceChildren(
-      ...active.map((k) => {
-        const li = document.createElement('li');
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'active-chip';
-        b.textContent = `${labels[k]}：${sel(k).value}`;
-        b.setAttribute('aria-label', `${labels[k]}「${sel(k).value}」の条件を外す`);
-        b.addEventListener('click', () => {
-          sel(k).value = '';
-          apply();
-        });
-        li.appendChild(b);
-        return li;
-      }),
-    );
-
-    const params = new URLSearchParams();
-    for (const k of active) params.set(k, sel(k).value);
-    if (sel('sort').value === 'old') params.set('sort', 'old');
-    history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
+    if (!on) {
+      state.sel[k] = list.filter((x) => x !== v);
+      const i = history_.findIndex(([a, b]) => a === k && b === v);
+      if (i >= 0) history_.splice(i, 1);
+    }
+    state.limit = PAGE;
+    render();
   }
 
-  const params = new URLSearchParams(location.search);
-  for (const k of [...keys, 'sort']) {
-    const v = params.get(k);
-    if (v && [...sel(k).options].some((o) => o.value === v)) sel(k).value = v;
+  /* ---------- 操作 ---------- */
+  form.addEventListener('change', (e) => {
+    const cb = e.target as HTMLInputElement;
+    if (cb.type === 'checkbox') toggle(cb.name, cb.value, cb.checked);
+  });
+  let qt = 0;
+  qInput.addEventListener('input', () => {
+    clearTimeout(qt);
+    qt = window.setTimeout(async () => {
+      state.q = qInput.value.trim();
+      state.limit = PAGE;
+      await ensureText();
+      render();
+      if (state.q) window.soto?.track('search', { result_count: [...items.values()].filter((el) => !el.hidden).length, place: 'list' });
+    }, 220);
+  });
+  sortSel.addEventListener('change', () => { state.sort = sortSel.value; render(); });
+  root.querySelectorAll<HTMLButtonElement>('button[data-view]').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.view = b.dataset.view!;
+      render();
+      window.soto?.track('view_switch', { view: state.view });
+    }),
+  );
+  chips.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('[data-chip]');
+    if (!b) return;
+    if (b.dataset.chip === 'q') {
+      state.q = '';
+      qInput.value = '';
+      textHits = null;
+      render();
+    } else toggle(b.dataset.chip!, b.dataset.value!, false);
+    (chips.querySelector('button') ?? qInput).focus();
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) =>
+    b.addEventListener('click', () => {
+      for (const k of KEYS) state.sel[k] = [];
+      history_.length = 0;
+      state.q = '';
+      qInput.value = '';
+      textHits = null;
+      state.limit = PAGE;
+      render();
+      qInput.focus();
+    }),
+  );
+  root.querySelector<HTMLButtonElement>('[data-undo]')!.addEventListener('click', () => {
+    const last = history_.at(-1);
+    if (last) toggle(last[0], last[1], false);
+    else if (state.q) { state.q = ''; qInput.value = ''; textHits = null; render(); }
+  });
+  more.addEventListener('click', () => {
+    const before = [...items.values()].filter((el) => !el.hidden).length;
+    state.limit += PAGE;
+    render(false);
+    [...items.values()].filter((el) => !el.hidden)[before]?.querySelector<HTMLAnchorElement>('.case-link')?.focus();
+  });
+  // 地図の国を押すと、その国で絞り込む（キーボードでは左の「国」から選べる）
+  mapView.addEventListener('click', (e) => {
+    const g = (e.target as Element).closest<SVGElement>('[data-country]');
+    if (!g) return;
+    const c = g.dataset.country!;
+    toggle('country', c, !state.sel.country.includes(c));
+  });
+
+  /* ---------- スマートフォン：下から出る絞り込みパネル ---------- */
+  const mq = matchMedia('(max-width: 1023px)');
+  function openSheet() {
+    side.classList.add('is-open');
+    side.setAttribute('role', 'dialog');
+    side.setAttribute('aria-modal', 'true');
+    opener.setAttribute('aria-expanded', 'true');
+    backdrop.hidden = false;
+    document.documentElement.classList.add('is-locked');
+    side.querySelector<HTMLElement>('input, button')?.focus();
   }
-  bar.hidden = false;
-  if (keys.some((k) => params.get(k))) bar.classList.add('is-open');
-  toggle.setAttribute('aria-expanded', String(bar.classList.contains('is-open')));
-  toggle.addEventListener('click', () => {
-    bar.classList.toggle('is-open');
-    toggle.setAttribute('aria-expanded', String(bar.classList.contains('is-open')));
+  function closeSheet() {
+    if (!side.classList.contains('is-open')) return;
+    side.classList.remove('is-open');
+    side.removeAttribute('role');
+    side.removeAttribute('aria-modal');
+    opener.setAttribute('aria-expanded', 'false');
+    backdrop.hidden = true;
+    document.documentElement.classList.remove('is-locked');
+    opener.focus();
+  }
+  opener.addEventListener('click', openSheet);
+  backdrop.addEventListener('click', closeSheet);
+  side.querySelectorAll('[data-sheet-close]').forEach((b) => b.addEventListener('click', closeSheet));
+  side.addEventListener('keydown', (e) => {
+    if (!side.classList.contains('is-open')) return;
+    if (e.key === 'Escape') return closeSheet();
+    if (e.key !== 'Tab') return;
+    const f = [...side.querySelectorAll<HTMLElement>('button, input:not([disabled]), select')].filter((el) => el.offsetParent !== null);
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1)!.focus(); }
+    else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
   });
-  form.addEventListener('change', apply);
-  clear.addEventListener('click', () => {
-    keys.forEach((k) => (sel(k).value = ''));
-    apply();
+  mq.addEventListener('change', () => { if (!mq.matches) closeSheet(); });
+
+  /* ---------- 戻ったときに、条件とスクロール位置を戻す ---------- */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const SKEY = `sotonote:list:${location.pathname}`;
+  // 離れる直前は画面遷移の演出で位置がずれることがあるので、最後にユーザーが見ていた位置を覚えておく
+  let lastY = scrollY;
+  let ready = false;
+  addEventListener('scroll', () => { if (ready) lastY = scrollY; }, { passive: true });
+  document.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) lastY = scrollY; }, true);
+  addEventListener('pagehide', () => {
+    sessionStorage.setItem(SKEY, JSON.stringify({ url: location.search, y: lastY, limit: state.limit }));
   });
-  apply();
+
+  readUrl();
+  qInput.value = state.q;
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const saved = JSON.parse(sessionStorage.getItem(SKEY) || 'null');
+  const back = nav?.type === 'back_forward' && saved && saved.url === location.search;
+  if (back) state.limit = saved.limit;
+  ensureText().then(() => {
+    render(false);
+    reveal(results);
+    if (!back) { ready = true; return; }
+    // 図版や文字の読み込みで高さが変わっても、目的の位置に着くまで少しのあいだ合わせ直す
+    const until = performance.now() + 1500;
+    const go = () => {
+      scrollTo(0, saved.y);
+      if (Math.abs(scrollY - saved.y) > 2 && performance.now() < until) requestAnimationFrame(go);
+      else { lastY = scrollY; ready = true; }
+    };
+    requestAnimationFrame(go);
+  });
+  // bfcache から戻ったとき（ページがそのまま残っている）は何もしなくてよい
 </script>

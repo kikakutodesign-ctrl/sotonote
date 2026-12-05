@@ -25,6 +25,10 @@ export interface Card {
   teamFlow: TeamStep[];
   /** 当事者の公式 SNS 投稿（クリックで読み込む）。空のこともある */
   embeds: Embed[];
+  /** 編集部の注目（Notion の任意項目）。無ければ false */
+  featured?: boolean;
+  featuredNote?: string;
+  updatedAt?: string;
   breakdown: string;
   application: string;
   domestic: string;

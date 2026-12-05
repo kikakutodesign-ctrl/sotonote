@@ -31,6 +31,8 @@ export const OPTIONAL_FIELDS = {
   countries: { name: '国', type: 'multi_select' }, // 1つ目を主な国として国旗を出す
   teamFlow: { name: '座組図', type: 'rich_text' }, // 1行に1者、「役割｜名前」
   embeds: { name: 'SNS埋め込み', type: 'rich_text' }, // 1行に1件、「URL｜発信者」。当事者の公式投稿だけ（embeds.mjs）
+  featured: { name: '編集部の注目', type: 'checkbox' }, // トップの「注目の事例」に出す（無いあいだは自動で選び、そのルールを明記する）
+  featuredNote: { name: '注目の理由', type: 'rich_text' }, // 「注目の事例」に添える一文
 };
 
 /** 座組図の文字を、流れの順の [{ role, name }] にする。「｜」がない行は役割なし。空行は飛ばす */
@@ -122,6 +124,8 @@ export function normalizePage(page, { previous = {}, today, onSkip } = {}) {
     schemes: get('schemes') || [],
     teamFlow: parseTeamFlow(readProp(p[OPTIONAL_FIELDS.teamFlow.name])),
     embeds: parseEmbeds(readProp(p[OPTIONAL_FIELDS.embeds.name]), { onSkip }),
+    featured: readProp(p[OPTIONAL_FIELDS.featured.name]) === true,
+    featuredNote: String(readProp(p[OPTIONAL_FIELDS.featuredNote.name]) ?? '').trim(),
     breakdown: get('breakdown') || '',
     application: get('application') || '',
     domestic: get('domestic') || '',

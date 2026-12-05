@@ -2,7 +2,8 @@
 import '../styles/global.css';
 import NewsletterBox from '../components/NewsletterBox.astro';
 import { SITE, href, absolute } from '../lib/site';
-import { IS_SAMPLE, cards, THEMES, REGIONS, browsePath } from '../lib/cards';
+import { IS_SAMPLE, cards } from '../lib/cards';
+import { activeCollections } from '../lib/explore';
 
 // サンプルのとき・カードが0件のとき・仮公開先（BASE_PATH 付き）のときは検索に載せない
 // アクセス解析は本番のビルド（独自ドメイン・Notion のデータ）だけで読み込む
@@ -19,22 +20,32 @@ interface Props {
   footerNewsletter?: boolean;
   /** OGP 画像の絶対 URL（無ければ共通の og.png） */
   ogImage?: string;
+  /** 読了の進み具合をヘッダーに出す（記事ページ） */
+  progress?: boolean;
+  /** 明朝体を読み込む（記事ページの問いだけで使う） */
+  serif?: boolean;
 }
 
-const { title, description = SITE.description, type = 'website', jsonLd, noindex = false, footerNewsletter = true, ogImage: ogImageProp } = Astro.props;
+const { title, description = SITE.description, type = 'website', jsonLd, noindex = false, footerNewsletter = true, ogImage: ogImageProp, progress = false, serif = false } = Astro.props;
 const fullTitle = title ? `${title}｜${SITE.name}` : `${SITE.name}｜${SITE.tagline}`;
 const canonical = absolute(Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), ''), Astro.site);
 const ogImage = ogImageProp ?? absolute('/og.png', Astro.site);
 const path = Astro.url.pathname;
 const current = (to: string) => (path.startsWith(href(to)) ? 'page' : undefined);
 
-// メニュー：「記事」「テーマ」「エリア」の3軸で並べる
-const kinds = [
-  { to: '/cards/', label: '事例', note: '海外の取り組みを一つずつ' },
-  { to: '/events/', label: '海外イベント', note: 'デザインウィーク・見本市・賞' },
+const hasCollections = activeCollections().length > 0;
+const nav = [
+  { to: '/cards/', label: '事例一覧', note: `${cards.length}本` },
+  ...(hasCollections ? [{ to: '/collections/', label: '特集', note: '' }] : []),
+  { to: '/tags/', label: '事例を探す', note: '課題・素材・国から' },
+  { to: '/about/', label: 'メディアについて', note: '' },
 ];
-const themes = THEMES.map((t) => ({ to: browsePath('theme', t), label: t }));
-const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r }));
+const fonts = [
+  'family=Noto+Sans+JP:wght@400;700;800',
+  'family=Space+Grotesk:wght@500;700',
+  'family=IBM+Plex+Mono:wght@400;500',
+  ...(serif ? ['family=Noto+Serif+JP:wght@500'] : []),
+].join('&');
 ---
 <!doctype html>
 <html lang="ja">
@@ -53,12 +64,12 @@ const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r }));
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content="ja_JP" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f6f4ee" />
+    <meta name="theme-color" content="#f5f3ee" />
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name}（RSS）`} href={href('/feed.xml')} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@600&display=swap" />
+    <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {useAnalytics && (
       <>
@@ -71,46 +82,77 @@ const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r }));
         </script>
       </>
     )}
+    <script is:inline>
+      // ページ間の切り替え演出が取り消されても表示には影響しないので、エラーとして扱わない（読み込みより先に登録する）
+      ['pageswap', 'pagereveal'].forEach(function (t) {
+        addEventListener(t, function (e) {
+          var v = e.viewTransition;
+          if (v) [v.ready, v.finished, v.updateCallbackDone].forEach(function (p) { p && p.catch(function () {}); });
+        });
+      });
+    </script>
   </head>
-  <body>
+  <body data-base={import.meta.env.BASE_URL}>
     <a class="skip" href="#main">本文へ移動</a>
-    <header class="site-header">
-      <div class="wrap header-top">
-        <a class="logo" href={href('/')}>{SITE.name}</a>
-        <p class="header-tagline">{SITE.tagline}</p>
-        <a class="button button-small header-cta" href={href(SITE.newsletterPath)}>ニュースレター</a>
+    <header class="hd" data-hd>
+      <div class="wrap hd-in">
+        <a class="hd-logo" href={href('/')}>
+          <span class="hd-logo-ja">{SITE.name}</span><span class="hd-logo-en" aria-hidden="true">SOTONOTE</span>
+        </a>
+        <p class="hd-tag">{SITE.tagline}</p>
+        <nav class="hd-nav" aria-label="メイン">
+          <ul>{nav.map((n) => <li><a href={href(n.to)} aria-current={current(n.to)}>{n.label}</a></li>)}</ul>
+        </nav>
+        <div class="hd-act">
+          <button class="hd-search" type="button" data-open="search-panel" aria-haspopup="dialog">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.8" /></svg>
+            <span>検索</span><kbd aria-hidden="true">/</kbd>
+          </button>
+          <a class="btn btn-signal btn-small hd-news" href={href(SITE.newsletterPath)} data-track="newsletter_nav">ニュースレター</a>
+          <button class="hd-menu" type="button" data-open="menu-panel" aria-haspopup="dialog">メニュー</button>
+        </div>
       </div>
-      <nav class="wrap header-nav" aria-label="メイン">
-        <ul class="menu">
-          <li>
-            <details class="menu-group">
-              <summary>記事</summary>
-              <ul class="menu-panel menu-panel-kinds">
-                {kinds.map((k) => <li><a href={href(k.to)} aria-current={current(k.to)}>{k.label}<span>{k.note}</span></a></li>)}
-              </ul>
-            </details>
-          </li>
-          <li>
-            <details class="menu-group">
-              <summary>テーマ</summary>
-              <ul class="menu-panel">
-                {themes.map((t) => <li><a href={href(t.to)}>{t.label}</a></li>)}
-              </ul>
-            </details>
-          </li>
-          <li>
-            <details class="menu-group">
-              <summary>エリア</summary>
-              <ul class="menu-panel">
-                {regions.map((r) => <li><a href={href(r.to)}>{r.label}</a></li>)}
-              </ul>
-            </details>
-          </li>
-          <li><a class="menu-link" href={href('/tags/')} aria-current={current('/tags/')}>索引</a></li>
-          <li><a class="menu-link" href={href('/about/')} aria-current={current('/about/')}>ソトノテについて</a></li>
-        </ul>
-      </nav>
+      {progress && <div class="progress" data-progress aria-hidden="true"></div>}
     </header>
+
+    <dialog class="panel" id="menu-panel" aria-label="メニュー">
+      <div class="wrap">
+        <div class="panel-hd">
+          <span class="hd-logo-ja">{SITE.name}</span>
+          <button class="panel-close" type="button" data-close>閉じる</button>
+        </div>
+        <ul class="menu-big">
+          {nav.map((n) => <li><a href={href(n.to)} aria-current={current(n.to)}>{n.label}{n.note && <small>{n.note}</small>}</a></li>)}
+          <li><a href={href('/events/')}>海外イベント<small>年間カレンダー</small></a></li>
+          <li><a href={href(SITE.newsletterPath)}>ニュースレター<small>毎週金曜 7:00</small></a></li>
+        </ul>
+        <ul class="menu-sub">
+          <li><a href={href('/saved/')}>保存した事例</a></li>
+          <li><a href={href('/feed.xml')}>RSS</a></li>
+          <li><a href={SITE.contactUrl}>訂正・掲載取り下げ</a></li>
+        </ul>
+      </div>
+    </dialog>
+
+    <dialog class="panel" id="search-panel" aria-label="事例を検索">
+      <div class="wrap">
+        <div class="panel-hd">
+          <span class="eyebrow" style="margin:0">Search / 事例を検索</span>
+          <button class="panel-close" type="button" data-close>閉じる</button>
+        </div>
+        <form class="search-box" action={href('/cards/')} method="get" role="search" data-search-form>
+          <label class="search-field">
+            <svg viewBox="0 0 20 20" width="26" height="26" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.6" /></svg>
+            <span class="visually-hidden">キーワード</span>
+            <input type="search" name="q" autocomplete="off" placeholder="例：再生素材、刺繍、イタリア" data-search-input aria-controls="search-results" aria-describedby="search-hint" />
+          </label>
+          <p class="search-hint" id="search-hint" data-search-status aria-live="polite">見出し・事例名・本文の要約から探します。Enter で一覧に条件を付けて開きます。</p>
+          <ul class="search-results" id="search-results" data-search-results></ul>
+          <p class="search-all"><button class="btn btn-arrow" type="submit">一覧で結果を見る</button></p>
+        </form>
+      </div>
+    </dialog>
+
     {IS_SAMPLE && (
       <div class="wrap">
         <p class="sample-banner" role="note">表示確認用の架空の事例を表示しています。実在の企業・取り組みではありません。</p>
@@ -119,47 +161,52 @@ const regions = REGIONS.map((r) => ({ to: browsePath('region', r), label: r }));
     <main id="main">
       <slot />
     </main>
-    <footer class="site-footer">
-      {footerNewsletter && (
-        <div class="wrap">
-          <NewsletterBox id="footer-newsletter" />
-        </div>
-      )}
-      <div class="wrap footer-body">
-        <div>
-          <p class="footer-logo">{SITE.name}</p>
-          <p class="footer-tagline">{SITE.tagline}</p>
-        </div>
-        <ul class="footer-links">
-          <li><a href={href('/cards/')}>事例</a></li>
-          <li><a href={href('/events/')}>海外イベント</a></li>
-          <li><a href={href('/tags/')}>索引</a></li>
-          <li><a href={href('/about/')}>ソトノテについて</a></li>
-          <li><a href={SITE.contactUrl}>訂正・掲載取り下げ</a></li>
-          <li><a href={href('/feed.xml')}>RSS</a></li>
-        </ul>
-        <p class="operator">運営：<a href={SITE.publisher.url}>{SITE.publisher.name}</a></p>
+    {footerNewsletter && (
+      <div class="wrap" style="padding-block: clamp(3rem,6vw,5rem)">
+        <NewsletterBox id="footer-newsletter" />
       </div>
+    )}
+    <footer class="ft">
+      <div class="wrap ft-grid">
+        <div class="ft-about">
+          <p class="ft-name">{SITE.name}</p>
+          <p>{SITE.tagline}。海外の工房・メーカー・産地の取り組みを、日本の中小製造業・町工場・産地の言葉で読み替えるメディアです。</p>
+        </div>
+        <nav class="ft-nav" aria-labelledby="ft-read">
+          <h2 id="ft-read">Read</h2>
+          <ul>
+            <li><a href={href('/cards/')}>事例一覧</a></li>
+            {hasCollections && <li><a href={href('/collections/')}>特集</a></li>}
+            <li><a href={href('/tags/')}>事例を探す</a></li>
+            <li><a href={href('/events/')}>海外イベント</a></li>
+            <li><a href={href('/saved/')}>保存した事例</a></li>
+          </ul>
+        </nav>
+        <nav class="ft-nav" aria-labelledby="ft-follow">
+          <h2 id="ft-follow">Follow</h2>
+          <ul>
+            <li><a href={href(SITE.newsletterPath)}>ニュースレター</a></li>
+            <li><a href={href('/feed.xml')}>RSS</a></li>
+          </ul>
+        </nav>
+        <nav class="ft-nav" aria-labelledby="ft-about">
+          <h2 id="ft-about">About</h2>
+          <ul>
+            <li><a href={href('/about/')}>メディアについて</a></li>
+            <li><a href={href(SITE.newsletterPath + '#privacy')}>個人情報の扱い</a></li>
+            <li><a href={href(SITE.newsletterPath + '#analytics')}>アクセス解析</a></li>
+            <li><a href={SITE.contactUrl}>訂正・掲載取り下げ</a></li>
+          </ul>
+        </nav>
+        <div class="ft-op">
+          <p>運営：<a href={SITE.publisher.url}>{SITE.publisher.name}</a></p>
+          <p>© {new Date().getFullYear()} {SITE.name}</p>
+        </div>
+      </div>
+      <p class="ft-logo wrap" aria-hidden="true">SOTONOTE<span>.</span></p>
     </footer>
     <script>
-      // メニュー：ひとつ開いたら他を閉じる。外側のクリックと Esc で閉じる。
-      const groups = [...document.querySelectorAll<HTMLDetailsElement>('.menu-group')];
-      groups.forEach((g) =>
-        g.addEventListener('toggle', () => {
-          if (g.open) groups.forEach((o) => o !== g && (o.open = false));
-        }),
-      );
-      document.addEventListener('click', (e) => {
-        if (!(e.target as Element).closest('.menu-group')) groups.forEach((g) => (g.open = false));
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape') return;
-        const open = groups.find((g) => g.open);
-        if (open) {
-          open.open = false;
-          open.querySelector('summary')?.focus();
-        }
-      });
+      import '../scripts/site';
     </script>
   </body>
 </html>

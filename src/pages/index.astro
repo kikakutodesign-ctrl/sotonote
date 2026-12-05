@@ -1,16 +1,37 @@
 ---
 import Base from '../layouts/Base.astro';
-import CardItem from '../components/CardItem.astro';
-import { cards, THEMES, REGIONS, browsePath, countWith } from '../lib/cards';
+import CaseCard from '../components/CaseCard.astro';
+import Plate from '../components/Plate.astro';
+import Flag from '../components/Flag.astro';
+import WorldMap from '../components/WorldMap.astro';
+import SubscribeForm from '../components/SubscribeForm.astro';
+import { cards, browsePath } from '../lib/cards';
 import { columns, upcomingEvents } from '../lib/data';
+import { picks, activeChallenges, activeCollections, facetValues, caseNoLabel } from '../lib/explore';
+import { originalName } from '../lib/plate';
+import { countryCode } from '../lib/countries';
+import { pastIssues } from '../lib/newsletter';
 import { SITE, href, absolute } from '../lib/site';
 
-// ファーストビューに最新の1本を大きく、その下に続きを3列で
-const [top, ...rest] = cards;
-const latest = rest.slice(0, 12);
-const okunoteColumns = columns().slice(0, 6);
-const nextEvents = upcomingEvents().slice(0, 4);
-const regions = REGIONS.filter((r) => countWith('region', r) > 0);
+const [top] = cards;
+const pick = picks(4);
+const pickCards = pick.cards.filter((c) => c.slug !== top?.slug).slice(0, 3);
+const latest = cards.filter((c) => c.slug !== top?.slug).slice(0, 5);
+const challenges = activeChallenges();
+const collections = activeCollections();
+const countries = facetValues('country').filter((v) => countryCode(v.value));
+const countryCount = new Set(cards.flatMap((c) => c.countries)).size;
+const industryCount = new Set(cards.flatMap((c) => c.industries)).size;
+const updated = cards.reduce((m, c) => (c.date > m ? c.date : m), '');
+const okunoteColumns = columns().slice(0, 5);
+const nextEvents = upcomingEvents().slice(0, 5);
+const issues = pastIssues().slice(0, 3);
+// 偶然の出会い：最初に見せる1本はビルドした日で決め、ボタンで別の事例に替える
+const pool = cards.slice(0, 30);
+const dayIndex = pool.length ? Math.floor(Date.now() / 86_400_000) % pool.length : 0;
+const maxCountry = Math.max(1, ...countries.map((c) => c.count));
+const dot = (d: string) => d.replaceAll('-', '.');
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -19,71 +40,221 @@ const jsonLd = {
   inLanguage: 'ja',
   publisher: { '@type': 'Organization', name: SITE.publisher.name, url: SITE.publisher.url },
 };
+let secNo = 0;
+const sn = () => String(++secNo).padStart(2, '0');
 ---
-<Base jsonLd={jsonLd}>
-  <div class="wrap page">
-    <section class:list={['hero', { 'hero-with-card': top }]}>
-      <div class="hero-text">
-        <h1 class="hero-title">海の向こうの、<br />ものづくり企業たち</h1>
-        <p class="hero-lead">
-          海外の工房やメーカー、産地は、何をきっかけに、誰と組み、どこで変わったのか。事実を分解し、日本の町工場や産地に置き換えたら何ができるかを考えます。
-        </p>
+<Base jsonLd={jsonLd} footerNewsletter={false}>
+  <!-- マストヘッド -->
+  <section class="wrap mast" aria-labelledby="mast-title">
+    <div class="mast-bar">
+      <p>Overseas Craft &amp; Manufacturing <b>Case Archive</b></p>
+      {updated && <p>Updated <b>{dot(updated)}</b></p>}
+    </div>
+    <div class="mast-grid">
+      <div class="mast-text">
+        <h1 class="mast-title" id="mast-title">
+          <span class="kt-line"><span style="--i:0">海の向こうの、</span></span>
+          <span class="kt-line"><span style="--i:1"><span class="kt-mark">ものづくり</span>企業たち</span></span>
+        </h1>
+        <p class="mast-lead">海外の工房やメーカー、産地は、何をきっかけに、誰と組み、どこで変わったのか。事実を分解し、日本の町工場や産地に置き換えたら何ができるかを考えます。</p>
+        <div class="mast-cta">
+          <a class="btn btn-arrow" href={href('/cards/')}>事例一覧を見る</a>
+          <a class="btn btn-line" href={href('/tags/')}>課題から探す</a>
+        </div>
       </div>
       {top && (
-        <div class="hero-card">
-          <p class="hero-card-label">最新の事例</p>
-          <CardItem card={top} lead headingLevel={2} />
+        <div class="mast-latest parallax">
+          <p class="eyebrow"><span>Latest</span><b>最新の事例</b></p>
+          <CaseCard card={top} variant="medium" ratio="landscape" eager headingLevel={2} from="hero" />
         </div>
       )}
-    </section>
+      <dl class="mast-stats">
+        <div><dt>Cases</dt><dd>{cards.length}<small>本</small></dd></div>
+        <div><dt>Countries</dt><dd>{countryCount}<small>か国</small></dd></div>
+        <div><dt>Industries</dt><dd>{industryCount}<small>業種</small></dd></div>
+        <div><dt>Collections</dt><dd>{collections.length}<small>特集</small></dd></div>
+      </dl>
+    </div>
+  </section>
 
-    <section class="section" aria-labelledby="latest">
-      <div class="section-head">
-        <h2 id="latest">新着</h2>
-        <a class="section-more" href={href('/cards/')}>事例をすべて見る</a>
-      </div>
-      {latest.length ? (
-        <div class="card-grid">{latest.map((c) => <CardItem card={c} />)}</div>
-      ) : (
-        <p class="empty">{top ? '次の事例を準備しています。掲載はニュースレターでお知らせします。' : '最初の事例を準備しています。掲載はニュースレターでお知らせします。'}</p>
-      )}
-    </section>
-
-    <div class="axis-grid">
-      <section class="section" aria-labelledby="themes">
-        <h2 id="themes">テーマから読む</h2>
-        <ul class="chip-list">
-          {THEMES.map((t) => (
-            <li><a class="chip" href={href(browsePath('theme', t))}>{t}<span>{countWith('theme', t)}</span></a></li>
-          ))}
-        </ul>
-      </section>
-      <section class="section" aria-labelledby="regions">
-        <h2 id="regions">国・地域から読む</h2>
-        {regions.length ? (
-          <ul class="chip-list">
-            {regions.map((r) => (
-              <li><a class="chip" href={href(browsePath('region', r))}>{r}<span>{countWith('region', r)}</span></a></li>
+  {cards.length > 3 && (
+    <div class="ticker" aria-label="掲載中の事例">
+      <div class="ticker-track">
+        {[0, 1].map((dup) => (
+          <ul class="ticker-list" aria-hidden={dup ? 'true' : undefined}>
+            {cards.map((c) => (
+              <li>
+                <b>{caseNoLabel(c)}</b>
+                {c.countries[0] && <Flag name={c.countries[0]} size={11} label={false} />}
+                <a href={href(`/cards/${c.slug}/`)} tabindex={dup ? '-1' : undefined} data-track="ticker">{originalName(c)}</a>
+              </li>
             ))}
           </ul>
-        ) : (
-          <p class="empty">準備中です。</p>
-        )}
-        <p class="section-more-line"><a href={href('/tags/')}>業種・素材・座組から読む</a></p>
-      </section>
+        ))}
+      </div>
+      <button class="ticker-toggle" type="button" data-ticker-toggle aria-label="停止：流れる帯">停止</button>
     </div>
+  )}
 
-    <div class="axis-grid">
-      <section class="section" aria-labelledby="columns">
-        <div class="section-head">
-          <h2 id="columns">株式会社オクノテの新着コラム</h2>
-          <a class="section-more" href={SITE.columnUrl} rel="noopener">コラムをすべて見る</a>
+  {pickCards.length > 0 && (
+    <section class="sec wrap" aria-labelledby="picks">
+      <div class="sec-head">
+        <p class="eyebrow"><b class="sec-no">{sn()}</b>Picks</p>
+        <h2 class="sec-title" id="picks">注目の事例</h2>
+        <div class="sec-aside">
+          {pick.editorial ? <p>編集部が選んだ事例です。</p> : <p class="rule-note">{pick.rule}</p>}
+        </div>
+      </div>
+      <div class="picks-grid">
+        <CaseCard card={pickCards[0]} variant="feature" ratio="landscape" headingLevel={3} note={pick.editorial ? pickCards[0].featuredNote : undefined} from="picks" />
+        {pickCards.length > 1 && (
+          <div class="picks-side">
+            {pickCards.slice(1).map((c) => <CaseCard card={c} variant="compact" ratio="wide" note={pick.editorial ? c.featuredNote : undefined} from="picks" />)}
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {challenges.length > 0 && (
+    <section class="sec wrap" aria-labelledby="challenges">
+      <div class="sec-head">
+        <p class="eyebrow"><b class="sec-no">{sn()}</b>Explore by challenge</p>
+        <h2 class="sec-title" id="challenges">いまの課題から、事例を探す</h2>
+        <div class="sec-aside">
+          <p>課題ごとに、関係する分類（テーマ・座組・素材）が付いた事例を集めています。事例がまだない課題は出していません。</p>
+        </div>
+      </div>
+      <ul class="ch-list">
+        {challenges.map((ch) => (
+          <li data-reveal>
+            <a href={href(`/cards/?challenge=${ch.key}`)} data-track="challenge_click">
+              <span><span class="ch-label">{ch.label}</span><span class="ch-note">{ch.note}</span></span>
+              <span class="ch-count">{ch.count}<small>本</small></span>
+              <span class="ch-go" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {latest.length > 0 && (
+    <section class="sec wrap" aria-labelledby="latest">
+      <div class="sec-head">
+        <p class="eyebrow"><b class="sec-no">{sn()}</b>Latest stories</p>
+        <h2 class="sec-title" id="latest">新着の事例</h2>
+        <div class="sec-aside"><a class="arrow-link" href={href('/cards/')}>すべての事例（{cards.length}本）</a></div>
+      </div>
+      <div class="latest-grid">
+        {latest.map((c, i) => <CaseCard card={c} variant={i < 2 ? 'medium' : 'compact'} ratio={i === 0 ? 'landscape' : i === 1 ? 'square' : 'landscape'} vt from="latest" />)}
+      </div>
+    </section>
+  )}
+
+  {collections.length > 0 && (
+    <section class="sec cols" aria-labelledby="collections">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow"><b class="sec-no">{sn()}</b>Collections</p>
+          <h2 class="sec-title" id="collections">特集：事例を横に並べて読む</h2>
+          <div class="sec-aside">
+            <p>同じ分類の事例を集めて並べた読み物の入口です。どの分類で集めたかは、各特集のページに書いています。</p>
+            <a class="arrow-link" href={href('/collections/')}>特集の一覧</a>
+          </div>
+        </div>
+        <ul class="col-list">
+          {collections.map((col, i) => (
+            <li class="col-item" data-reveal>
+              <a href={href(`/collections/${col.slug}/`)} data-track="collection_click">
+                <span class="col-no">C/{String(i + 1).padStart(2, '0')}</span>
+                <span>
+                  <h3 class="col-title">{col.title}</h3>
+                  <p class="col-lead">{col.lead}</p>
+                  <span class="col-count">{col.cards.length} cases →</span>
+                </span>
+                <span class="col-plates" aria-hidden="true">
+                  {col.cards.slice(0, 3).map((c) => <Plate card={c} ratio="tall" size="sm" />)}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {countries.length > 0 && (
+    <section class="sec wrap" aria-labelledby="atlas">
+      <div class="sec-head">
+        <p class="eyebrow"><b class="sec-no">{sn()}</b>Global archive</p>
+        <h2 class="sec-title" id="atlas">{countryCount}か国の、ものづくりの現場から</h2>
+        <div class="sec-aside"><a class="arrow-link" href={href('/cards/?view=map')}>地図で絞り込む</a></div>
+      </div>
+      <div class="atlas-grid">
+        <div class="atlas-map" data-reveal>
+          <WorldMap items={countries.map((c) => ({ name: c.value, count: c.count, to: browsePath('country', c.value) }))} label={`事例のある国：${countries.map((c) => `${c.value}${c.count}本`).join('、')}`} />
+        </div>
+        <ul class="country-list atlas-list">
+          {countries.map((c) => (
+            <li>
+              <a href={href(browsePath('country', c.value))} data-country={c.value} data-track="country_click">
+                <Flag name={c.value} size={14} />
+                <span class="cl-bar" aria-hidden="true"><i style={`--w:${Math.round((c.count / maxCountry) * 100)}%`}></i></span>
+                <span class="cl-count">{c.count}<span class="visually-hidden">本</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {pool.length > 1 && (
+    <section class="sec wrap" aria-labelledby="discover">
+      <div class="discover">
+        <div class="discover-text">
+          <p class="eyebrow"><b class="sec-no">{sn()}</b>Random discovery</p>
+          <h2 class="sec-title" id="discover">思いがけない一本に、出会う。</h2>
+          <p class="note">業種も国もばらばらな{cards.length}本から、無作為に1本を選びます。自社と遠い事例ほど、発想の種になることがあります。</p>
+          <button class="btn btn-arrow dice" type="button" data-dice hidden>
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" /><circle cx="12.5" cy="12.5" r="1.3" fill="currentColor" /><circle cx="12.5" cy="7.5" r="1.3" fill="currentColor" /><circle cx="7.5" cy="12.5" r="1.3" fill="currentColor" /></svg>
+            別の事例を見る
+          </button>
+        </div>
+        <div class="discover-stage" data-discover aria-live="polite">
+          {pool.map((c, i) => <CaseCard card={c} variant="medium" ratio="square" headingLevel={3} from="discover" class={i === dayIndex ? '' : 'is-off'} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="sec wrap" aria-label="イベントとコラム">
+    <div class="two-col">
+      <div>
+        <div class="mini-head">
+          <h2 id="events">これからの海外イベント</h2>
+          <a class="arrow-link" href={href('/events/')}>年間カレンダー</a>
+        </div>
+        <ul class="mini-events">
+          {nextEvents.map((e) => (
+            <li>
+              <span class="mini-month">{e.month}<small>月</small></span>
+              <span><a href={e.url} rel="noopener">{e.name}</a><small>{[e.city, e.country].filter(Boolean).join('・')}｜{e.kind}</small></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <div class="mini-head">
+          <h2 id="columns">運営会社のコラム</h2>
+          <a class="arrow-link" href={SITE.columnUrl} rel="noopener">コラムをすべて見る</a>
         </div>
         {okunoteColumns.length ? (
           <ul class="column-list">
             {okunoteColumns.map((c) => (
               <li>
-                <a href={c.url} rel="noopener">
+                <a href={c.url} rel="noopener" data-track="column_click">
                   {c.category && <small>{c.category}</small>}
                   <strong>{c.title}</strong>
                 </a>
@@ -91,23 +262,57 @@ const jsonLd = {
             ))}
           </ul>
         ) : (
-          <p class="empty"><a href={SITE.columnUrl} rel="noopener">株式会社オクノテのコラム</a>をご覧ください。</p>
+          <p class="empty"><a href={SITE.columnUrl} rel="noopener">運営会社のコラム</a>をご覧ください。</p>
         )}
-      </section>
-      <section class="section" aria-labelledby="events">
-        <div class="section-head">
-          <h2 id="events">これからの海外イベント</h2>
-          <a class="section-more" href={href('/events/')}>年間カレンダー</a>
-        </div>
-        <ul class="mini-events">
-          {nextEvents.map((e) => (
-            <li>
-              <span class="mini-month">{e.month}月</span>
-              <span><a href={e.url} rel="noopener">{e.name}</a><small>{[e.city, e.country].filter(Boolean).join('・')}｜{e.kind}</small></span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <section class="sec nl" aria-labelledby="nl-title">
+    <div class="wrap nl-grid">
+      <div class="nl-text">
+        <p class="eyebrow">Newsletter</p>
+        <h2 class="nl-title" id="nl-title">海外事例を、<br />週に一度まとめ読み。</h2>
+        <ul class="nl-what">
+          <li><b>いつ</b><span>毎週金曜の朝 7:00。新しい記事がない週はお休みします。</span></li>
+          <li><b>なにが</b><span>その週に掲載した事例の見出しと、日本で応用するときの要点。</span></li>
+          <li><b>費用</b><span>無料。配信はいつでも停止できます。</span></li>
+        </ul>
+        {issues.length > 0 && (
+          <div class="nl-past">
+            <p class="eyebrow">これまでの号</p>
+            {issues.map((i) => <p><span class="mono">{dot(i.date)}</span>　{i.subject}</p>)}
+          </div>
+        )}
+      </div>
+      <div class="nl-form">
+        <SubscribeForm id="top-newsletter" />
+      </div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .discover-stage > :global(.is-off) { display: none; }
+</style>
+
+<script>
+  // 偶然の出会い：直前と違う1本をランダムに出す
+  const stage = document.querySelector<HTMLElement>('[data-discover]');
+  const dice = document.querySelector<HTMLButtonElement>('[data-dice]');
+  if (stage && dice) {
+    const items = [...stage.querySelectorAll<HTMLElement>(':scope > .case')];
+    dice.hidden = false;
+    dice.addEventListener('click', () => {
+      const cur = items.findIndex((el) => !el.classList.contains('is-off'));
+      let next = cur;
+      while (items.length > 1 && next === cur) next = Math.floor(Math.random() * items.length);
+      items[cur]?.classList.add('is-off');
+      const el = items[next];
+      el.classList.remove('is-off', 'is-swap');
+      void el.offsetWidth;
+      el.classList.add('is-swap');
+      window.soto?.track('random_discover', { slug: el.dataset.slug || '' });
+    });
+  }
+</script>

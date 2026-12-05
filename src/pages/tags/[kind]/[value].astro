@@ -1,6 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import CardItem from '../../../components/CardItem.astro';
+import CaseCard from '../../../components/CaseCard.astro';
 import { TAG_KINDS, tagValues, cardsWithTag, MIN_TAG_CARDS, browsePath, tagSlug, type TagKind } from '../../../lib/cards';
 import Flag from '../../../components/Flag.astro';
 import { SITE, href } from '../../../lib/site';
@@ -18,23 +18,26 @@ const list = cardsWithTag(kind, value);
 const siblings = tagValues(kind).filter((v) => v.value !== value);
 const title = `${value}の海外事例`;
 const description = `${label}「${value}」に関わる海外のものづくり事例を、日本の中小製造業・町工場・産地の視点で読み替えて紹介します。`;
+const wide = (i: number) => i % 10 === 0 || i % 10 === 6;
 ---
 <Base title={title} description={description}>
   <div class="wrap page">
     <nav class="crumbs" aria-label="パンくず">
-      <a href={href('/')}>{SITE.name}</a><span aria-hidden="true">／</span><a href={href('/tags/')}>索引</a><span aria-hidden="true">／</span>{label}
+      <a href={href('/')}>{SITE.name}</a><span aria-hidden="true">/</span><a href={href('/tags/')}>事例を探す</a><span aria-hidden="true">/</span><span>{label}</span>
     </nav>
     <header class="page-head">
-      <p class="kicker">{kind === 'country' ? <Flag name={value} size={16} /> : label}</p>
+      <p class="eyebrow">{kind === 'country' ? <Flag name={value} size={14} /> : <b>{label}</b>}</p>
       <h1>{title}</h1>
-      <p class="page-lead">{label}「{value}」に関わる海外の取り組み。<span class="count-note">全{list.length}本</span></p>
-      <p><a href={href(`/cards/?${kind}=${encodeURIComponent(value)}`)}>条件を組み合わせて探す</a></p>
+      <p class="page-lead">{label}「{value}」に分類した海外の取り組みです。<a href={href(`/cards/?${kind}=${encodeURIComponent(value)}`)}>ほかの条件と組み合わせて絞り込む</a></p>
+      <div class="head-side"><p class="big-count">{list.length}<small>本</small></p></div>
     </header>
-    <div class="card-grid">{list.map((c) => <CardItem card={c} headingLevel={2} />)}</div>
+    <div class="results" data-view="gallery">
+      {list.map((c, i) => <CaseCard card={c} variant="medium" ratio="landscape" headingLevel={2} vt from={`tag_${kind}`} class={wide(i) ? 'is-wide' : ''} />)}
+    </div>
     {siblings.length > 0 && (
       <section class="section" aria-labelledby="siblings">
-        <h2 id="siblings">ほかの{label}</h2>
-        <ul class="chip-list">{siblings.map((v) => <li><a class="chip" href={href(browsePath(kind, v.value))}>{kind === 'country' ? <Flag name={v.value} size={13} /> : v.value}<span>{v.count}</span></a></li>)}</ul>
+        <div class="mini-head"><h2 id="siblings">ほかの{label}</h2><a class="arrow-link" href={href('/tags/')}>事例を探す</a></div>
+        <ul class="chip-list" style="margin-top:1rem">{siblings.map((v) => <li><a class="chip" href={href(browsePath(kind, v.value))}>{kind === 'country' ? <Flag name={v.value} size={12} /> : v.value}<span class="chip-n">{v.count}</span></a></li>)}</ul>
       </section>
     )}
   </div>
