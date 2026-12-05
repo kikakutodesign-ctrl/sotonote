@@ -7,7 +7,7 @@ export const SENDER = {
   fromEmail: 'news@okunote.tokyo',
   replyTo: 'info@okunote.tokyo',
   brandId: '1',
-  listId: 'yGJeop8763bY763IJKfJjXPGuQ', // Sendy の「ソトノテ」リスト（公開フォームにも載る値）
+  // 宛先リストの ID はコードに書かない（Secret SENDY_LIST_ID から読む）
   address: '〒141-0031 東京都品川区西五反田8丁目4番13号',
   contact: 'https://okunote.tokyo/contact/',
 };
@@ -99,27 +99,126 @@ export const imageUrls = (card, base = SITE_URL) => ({
 });
 export const flagUrl = (code, base = SITE_URL) => `${base}/email/flags/${code}.png`;
 
-/**
- * 配信の動き。test＝テスト用リストへ（件名に【テスト】、記録は sentIds を更新しない）、
- * send＝本番リストへ（hold のときは下書きだけ）、draft＝本番リスト宛ての下書き。
- */
-export function campaignPlan({ mode, hold = false, testListId = '' }) {
-  if (mode === 'test') return { listId: testListId, sendCampaign: testListId ? '1' : null, subjectPrefix: '【テスト】', recordSent: false, savePending: true };
-  if (mode === 'send') return hold ? { listId: SENDER.listId, sendCampaign: '0', subjectPrefix: '', recordSent: false, savePending: false } : { listId: SENDER.listId, sendCampaign: '1', subjectPrefix: '', recordSent: true, savePending: false };
-  if (mode === 'draft') return { listId: SENDER.listId, sendCampaign: '0', subjectPrefix: '', recordSent: false, savePending: false };
-  return { listId: SENDER.listId, sendCampaign: null, subjectPrefix: '', recordSent: false, savePending: false };
+/** オクノテ本体のリスト（Okunote MailMagazine）の ID の先頭。これに当たる宛先には絶対に送らない */
+export const FORBIDDEN_LIST_PREFIXES = ['SDsU4'];
+/** 宛先の件数の上限（既定）。変数 NEWSLETTER_MAX_RECIPIENTS で変えられる */
+export const MAX_RECIPIENTS_DEFAULT = 100;
+/** 本番の予約時刻（JST） */
+export const SEND_HOUR = 7;
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const pad = (n) => String(n).padStart(2, '0');
+
+/** Date（UTC）→ 日本時間の { date: 'YYYY-MM-DD', dow: 0〜6, minutes: 0時からの分 } */
+export function jstParts(now) {
+  const j = new Date(now.getTime() + 9 * 3600_000);
+  return { date: j.toISOString().slice(0, 10), dow: j.getUTCDay(), minutes: j.getUTCHours() * 60 + j.getUTCMinutes() };
+}
+const addDays = (date, n) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+/** 'YYYY-MM-DD' と時・分 → Sendy の書式（例：December 11, 2026 7:00am）。分は5分刻みに切り上げる */
+export function sendyDateTime(date, hour, minute = 0) {
+  let m = Math.ceil(minute / 5) * 5;
+  let h = hour;
+  let d = date;
+  if (m === 60) { m = 0; h += 1; }
+  if (h === 24) { h = 0; d = addDays(d, 1); }
+  const [y, mo, day] = d.split('-').map(Number);
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return { date: d, hour: h, minute: m, text: `${MONTHS[mo - 1]} ${day}, ${y} ${h12}:${pad(m)}${h < 12 ? 'am' : 'pm'}` };
 }
 
-/** 記録の更新（純粋な関数）。送ったときだけ sentIds・issues を足し、木曜の組み合わせは pending に置く */
-export function nextState(state, { plan, items, today, subject, sent }) {
+/**
+ * 本番の予約時刻を決める（JST）。木曜の実行 → 翌日（金曜）7:00。
+ * 定期実行が遅れて金曜にずれ込んでも、6:30 より前なら当日 7:00。それより後や木曜・金曜以外は null（予約しない）。
+ * sendAt（手動実行で 'YYYY-MM-DD HH:MM' を指定）があればそれを使う。今から15分より先でなければ null。
+ */
+export function scheduleFor(now, sendAt = '') {
+  const t = jstParts(now);
+  if (sendAt) {
+    const m = String(sendAt).trim().match(/^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    const s = sendyDateTime(m[1], Number(m[2]), Number(m[3]));
+    const at = Date.parse(`${s.date}T${pad(s.hour)}:${pad(s.minute)}:00+09:00`);
+    return at - now.getTime() >= 15 * 60_000 ? s : null;
+  }
+  if (t.dow === 4) return sendyDateTime(addDays(t.date, 1), SEND_HOUR);
+  if (t.dow === 5 && t.minutes < SEND_HOUR * 60 - 30) return sendyDateTime(t.date, SEND_HOUR);
+  return null;
+}
+
+/** 宛先の安全確認。件数が 0、または上限以上なら送らない。オクノテ本体のリストは件数に関係なく送らない */
+export function checkRecipients({ listId, count, max = MAX_RECIPIENTS_DEFAULT }) {
+  if (!listId) return { ok: false, reason: '宛先リストの ID（Secret SENDY_LIST_ID）が未登録です' };
+  if (FORBIDDEN_LIST_PREFIXES.some((p) => listId.startsWith(p))) return { ok: false, reason: '宛先がオクノテ本体のリストになっています' };
+  if (!Number.isInteger(count)) return { ok: false, reason: '宛先の件数を確かめられませんでした' };
+  if (count <= 0) return { ok: false, reason: `宛先の件数が ${count} 件です` };
+  if (count >= max) return { ok: false, reason: `宛先の件数が ${count} 件で、上限（${max} 件）以上です` };
+  return { ok: true, reason: '' };
+}
+
+/**
+ * 配信の動き。
+ * test＝テスト用リストへ（件名に【テスト】、送信済みの記録は変えない）。
+ * schedule＝本番リスト宛てを予約付きで作る（hold のときは予約せず下書き）。予約できたら送信済みとして記録する。
+ * draft＝本番リスト宛ての下書き。
+ */
+export function campaignPlan({ mode, hold = false, testListId = '', listId = '', at = null }) {
+  if (mode === 'test') return { listId: testListId, sendCampaign: testListId ? '1' : null, schedule: null, expect: 'created', subjectPrefix: '【テスト】', recordSent: false };
+  if (mode === 'schedule') {
+    if (hold) return { listId, sendCampaign: '0', schedule: null, expect: 'created', subjectPrefix: '', recordSent: false };
+    return { listId, sendCampaign: at ? '1' : null, schedule: at, expect: 'scheduled', subjectPrefix: '', recordSent: true };
+  }
+  if (mode === 'draft') return { listId, sendCampaign: '0', schedule: null, expect: 'created', subjectPrefix: '', recordSent: false };
+  return { listId, sendCampaign: null, schedule: null, expect: 'created', subjectPrefix: '', recordSent: false };
+}
+
+/** Sendy の応答が成功か。予約は「Campaign scheduled」だけ、下書き・テストは「Campaign created」だけを成功とする */
+export function isSuccess(plan, answer) {
+  const a = String(answer || '').trim();
+  return plan.expect === 'scheduled' ? /^Campaign scheduled\b/i.test(a) : /^Campaign created\b/i.test(a);
+}
+
+/** Sendy に渡す値（鍵は呼び出し側で足す） */
+export function campaignFields(plan, mail) {
+  const f = {
+    from_name: SENDER.fromName,
+    from_email: SENDER.fromEmail,
+    reply_to: SENDER.replyTo,
+    title: mail.title,
+    subject: mail.subject,
+    plain_text: mail.text,
+    html_text: mail.html,
+    list_ids: plan.listId,
+    brand_id: SENDER.brandId,
+    send_campaign: plan.sendCampaign,
+    track_opens: '1',
+    track_clicks: '1',
+  };
+  if (plan.schedule) {
+    f.schedule_date_time = plan.schedule.text;
+    f.schedule_timezone = 'Asia/Tokyo';
+  }
+  return f;
+}
+
+/** 記録の更新（純粋な関数）。予約できたときだけ sentIds・issues を足す */
+export function nextState(state, { plan, items, issueDate, title, subject, done }) {
   const s = { sentIds: [], issues: [], ...state };
-  if (plan.savePending) s.pending = { decidedOn: today, ids: items.map((c) => c.id) };
-  if (plan.recordSent && sent) {
+  if (plan.recordSent && done) {
     s.sentIds = [...new Set([...s.sentIds, ...items.map((c) => c.id)])];
-    s.issues = [...s.issues, { date: today, subject, ids: items.map((c) => c.id) }];
+    s.issues = [...s.issues, { date: issueDate, title, subject, scheduledFor: plan.schedule?.text ?? '', ids: items.map((c) => c.id) }];
     delete s.pending;
   }
   return s;
+}
+
+/** 予約を取り消した号を、記録から外す（その記事は翌週以降に回る）。該当がなければ null */
+export function revertIssue(state, date) {
+  const issue = (state.issues || []).find((i) => i.date === date);
+  if (!issue) return null;
+  const ids = new Set(issue.ids);
+  return { ...state, sentIds: state.sentIds.filter((id) => !ids.has(id)), issues: state.issues.filter((i) => i !== issue) };
 }
 
 const FONT = "'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',Meiryo,sans-serif";

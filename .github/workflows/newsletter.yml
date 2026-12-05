@@ -1,19 +1,30 @@
 name: ニュースレター配信
 
-# 木曜 18:00 JST：テスト送信（「ソトノテ_テスト」リストへ。記事の組み合わせをここで決める）
-# 金曜  7:00 JST：本番送信（「ソトノテ」リストへ。木曜と同じ組み合わせ）
-#   変数 NEWSLETTER_HOLD を true にすると、金曜は送らずに Sendy に下書きだけ作る（止め方は README）
+# 木曜 18:00 JST ごろ：①テスト送信（「ソトノテ_テスト」リスト）＋②本番を翌日（金曜）7:00 の予約付きで Sendy に作る。
+#   金曜 7:00 の送信は Sendy の CRON が行う（GitHub は何もしない）。
+#   GitHub の定期実行は遅れたり飛ばされたりするので、毎時0分を避け、予備の実行を2回置く。
+#   同じ号をすでに予約していれば、予備の実行は何もしない。
+#   変数 NEWSLETTER_HOLD を true にすると、予約せずに下書きだけ作る（止め方は README）
 on:
   schedule:
-    - cron: '0 9 * * 4' # 毎週木曜 18:00 JST（木曜 9:00 UTC）＝テスト送信
-    - cron: '0 22 * * 4' # 毎週金曜 7:00 JST（木曜 22:00 UTC）＝本番送信
+    - cron: '7 9 * * 4' # 木曜 18:07 JST
+    - cron: '37 11 * * 4' # 木曜 20:37 JST（予備）
+    - cron: '17 15 * * 4' # 金曜 0:17 JST（予備）
   workflow_dispatch:
     inputs:
       mode:
-        description: 'preview＝送らず中身だけ確認／test＝テスト用リストに送る／check＝Sendy への接続確認／draft＝Sendy に下書き／send＝送信'
+        description: 'preview＝送らず中身だけ／weekly＝テスト送信＋本番の予約／schedule＝本番の予約だけ／test＝テスト送信だけ／draft＝下書き／check＝接続と宛先件数の確認／revert＝予約を取り消した号を記録から外す'
         type: choice
-        options: [preview, test, check, draft, send]
+        options: [preview, weekly, schedule, test, draft, check, revert]
         default: preview
+      send_at:
+        description: 'schedule のときだけ：送る時刻（日本時間、例 2026-12-11 07:00）。空なら木曜の実行と同じく翌日 7:00'
+        type: string
+        default: ''
+      revert_date:
+        description: 'revert のときだけ：記録から外す号の日付（例 2026-12-11）'
+        type: string
+        default: ''
 
 permissions:
   contents: write # 送った記事の記録（data/newsletter-state.json）を保存するため
@@ -38,10 +49,14 @@ jobs:
       - name: 配信
         run: node scripts/send-newsletter.mjs
         env:
-          MODE: ${{ github.event_name == 'schedule' && (github.event.schedule == '0 9 * * 4' && 'test' || 'send') || inputs.mode }}
+          MODE: ${{ github.event_name == 'schedule' && 'weekly' || inputs.mode }}
+          SEND_AT: ${{ inputs.send_at }}
+          REVERT_DATE: ${{ inputs.revert_date }}
           SENDY_API_KEY: ${{ secrets.SENDY_API_KEY }}
+          SENDY_LIST_ID: ${{ secrets.SENDY_LIST_ID }}
           SENDY_TEST_LIST_ID: ${{ secrets.SENDY_TEST_LIST_ID }}
           NEWSLETTER_HOLD: ${{ vars.NEWSLETTER_HOLD }}
+          NEWSLETTER_MAX_RECIPIENTS: ${{ vars.NEWSLETTER_MAX_RECIPIENTS }}
 
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('newsletter-preview.html') != ''
@@ -50,12 +65,15 @@ jobs:
           path: newsletter-preview.html
 
       - name: 送った記事の記録を保存
+        if: always()
         run: |
           if ! git diff --quiet -- data/newsletter-state.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data/newsletter-state.json
             git commit -m "ニュースレターの記録を更新"
-            git pull --rebase
-            git push
+            # 記録を残せないと予備の実行が二重に予約しかねないので、数回やり直す
+            for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 10; done
+            echo "::error::記録（data/newsletter-state.json）を保存できませんでした。予約は Sendy にできています。手で記録してください"
+            exit 1
           fi

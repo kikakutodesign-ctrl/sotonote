@@ -1,25 +1,34 @@
 // 週次ニュースレターを Sendy（news.okunote.tokyo）で配信する。
-// MODE=preview … 送らずに中身だけ作る（newsletter-preview.html）
-// MODE=test    … 木曜18:00。「ソトノテ_テスト」リスト（Secret SENDY_TEST_LIST_ID）に送る。件名に【テスト】。
-//                 選んだ記事の組み合わせを data/newsletter-state.json の pending に置く（送信済みの記録は変えない）
-// MODE=send    … 金曜7:00。木曜の pending と同じ組み合わせを「ソトノテ」リストに送る。
-//                 変数 NEWSLETTER_HOLD が true のときは送らず、下書きだけ作る
-// MODE=draft   … 「ソトノテ」リスト宛ての下書きを作る（送信は Sendy の画面で）
-// MODE=check   … API キーが使えるか、購読者数を問い合わせて確かめる（送信しない）
-// API キーなどは環境変数（GitHub Secrets）から読む。ログに値を出さない。
+// MODE=weekly   … 木曜18:00 の定期実行。①「ソトノテ_テスト」リスト（Secret SENDY_TEST_LIST_ID）に【テスト】付きで送り、
+//                  ② 同じ中身で「ソトノテ」リスト（Secret SENDY_LIST_ID）宛てを、翌日（金曜）7:00 の予約付きで作る。
+//                  送信は Sendy の CRON が行う（GitHub は金曜に何もしない）。予約できたら送信済みとして記録する。
+//                  変数 NEWSLETTER_HOLD が true のときは予約せず、下書きだけ作る。
+// MODE=schedule … ② だけ（手動。SEND_AT＝'YYYY-MM-DD HH:MM' で時刻を指定できる）
+// MODE=test     … ① だけ（記録は変えない）
+// MODE=draft    … 「ソトノテ」リスト宛ての下書きを作る（記録は変えない）
+// MODE=preview  … 送らずに中身だけ作る（newsletter-preview.html）
+// MODE=check    … API キーと宛先の件数を確かめる（送信しない）
+// MODE=revert   … Sendy で予約を取り消した号（REVERT_DATE＝号の日付）を記録から外し、記事を翌週に回す
+// 鍵やリスト ID は環境変数（GitHub Secrets）から読む。ログに値を出さない。
 import { readFile, writeFile, appendFile } from 'node:fs/promises';
-import { pickIssue, pickPending, buildEmail, campaignPlan, nextState, imageUrls, flagUrl, labelOf, SENDER, SITE_URL } from './newsletter.mjs';
+import {
+  pickIssue, buildEmail, campaignPlan, campaignFields, isSuccess, checkRecipients, scheduleFor, nextState, revertIssue,
+  imageUrls, flagUrl, labelOf, jstParts, MAX_RECIPIENTS_DEFAULT, SITE_URL,
+} from './newsletter.mjs';
 
 const MODE = process.env.MODE || 'preview';
 const SENDY_URL = process.env.SENDY_URL || 'https://news.okunote.tokyo';
-const apiKey = process.env.SENDY_API_KEY;
+const apiKey = (process.env.SENDY_API_KEY || '').trim();
+const listId = (process.env.SENDY_LIST_ID || '').trim();
 const testListId = (process.env.SENDY_TEST_LIST_ID || '').trim();
 const hold = String(process.env.NEWSLETTER_HOLD || '').trim().toLowerCase() === 'true';
+const maxRecipients = Number.parseInt(process.env.NEWSLETTER_MAX_RECIPIENTS || '', 10) || MAX_RECIPIENTS_DEFAULT;
+const sendAt = (process.env.SEND_AT || '').trim();
 // 画像の置き場（手元で見本を作るときだけ変える）
 const ASSET_BASE = process.env.EMAIL_ASSET_BASE || SITE_URL;
 const CARDS = new URL('../data/cards.json', import.meta.url);
 const STATE = new URL('../data/newsletter-state.json', import.meta.url);
-const secrets = [apiKey, testListId].filter(Boolean);
+const secrets = [apiKey, listId, testListId].filter(Boolean);
 const mask = (t) => secrets.reduce((acc, v) => acc.replaceAll(v, '***'), String(t));
 
 async function summary(lines) {
@@ -27,8 +36,10 @@ async function summary(lines) {
   console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
 }
-
-const todayJST = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+const fail = async (lines) => {
+  await summary(lines);
+  process.exitCode = 1;
+};
 
 /** 画像の URL が 200 を返すものだけを集める（サイトの公開がまだの画像はメールに出さない） */
 async function availableImages(items) {
@@ -53,115 +64,125 @@ async function availableImages(items) {
   return { ok, missing: [...urls].filter((u) => !ok.has(u)) };
 }
 
+async function sendy(path, fields) {
+  const res = await fetch(`${SENDY_URL}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ api_key: apiKey, ...fields }),
+    signal: AbortSignal.timeout(60_000),
+  });
+  return { ok: res.ok, answer: mask((await res.text()).trim()) };
+}
+
+/** リストの購読者数（確かめられなければ null） */
+async function countOf(id) {
+  if (!id) return null;
+  const r = await sendy('/api/subscribers/active-subscriber-count.php', { list_id: id });
+  return r.ok && /^\d+$/.test(r.answer) ? Number(r.answer) : null;
+}
+
 async function main() {
-  if (!['preview', 'test', 'draft', 'send', 'check'].includes(MODE)) throw new Error(`MODE が不正です：${MODE}`);
-  if (MODE === 'check') {
-    if (!apiKey) throw new Error('SENDY_API_KEY が未登録です。');
-    const res = await fetch(`${SENDY_URL}/api/subscribers/active-subscriber-count.php`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ api_key: apiKey, list_id: SENDER.listId }),
-      signal: AbortSignal.timeout(30_000),
-    });
-    const answer = mask((await res.text()).trim());
-    const ok = res.ok && /^\d+$/.test(answer);
-    await summary([`### ニュースレター：接続確認 ${ok ? 'OK' : '失敗'}`, ok ? `「ソトノテ」リストの購読者：${answer} 人` : `Sendy の応答：${answer.slice(0, 200)}`]);
-    if (!ok) process.exitCode = 1;
-    return;
-  }
-  const { source, cards = [] } = JSON.parse(await readFile(CARDS, 'utf8'));
-  if (source !== 'notion') {
-    await summary(['### ニュースレター：中止', 'data/cards.json が Notion から取得したデータではありません（サンプルのまま）。']);
-    return;
-  }
+  if (!['preview', 'weekly', 'schedule', 'test', 'draft', 'check', 'revert'].includes(MODE)) throw new Error(`MODE が不正です：${MODE}`);
   const state = JSON.parse(await readFile(STATE, 'utf8').catch(() => '{"sentIds":[],"issues":[]}'));
-  const today = process.env.TODAY || todayJST();
-  const plan = campaignPlan({ mode: MODE, hold, testListId });
+  const saveState = async (next) => {
+    if (JSON.stringify(next) !== JSON.stringify(state)) await writeFile(STATE, `${JSON.stringify(next, null, 2)}\n`);
+  };
 
-  // 金曜（send）は木曜に決めた組み合わせを使う。木曜の記録が無いとき（木曜が失敗した等）はその場で選ぶ
-  let items = [];
-  let from = '';
-  // 3日より古い組み合わせ（先週分など）は使わない
-  const fresh = state.pending?.decidedOn && Date.parse(today) - Date.parse(state.pending.decidedOn) <= 3 * 86_400_000;
-  if (MODE === 'send' && fresh && state.pending?.ids?.length) {
-    items = pickPending(cards, state.pending, { sentIds: state.sentIds });
-    from = `木曜（${state.pending.decidedOn}）に決めた組み合わせ`;
-  }
-  if (!items.length) {
-    items = pickIssue(cards, { today, sentIds: state.sentIds });
-    from = `${today} 時点で未送信の記事`;
+  if (MODE === 'revert') {
+    const date = (process.env.REVERT_DATE || '').trim();
+    const next = revertIssue(state, date);
+    if (!next) return fail(['### ニュースレター：記録を戻せませんでした', `「${date}」の号は記録にありません。記録にある号：${state.issues.map((i) => i.date).join('、') || 'なし'}`]);
+    await saveState(next);
+    return summary(['### ニュースレター：記録を戻しました', `${date} 号の記事（${state.issues.find((i) => i.date === date).ids.length} 本）を未送信に戻しました。翌週以降の号に入ります。`]);
   }
 
-  if (items.length === 0) {
-    await summary(['### ニュースレター：今週はお休み', `配信開始日以降に掲載された未送信の記事がありません（${today}）。`]);
-    if (plan.savePending && state.pending) {
-      delete state.pending;
-      await writeFile(STATE, `${JSON.stringify(state, null, 2)}\n`);
-    }
+  if (!apiKey && MODE !== 'preview') return fail(['### ニュースレター：中止', 'SENDY_API_KEY が未登録です。']);
+
+  if (MODE === 'check') {
+    const n = await countOf(listId);
+    const c = checkRecipients({ listId, count: n, max: maxRecipients });
+    const t = testListId ? await countOf(testListId) : null;
+    await summary([
+      `### ニュースレター：接続確認 ${c.ok ? 'OK' : '要確認'}`,
+      `「ソトノテ」リストの購読者：${n ?? '不明'} 人（上限 ${maxRecipients} 人）${c.ok ? '' : `：${c.reason}`}`,
+      `テスト用リストの購読者：${testListId ? `${t ?? '不明'} 人` : '未登録'}`,
+    ]);
+    if (!c.ok) process.exitCode = 1;
     return;
   }
+
+  const { source, cards = [] } = JSON.parse(await readFile(CARDS, 'utf8'));
+  if (source !== 'notion') return summary(['### ニュースレター：中止', 'data/cards.json が Notion から取得したデータではありません（サンプルのまま）。']);
+
+  const now = new Date(process.env.NOW || Date.now());
+  const today = jstParts(now).date;
+  const at = MODE === 'weekly' || MODE === 'schedule' ? scheduleFor(now, MODE === 'schedule' ? sendAt : '') : null;
+  // 号の日付は送る日（予約した金曜）。予約しないときは今日
+  const issueDate = at?.date ?? today;
+
+  // 同じ号をもう作っていたら、何もしない（予備の定期実行や再実行で二重に予約しないため）
+  if ((MODE === 'weekly' || MODE === 'schedule') && state.issues.some((i) => i.date === issueDate)) {
+    return summary(['### ニュースレター：作成済み', `${issueDate} 号はすでに予約済みとして記録されています。何もしませんでした。`]);
+  }
+
+  // 定期実行が遅れすぎて金曜 7:00 に間に合わないときは、テスト送信もしないで止める
+  if (MODE === 'weekly' && !hold && !at) {
+    return fail(['### ニュースレター：予約しませんでした', '定期実行が遅れ、金曜 7:00 に間に合いません（木曜か、金曜 6:30 より前の実行だけ予約します）。代表に確認のうえ、手動実行（schedule と送る時刻）で予約してください。']);
+  }
+
+  const items = pickIssue(cards, { today, sentIds: state.sentIds });
+  if (items.length === 0) return summary(['### ニュースレター：今週はお休み', `配信開始日以降に掲載された未送信の記事がありません（${today}）。`]);
 
   const { ok: images, missing } = await availableImages(items);
-  const mail = buildEmail(items, { today, images, assetBase: ASSET_BASE, subjectPrefix: plan.subjectPrefix });
-  await writeFile(new URL('../newsletter-preview.html', import.meta.url), mail.html);
+  const make = (prefix) => buildEmail(items, { today: issueDate, images, assetBase: ASSET_BASE, subjectPrefix: prefix });
+  const main = make('');
+  await writeFile(new URL('../newsletter-preview.html', import.meta.url), main.html);
   const head = [
-    `件名：${mail.subject}`,
-    `記事の選び方：${from}`,
+    `件名：${main.subject}`,
+    `記事：${items.length} 本（${today} 時点で未送信の記事）`,
     ...items.map((c) => `- ${c.date} ${c.title}`),
     ...(missing.length ? [`表示しなかった画像（200 を返さない）：${missing.length} 件`, ...missing.map((u) => `  - ${u}`)] : []),
   ];
+  if (MODE === 'preview') return summary(['### ニュースレター：プレビュー（送信していません）', ...head]);
 
-  if (MODE === 'preview') {
-    await summary(['### ニュースレター：プレビュー（送信していません）', ...head]);
-    return;
-  }
-  if (MODE === 'test' && !testListId) {
-    // テスト用リストが無くても、金曜に同じ組み合わせを送れるよう pending は保存する
-    await writeFile(STATE, `${JSON.stringify(nextState(state, { plan, items, today, subject: mail.subject, sent: false }), null, 2)}\n`);
-    await summary(['### ニュースレター：テスト送信を飛ばしました', 'テスト用リストが未登録です（Secret SENDY_TEST_LIST_ID）。金曜の本番送信は止めません。', ...head]);
-    return;
-  }
-  if (!apiKey) {
-    await summary(['### ニュースレター：中止', 'SENDY_API_KEY が未登録です。']);
-    process.exitCode = 1;
-    return;
-  }
-
-  const body = new URLSearchParams({
-    api_key: apiKey,
-    from_name: SENDER.fromName,
-    from_email: SENDER.fromEmail,
-    reply_to: SENDER.replyTo,
-    title: mail.title,
-    subject: mail.subject,
-    plain_text: mail.text,
-    html_text: mail.html,
-    list_ids: plan.listId,
-    brand_id: SENDER.brandId,
-    send_campaign: plan.sendCampaign,
-  });
-  const res = await fetch(`${SENDY_URL}/api/campaigns/create.php`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body,
-    signal: AbortSignal.timeout(60_000),
-  });
-  const answer = mask((await res.text()).trim());
-  const ok = res.ok && /^Campaign created/i.test(answer);
-  if (!ok) {
-    await summary(['### ニュースレター：失敗', `Sendy の応答：${answer.slice(0, 200)}`, ...head]);
-    process.exitCode = 1;
-    return;
+  const out = [];
+  // ① テスト送信（失敗しても本番の予約は止めない）
+  if (MODE === 'weekly' || MODE === 'test') {
+    if (!testListId) out.push('#### ① テスト送信：飛ばしました（テスト用リストが未登録：Secret SENDY_TEST_LIST_ID）');
+    else if (testListId === listId) out.push('#### ① テスト送信：飛ばしました（テスト用リストが本番のリストと同じです）');
+    else {
+      const n = await countOf(testListId);
+      const c = checkRecipients({ listId: testListId, count: n, max: 6 });
+      if (!c.ok) out.push(`#### ① テスト送信：飛ばしました（テスト用リスト：${c.reason}）`);
+      else {
+        const plan = campaignPlan({ mode: 'test', testListId });
+        const r = await sendy('/api/campaigns/create.php', campaignFields(plan, make(plan.subjectPrefix)));
+        out.push(r.ok && isSuccess(plan, r.answer) ? `#### ① テスト送信：送りました（${n} 件、Sendy の応答：${r.answer}）` : `#### ① テスト送信：失敗（Sendy の応答：${r.answer.slice(0, 200)}）`);
+        if (MODE === 'test' && !(r.ok && isSuccess(plan, r.answer))) process.exitCode = 1;
+      }
+    }
+    if (MODE === 'test') return summary(['### ニュースレター：テスト送信（記録は変えていません）', ...out, ...head]);
   }
 
-  const sent = plan.sendCampaign === '1';
-  const updated = nextState(state, { plan, items, today, subject: mail.subject, sent });
-  if (JSON.stringify(updated) !== JSON.stringify(state)) await writeFile(STATE, `${JSON.stringify(updated, null, 2)}\n`);
-  const label =
-    MODE === 'test' ? 'テスト用リストに送りました（記録は変えていません）'
-    : MODE === 'send' && hold ? 'NEWSLETTER_HOLD が true のため、送らずに下書きを作りました'
-    : sent ? '送信しました' : '下書きを作りました';
-  await summary([`### ニュースレター：${label}`, `Sendy の応答：${answer}`, ...head]);
+  // ② 本番（予約）または下書き。作る前に宛先の件数を確かめる
+  const n = await countOf(listId);
+  const c = checkRecipients({ listId, count: n, max: maxRecipients });
+  if (!c.ok) return fail(['### ニュースレター：中止（宛先の安全確認）', `「ソトノテ」リスト：${c.reason}。キャンペーンは作っていません。`, ...out, ...head]);
+  out.push(`宛先：「ソトノテ」リスト ${n} 件（上限 ${maxRecipients} 件）`);
+
+  const plan = campaignPlan({ mode: MODE === 'draft' ? 'draft' : 'schedule', hold, listId, at });
+  if (plan.sendCampaign === null) {
+    return fail(['### ニュースレター：予約しませんでした', sendAt ? `SEND_AT（${sendAt}）が正しくないか、15分以内です。` : '木曜（または金曜 6:30 より前）の実行ではないため、金曜 7:00 に間に合いません。代表に確認のうえ、手動実行（schedule と送る時刻）で予約してください。', ...out, ...head]);
+  }
+  const r = await sendy('/api/campaigns/create.php', campaignFields(plan, main));
+  if (!(r.ok && isSuccess(plan, r.answer))) {
+    return fail(['### ニュースレター：失敗', `Sendy の応答：${r.answer.slice(0, 200)}`, ...out, ...head]);
+  }
+  await saveState(nextState(state, { plan, items, issueDate, title: main.title, subject: main.subject, done: true }));
+  const label = MODE === 'draft' ? '下書きを作りました（記録は変えていません）'
+    : hold ? 'NEWSLETTER_HOLD が true のため、予約せずに下書きを作りました（記録は変えていません）'
+    : `${plan.schedule.text}（日本時間）に予約しました。送信済みとして記録しました`;
+  await summary([`### ニュースレター：${label}`, `Sendy の応答：${r.answer}`, `キャンペーン名：${main.title}`, ...out, ...head]);
 }
 
 main().catch(async (err) => {
