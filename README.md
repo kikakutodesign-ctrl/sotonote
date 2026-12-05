@@ -136,11 +136,12 @@ URL の構造（`/cards/スラッグ/` など）はドメインに依存しな�
 - 中身：件名は1本目の見出しの前半（全角スペースの前。28字を超えるときだけ読点で切る）＋「ほか◯本」。各記事はラベル（主な国＋業種1つ、国旗の PNG）・見出し・抜粋（「事例の分解」の「起点」）。1本目は表紙の図柄を大きく（`/og/cards/<スラッグ>.png`）、2本目以降は正方形のサムネイル（`/email/thumbs/<スラッグ>.png`）。国旗は `/email/flags/<コード>.png`。どれもサイトの公開時に書き出し、配信の直前に URL が 200 を返すか確かめ、返さない画像は出さない。
 - **その週の送信を止めたいとき**（木曜のテストメールを見て直したいときなど。金曜 7:00 までに）：
   1. Sendy（https://news.okunote.tokyo）にログインし、ブランド「株式会社オクノテ」の「All campaigns」を開く
-  2. 「Scheduled」と表示されている「ソトノテ YYYY-MM-DD 号」の行で、名前を押して送信の画面（Define recipients）を開く
-  3. 画面下の「Schedule this campaign?」の欄にある「Unschedule」（予約の取り消し）を押す。一覧の表示が「Draft」に変われば取り消しできている
+  2. 予約中の「ソトノテ YYYY-MM-DD 号」の行で、名前を押して送信の画面（「Define recipients」がある画面）を開く
+  3. 「Schedule this campaign?」の欄で予約を取り消す。一覧の表示が「Draft」に変われば取り消しできている（予約中の画面の正確なボタン名は、最初の予約ができたときに確かめてここに書き足す）
   4. その号の記事を翌週に回すため、GitHub の Actions →「ニュースレター配信」→「Run workflow」で、mode に `revert`、revert_date に号の日付（例 `2026-12-11`）を入れて実行する。記録から外れ、次の木曜の号に入る
   5. 直して同じ週に送りたいときは、Sendy の画面でその下書きを直して送るか、手順4のあと Actions で mode `schedule`（send_at に送る時刻）を実行する
 - **毎週止めたいとき**：GitHub の sotonote →「Settings」→「Secrets and variables」→「Actions」→「Variables」で `NEWSLETTER_HOLD` を `true` にする。木曜は予約せずに下書きだけ作る（テスト送信はする）。再開するときは `false` にするか変数を削除する。
+  - この下書きを Sendy の画面から送るときは、送信の画面の「Choose your lists & segments」で **「ソトノテ」だけ** を選ぶ（API で作った下書きは宛先が選ばれていない。「Okunote MailMagazine」は選ばない）。「Recipients」の件数が「ソトノテ」の購読者数と同じことを確かめてから「Send newsletter now!」を押す。送ったあとは Actions で記録を残す必要がある（Claude Code に依頼する）。
 - 差出人：ソトノテ｜株式会社オクノテ <news@okunote.tokyo>、返信先 info@okunote.tokyo。中身は `scripts/newsletter.mjs`、送信は `scripts/send-newsletter.mjs`。
 - 手動実行：Actions →「ニュースレター配信」→ Run workflow。`preview`（送らずに中身を確認。結果の Artifacts に HTML）、`weekly`（木曜と同じ：テスト送信＋本番の予約）、`schedule`（本番の予約だけ。send_at で時刻を指定、空なら木曜の実行と同じ）、`test`（テスト送信だけ）、`draft`（Sendy に下書き）、`check`（API キーと購読者数の確認）、`revert`（予約を取り消した号を記録から外す）。
 - 必要な Secret：`SENDY_API_KEY`（Sendy の Settings にある API キー）、`SENDY_LIST_ID`（「ソトノテ」リストの ID）、`SENDY_TEST_LIST_ID`（「ソトノテ_テスト」リストの ID）。変数：`NEWSLETTER_HOLD`・`NEWSLETTER_MAX_RECIPIENTS`（どちらも任意）。リストの ID は Sendy の「View all lists」の ID 欄で確かめる。
