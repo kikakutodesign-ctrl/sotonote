@@ -82,6 +82,11 @@ document.addEventListener('keydown', (e) => {
   }
 });
 // メニューの中のリンクを押したら閉じる（同じページ内の移動でもパネルが残らないように）
+// 検索窓から移動するときは、パネルを閉じてから移る（開いたままだとページ切り替えの演出が取り消される）
+document.querySelector<HTMLFormElement>('[data-search-form]')?.addEventListener('submit', (e) => {
+  (e.currentTarget as HTMLElement).closest('dialog')?.close();
+});
+document.getElementById('search-panel')?.addEventListener('click', (e) => { if ((e.target as Element).closest('a[href]')) (e.currentTarget as HTMLDialogElement).close(); }); // 候補は後から足されるので、パネル全体で受ける
 document.querySelectorAll('#menu-panel a').forEach((a) => a.addEventListener('click', () => (document.getElementById('menu-panel') as HTMLDialogElement).close()));
 
 /* ---------- 検索 ---------- */

@@ -1,5 +1,5 @@
 // 事例の図版（プレート）。写真を使わない編集方針のもとで、素材・技術から決まる細い線の模様と、
-// 代表が選んだイラスト（unDraw）を墨とライムの2色に塗り直したものを重ねる。
+// 代表が選んだイラスト（unDraw）を墨とネイビーの2色に塗り直したものを重ねる。
 // 同じ事例は毎回同じ図版になる（スラッグから決まる乱数）。OGP・メール用の画像（scripts/cover.mjs）は別。
 import { readFileSync } from 'node:fs';
 import { patternOf, seededRandom } from '../../scripts/cover.mjs';
@@ -9,10 +9,10 @@ import type { Card } from './cards';
 
 export type Tone = 'white' | 'stone' | 'clay' | 'signal';
 export const TONES: Record<Tone, { bg: string; line: string; accent: string }> = {
-  white: { bg: '#ffffff', line: 'rgba(24,24,24,.16)', accent: '#d8e64b' },
-  stone: { bg: '#e9e6de', line: 'rgba(24,24,24,.17)', accent: '#d8e64b' },
+  white: { bg: '#ffffff', line: 'rgba(24,24,24,.16)', accent: '#1f3a68' },
+  stone: { bg: '#e9e6de', line: 'rgba(24,24,24,.17)', accent: '#1f3a68' },
   clay: { bg: '#d9d4c6', line: 'rgba(24,24,24,.2)', accent: '#f5f3ee' },
-  signal: { bg: '#d8e64b', line: 'rgba(24,24,24,.22)', accent: '#181818' },
+  signal: { bg: '#dfe5f0', line: 'rgba(31,58,104,.22)', accent: '#1f3a68' },
 };
 
 /** 模様の種類ごとの地の色。種類が同じでも、事例ごとに少しずらす */
