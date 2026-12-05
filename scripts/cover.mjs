@@ -215,7 +215,7 @@ export function wrapTitle(title, maxUnits = 19, maxLines = 3) {
  * OGP 画像（1200×630）の SVG。図柄の上に、主な国の国旗＋国名と見出しを置く。
  * flag は国旗 SVG の data URI（無ければ地球のアイコン）。
  */
-export function ogSvg(card, { flag = null, countryName = '', siteName = 'ソトノテ', font = 'Noto Sans JP', illustration = null } = {}) {
+export function ogSvg(card, { flag = null, countryName = '', siteName = 'ソトノテ', font = 'Noto Sans JP', illustration = null, background = null, ink = '#181818', brand = '#1f3a68' } = {}) {
   const W = 1200;
   const H = 630;
   const lines = wrapTitle(card.title);
@@ -225,16 +225,16 @@ export function ogSvg(card, { flag = null, countryName = '', siteName = 'ソト�
   const countryY = titleY - 84;
   const plateY = countryY - 76;
   const fy = countryY - 29;
-  const globe = `<g transform="translate(80 ${fy})" fill="none" stroke="#1a1d21" stroke-width="2.4"><circle cx="22" cy="18" r="17"/><ellipse cx="22" cy="18" rx="7.5" ry="17"/><path d="M5 18H39M8 9H36M8 27H36"/></g>`;
-  const flagEl = flag ? `<image href="${flag}" x="80" y="${fy}" width="48" height="36" preserveAspectRatio="none"/><rect x="80" y="${fy}" width="48" height="36" fill="none" stroke="rgba(26,29,33,.25)"/>` : globe;
+  const globe = `<g transform="translate(80 ${fy})" fill="none" stroke="${ink}" stroke-width="2.4"><circle cx="22" cy="18" r="17"/><ellipse cx="22" cy="18" rx="7.5" ry="17"/><path d="M5 18H39M8 9H36M8 27H36"/></g>`;
+  const flagEl = flag ? `<image href="${flag}" x="80" y="${fy}" width="48" height="36" preserveAspectRatio="none"/><rect x="80" y="${fy}" width="48" height="36" fill="none" stroke="rgba(24,24,24,.25)"/>` : globe;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-${coverSvg(card, { w: W, h: H, idPrefix: 'og', inner: true, light: Boolean(illustration) })}
+${background ?? coverSvg(card, { w: W, h: H, idPrefix: 'og', inner: true, light: Boolean(illustration) })}
 ${illustration ? `<image href="${illustration}" x="560" y="40" width="592" height="${Math.max(120, plateY - 56)}" preserveAspectRatio="xMaxYMax meet"/>` : ''}
-<rect x="48" y="${plateY}" width="${W - 96}" height="${H - 48 - plateY}" rx="18" fill="#fbfaf6"${illustration ? ' stroke="rgba(26,29,33,.14)"' : ''}/>
+<rect x="48" y="${plateY}" width="${W - 96}" height="${H - 48 - plateY}" rx="18" fill="#fbfaf6"${illustration ? ' stroke="rgba(24,24,24,.14)"' : ''}/>
 ${flagEl}
-<text x="142" y="${countryY}" font-family="${font}" font-weight="700" font-size="30" fill="#1a1d21">${esc(countryName)}</text>
-${lines.map((l, i) => `<text x="80" y="${titleY + i * 70}" font-family="${font}" font-weight="700" font-size="52" fill="#1a1d21">${esc(l)}</text>`).join('\n')}
-<rect x="48" y="48" width="236" height="72" rx="12" fill="#fbfaf6"${illustration ? ' stroke="rgba(26,29,33,.14)"' : ''}/>
-<text x="166" y="96" text-anchor="middle" font-family="${font}" font-weight="700" font-size="32" letter-spacing="8" fill="#1f5f5b">${esc(siteName)}</text>
+<text x="142" y="${countryY}" font-family="${font}" font-weight="700" font-size="30" fill="${ink}">${esc(countryName)}</text>
+${lines.map((l, i) => `<text x="80" y="${titleY + i * 70}" font-family="${font}" font-weight="700" font-size="52" fill="${ink}">${esc(l)}</text>`).join('\n')}
+<rect x="48" y="48" width="236" height="72" rx="12" fill="#fbfaf6"${illustration ? ' stroke="rgba(24,24,24,.14)"' : ''}/>
+<text x="166" y="96" text-anchor="middle" font-family="${font}" font-weight="700" font-size="32" letter-spacing="8" fill="${brand}">${esc(siteName)}</text>
 </svg>`;
 }
