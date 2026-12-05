@@ -1,5 +1,5 @@
 ---
-// メルマガ登録の枠。検索や SNS だけに頼らず、読者と直接つながる入口。
+// メルマガ登録の枠。検索や SNS だけに頼らず、読者と直接つながる入口。登録の仕組み（Sendy へ送るフォーム）は変えない。
 import SubscribeForm from './SubscribeForm.astro';
 
 interface Props {
@@ -10,11 +10,11 @@ const { id, heading = '海外事例を、まとめ読み。' } = Astro.props;
 ---
 <section class="newsletter" aria-labelledby={id}>
   <div class="newsletter-text">
-    <p class="kicker">ニュースレター</p>
+    <p class="eyebrow">Newsletter <b>毎週金曜 7:00</b></p>
     <h2 id={id}>{heading}</h2>
-    <p>その週に掲載した海外の事例を、毎週金曜の朝に一通にまとめてお届けします。</p>
+    <p>その週に掲載した海外の事例を、見出しと要点で一通にまとめてお届けします。新しい記事がない週はお休みします。</p>
   </div>
   <div class="newsletter-action">
-    <SubscribeForm id={`${id}-form`} onDark />
+    <SubscribeForm id={`${id}-form`} />
   </div>
 </section>

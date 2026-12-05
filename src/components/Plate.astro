@@ -1,0 +1,36 @@
+---
+// 事例の図版。模様（SVG）＋2色のイラスト＋文字（HTML なので読み上げ・検索できる）。
+// ratio で縦横比を変える（一覧は 4:3、注目は 4:5 や 16:9 など）。
+import type { Card } from '../lib/cards';
+import { patternSvg, plateIllustration, toneOf, originalName, TONES } from '../lib/plate';
+import { caseNoLabel } from '../lib/explore';
+import { countryCode } from '../lib/countries';
+import { href } from '../lib/site';
+
+interface Props {
+  card: Card;
+  ratio?: 'square' | 'landscape' | 'wide' | 'tall' | 'banner';
+  /** 一覧→詳細の遷移でつなぐ名前（1ページに1つだけ付ける） */
+  vt?: boolean;
+  /** ファーストビューの図版は先に読み込む */
+  eager?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+const { card, ratio = 'landscape', vt = false, eager = false, size = 'md', class: cls } = Astro.props;
+const tone = toneOf(card);
+const ill = plateIllustration(card, tone);
+const codes = card.countries.map((n) => countryCode(n)).filter(Boolean) as string[];
+const place = codes.length ? codes.map((c) => c.toUpperCase()).join(' / ') : card.region;
+---
+<div
+  class:list={['plate', `plate-${ratio}`, `plate-${tone}`, `plate-${size}`, cls]}
+  style={`--plate-bg:${TONES[tone].bg};${vt ? `view-transition-name:plate-${card.slug};` : ''}`}
+  data-reveal="plate"
+>
+  <Fragment set:html={patternSvg(card, tone)} />
+  {ill && <img class="plate-ill" src={href(ill.src)} alt="" width="800" height="600" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />}
+  <span class="plate-no">{caseNoLabel(card)}</span>
+  {place && <span class="plate-place">{place}</span>}
+  <span class="plate-case" lang="">{originalName(card)}</span>
+</div>

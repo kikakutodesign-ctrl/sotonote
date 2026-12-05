@@ -1,0 +1,66 @@
+---
+// 国ごとの事例数を、世界地図の上の印で見せる。地図は補助で、同じ内容を文字の一覧（国名と件数のリンク）でも必ず出す。
+// 欧州は国が密集するので、左下に拡大図を置き、印と数字はそちらに出す（本図では小さな点だけ）。
+// 印は data-country を持ち、一覧ページでは絞り込みの結果に合わせて件数と大きさを JavaScript で変える。
+import { MAP_W, MAP_H, landPath, countryShape, pinOf, INSET, insetLand, insetShape, insetPinOf } from '../lib/worldmap';
+import { href } from '../lib/site';
+
+interface Props {
+  items: { name: string; count: number; to?: string }[];
+  /** 地図の説明（読み上げ用） */
+  label: string;
+  class?: string;
+}
+const { items, label, class: cls } = Astro.props;
+const max = Math.max(1, ...items.map((i) => i.count));
+const r = (n: number) => (n > 0 ? 8 + 8 * Math.sqrt(n / max) : 0);
+const pins = items
+  .map((i) => ({ ...i, pin: pinOf(i.name), shape: countryShape(i.name), inset: insetPinOf(i.name), ishape: insetShape(i.name) }))
+  .filter((i) => i.pin);
+const euPins = pins.filter((p) => p.inset);
+---
+<figure class:list={['wmap', cls]} data-wmap data-max={max}>
+  <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <pattern id="wmap-dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.05" class="wmap-dot" /></pattern>
+      <pattern id="wmap-dots-s" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.8" class="wmap-dot" /></pattern>
+      <clipPath id="wmap-inset-clip"><rect x={INSET.x} y={INSET.y} width={INSET.w} height={INSET.h} /></clipPath>
+    </defs>
+    <path class="wmap-land" d={landPath} fill="url(#wmap-dots)" />
+    <g>{pins.map((p) => p.shape && <path d={p.shape} data-country={p.name} class:list={['wmap-country', { 'is-on': p.count > 0 }]} />)}</g>
+    <g class="wmap-pins">
+      {pins.map((p) => (
+        <g class:list={['wmap-pin', { 'is-on': p.count > 0, 'is-mini': p.inset }]} data-country={p.name} data-count={p.count} transform={`translate(${p.pin!.x.toFixed(1)} ${p.pin!.y.toFixed(1)})`}>
+          {p.inset ? (
+            <circle r="3.2" />
+          ) : p.to ? (
+            <a href={href(p.to)} tabindex="-1" aria-hidden="true"><circle r={r(p.count)} /><text dy="0.36em">{p.count}</text></a>
+          ) : (
+            <><circle r={r(p.count)} /><text dy="0.36em">{p.count}</text></>
+          )}
+        </g>
+      ))}
+    </g>
+    {euPins.length > 0 && (
+      <g class="wmap-inset">
+        <rect class="wmap-inset-bg" x={INSET.x} y={INSET.y} width={INSET.w} height={INSET.h} />
+        <g clip-path="url(#wmap-inset-clip)">
+          <path class="wmap-land" d={insetLand} fill="url(#wmap-dots-s)" />
+          {euPins.map((p) => p.ishape && <path d={p.ishape} data-country={p.name} class:list={['wmap-country', { 'is-on': p.count > 0 }]} />)}
+        </g>
+        <rect class="wmap-inset-frame" x={INSET.x} y={INSET.y} width={INSET.w} height={INSET.h} />
+        <text class="wmap-inset-label" x={INSET.x + 8} y={INSET.y + 16}>EUROPE</text>
+        {euPins.map((p) => (
+          <g class:list={['wmap-pin', { 'is-on': p.count > 0 }]} data-country={p.name} data-count={p.count} transform={`translate(${p.inset!.x.toFixed(1)} ${p.inset!.y.toFixed(1)})`}>
+            {p.to ? (
+              <a href={href(p.to)} tabindex="-1" aria-hidden="true"><circle r={r(p.count) * 0.82} /><text dy="0.36em">{p.count}</text></a>
+            ) : (
+              <><circle r={r(p.count) * 0.82} /><text dy="0.36em">{p.count}</text></>
+            )}
+          </g>
+        ))}
+      </g>
+    )}
+  </svg>
+  <figcaption class="wmap-cap">地図データ：Natural Earth（world-atlas）。印の数字は事例の数。欧州は左下の拡大図に表示。</figcaption>
+</figure>

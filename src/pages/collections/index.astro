@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import Plate from '../../components/Plate.astro';
+import { activeCollections } from '../../lib/explore';
+import { href } from '../../lib/site';
+
+const collections = activeCollections();
+---
+<Base title="特集" description="ソトノテの特集。同じ分類の海外事例を集めて並べ、読み比べられるようにしています。">
+  <div class="wrap page">
+    <header class="page-head">
+      <p class="eyebrow">Collections <b>特集</b></p>
+      <h1>特集</h1>
+      <p class="page-lead">同じ分類の事例を集めて並べた読み物の入口です。どの分類で集めたかは、各特集のページに明記しています。3本以上集まったものだけを載せています。</p>
+      <div class="head-side"><p class="big-count">{collections.length}<small>特集</small></p></div>
+    </header>
+  </div>
+  <section class="cols sec" aria-label="特集の一覧" style="padding-top:clamp(1rem,3vw,2rem)">
+    <div class="wrap">
+      <ul class="col-list">
+        {collections.map((col, i) => (
+          <li class="col-item">
+            <a href={href(`/collections/${col.slug}/`)} data-track="collection_click">
+              <span class="col-no">C/{String(i + 1).padStart(2, '0')}</span>
+              <span>
+                <h2 class="col-title">{col.title}</h2>
+                <p class="col-lead">{col.lead}</p>
+                <span class="col-count">{col.cards.length} cases →</span>
+              </span>
+              <span class="col-plates" aria-hidden="true">{col.cards.slice(0, 3).map((c) => <Plate card={c} ratio="tall" size="sm" />)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>

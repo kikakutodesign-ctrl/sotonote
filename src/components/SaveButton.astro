@@ -1,0 +1,22 @@
+---
+// 「保存」ボタン（My Archive）。保存先はこのブラウザだけ（localStorage）。JavaScript が無いときは出さない（hidden のまま）。
+interface Props {
+  slug: string;
+  title: string;
+  compact?: boolean;
+}
+const { slug, title, compact = false } = Astro.props;
+---
+<button
+  type="button"
+  class:list={['save', { 'save-compact': compact }]}
+  data-save={slug}
+  aria-pressed="false"
+  aria-label={`「${title}」を保存`}
+  data-label-on={`「${title}」の保存を外す`}
+  data-label-off={`「${title}」を保存`}
+  hidden
+>
+  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 2.5h10v15l-5-3.6-5 3.6z" /></svg>
+  {!compact && <span class="save-text">保存</span>}
+</button>

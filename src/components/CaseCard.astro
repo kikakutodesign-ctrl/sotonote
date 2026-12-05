@@ -1,0 +1,60 @@
+---
+// 事例の入口。variant で重要度を表す（feature＝大、medium＝中、compact＝小、row＝一覧の行）。
+// カード全体がリンクになる（見出しのリンクを全体に広げる）。保存ボタンはリンクの外に置く。
+import type { Card } from '../lib/cards';
+import { lede, isNew } from '../lib/cards';
+import { caseNoLabel, challengesOf, CHALLENGES } from '../lib/explore';
+import { href, formatDate } from '../lib/site';
+import Plate from './Plate.astro';
+import Headline from './Headline.astro';
+import Flag from './Flag.astro';
+import SaveButton from './SaveButton.astro';
+
+interface Props {
+  card: Card;
+  variant?: 'feature' | 'medium' | 'compact' | 'row';
+  ratio?: 'square' | 'landscape' | 'wide' | 'tall' | 'banner';
+  headingLevel?: 2 | 3;
+  vt?: boolean;
+  eager?: boolean;
+  /** 注目の理由など、見出しの上に添える一文 */
+  note?: string;
+  /** 計測用：どこから押されたか */
+  from?: string;
+  class?: string;
+}
+const { card, variant = 'compact', ratio, headingLevel = 3, vt = false, eager = false, note, from, class: cls } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3';
+const link = href(`/cards/${card.slug}/`);
+const country = card.countries[0] || card.region;
+const r = ratio ?? (variant === 'feature' ? 'tall' : variant === 'medium' ? 'landscape' : 'landscape');
+const textLen = variant === 'feature' ? 140 : variant === 'medium' ? 90 : 70;
+const ch = challengesOf(card).map((k) => CHALLENGES.find((c) => c.key === k)!.label);
+---
+<article class:list={['case', `case-${variant}`, cls]} data-slug={card.slug} data-reveal>
+  {variant !== 'row' && (
+    <div class="case-media">
+      <Plate card={card} ratio={r} vt={vt} eager={eager} size={variant === 'feature' ? 'lg' : variant === 'medium' ? 'md' : 'sm'} />
+      <SaveButton slug={card.slug} title={card.title} compact />
+    </div>
+  )}
+  <div class="case-body">
+    <p class="case-meta">
+      <span class="case-no">{caseNoLabel(card)}</span>
+      {country && <Flag name={country} size={12} />}
+      {card.industries[0] && <span>{card.industries.slice(0, 2).join('・')}</span>}
+      {isNew(card) && <span class="case-new">新着</span>}
+    </p>
+    {note && <p class="case-note">{note}</p>}
+    <H class="case-title"><a class="case-link" href={link} data-track={from}><Headline text={card.title} /></a></H>
+    {variant !== 'compact' && <p class="case-lede">{lede(card, textLen)}</p>}
+    {variant === 'row' && (
+      <p class="case-tags">
+        {[...card.themes.slice(0, 2), ...card.materials.slice(0, 1)].map((t) => <span>{t}</span>)}
+        <time datetime={card.date}>{formatDate(card.date)}</time>
+      </p>
+    )}
+    {variant === 'feature' && ch.length > 0 && <p class="case-tags">{ch.slice(0, 3).map((t) => <span>{t}</span>)}</p>}
+  </div>
+  {variant === 'row' && <SaveButton slug={card.slug} title={card.title} compact />}
+</article>

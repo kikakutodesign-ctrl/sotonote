@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import CaseCard from '../../components/CaseCard.astro';
+import { activeCollections, type Collection } from '../../lib/explore';
+import type { Card } from '../../lib/cards';
+import { SITE, href, absolute } from '../../lib/site';
+
+export function getStaticPaths() {
+  const list = activeCollections();
+  return list.map((c, i) => ({ params: { slug: c.slug }, props: { col: c, index: i, others: list.filter((o) => o.slug !== c.slug) } }));
+}
+const { col, index, others } = Astro.props as { col: Collection & { cards: Card[] }; index: number; others: (Collection & { cards: Card[] })[] };
+const url = absolute(`/collections/${col.slug}/`, Astro.site);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: col.title,
+  description: col.lead,
+  url,
+  inLanguage: 'ja',
+  publisher: { '@type': 'Organization', name: SITE.publisher.name, url: SITE.publisher.url },
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: col.cards.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: absolute(`/cards/${c.slug}/`, Astro.site), name: c.title })),
+  },
+};
+const wide = (i: number) => i % 10 === 0 || i % 10 === 6;
+---
+<Base title={`特集：${col.title}`} description={col.lead} jsonLd={jsonLd}>
+  <div class="wrap page">
+    <nav class="crumbs" aria-label="パンくず">
+      <a href={href('/')}>{SITE.name}</a><span aria-hidden="true">/</span><a href={href('/collections/')}>特集</a><span aria-hidden="true">/</span><span>C/{String(index + 1).padStart(2, '0')}</span>
+    </nav>
+    <header class="page-head">
+      <p class="eyebrow">Collection <b>C/{String(index + 1).padStart(2, '0')}</b></p>
+      <h1>{col.title}</h1>
+      <p class="page-lead">{col.lead}</p>
+      <p class="rule-note" style="margin-top:1rem">集め方：{col.ruleText}</p>
+      <div class="head-side"><p class="big-count">{col.cards.length}<small>本</small></p></div>
+    </header>
+    <div class="results" data-view="gallery">
+      {col.cards.map((c, i) => <CaseCard card={c} variant="medium" ratio="landscape" headingLevel={2} vt from={`collection_${col.slug}`} class={wide(i) ? 'is-wide' : ''} />)}
+    </div>
+    {others.length > 0 && (
+      <section class="section" aria-labelledby="others">
+        <div class="mini-head"><h2 id="others">ほかの特集</h2><a class="arrow-link" href={href('/collections/')}>特集の一覧</a></div>
+        <ul class="column-list">
+          {others.map((o) => <li><a href={href(`/collections/${o.slug}/`)}><small>{o.cards.length} cases</small><strong>{o.title}</strong></a></li>)}
+        </ul>
+      </section>
+    )}
+  </div>
+</Base>

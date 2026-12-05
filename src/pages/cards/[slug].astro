@@ -1,23 +1,26 @@
 ---
 import Base from '../../layouts/Base.astro';
-import CardItem from '../../components/CardItem.astro';
+import CaseCard from '../../components/CaseCard.astro';
+import Plate from '../../components/Plate.astro';
 import RichText from '../../components/RichText.astro';
 import TagLinks from '../../components/TagLinks.astro';
 import NewsletterBox from '../../components/NewsletterBox.astro';
-import Cover from '../../components/Cover.astro';
 import CountryLabel from '../../components/CountryLabel.astro';
 import Headline from '../../components/Headline.astro';
 import TeamFlow from '../../components/TeamFlow.astro';
 import SocialEmbed from '../../components/SocialEmbed.astro';
-import { cards, relatedCards, excerpt, type Card } from '../../lib/cards';
-import { SITE, href, absolute } from '../../lib/site';
+import SaveButton from '../../components/SaveButton.astro';
+import { cards, excerpt, lede, type Card } from '../../lib/cards';
+import { caseNoLabel, relatedGroups, collectionsOf, challengesOf, CHALLENGES } from '../../lib/explore';
+import { SITE, href, absolute, formatDate } from '../../lib/site';
 
 export function getStaticPaths() {
   return cards.map((card) => ({ params: { slug: card.slug }, props: { card } }));
 }
 
 const { card } = Astro.props as { card: Card };
-const related = relatedCards(card);
+const groups = relatedGroups(card);
+const inCollections = collectionsOf(card);
 const url = absolute(`/cards/${card.slug}/`, Astro.site);
 const ogImage = absolute(`/og/${card.slug}.png`, Astro.site);
 const jsonLd = {
@@ -48,102 +51,182 @@ const crumbs = {
 const host = (u: string) => {
   try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; }
 };
-// 見出しの番号（中身があるものだけ数える）
-let n = 0;
-const no = () => String(++n).padStart(2, '0');
 const hasDomestic = Boolean(card.domestic || card.domesticLinks.length);
+const challenges = challengesOf(card).map((k) => CHALLENGES.find((c) => c.key === k)!);
+
+// 目次（中身があるものだけ。番号もこの順で振る）
+const toc = [
+  { id: 'breakdown', label: '事例の分解' },
+  ...(card.embeds.length ? [{ id: 'sns', label: '当事者の発信' }] : []),
+  { id: 'apply', label: '日本で応用するなら' },
+  ...(hasDomestic ? [{ id: 'domestic', label: '近い国内の動き' }] : []),
+  ...(card.questions.length ? [{ id: 'questions', label: '自社に当てはめる問い' }] : []),
+  { id: 'sources', label: '出典・分類' },
+];
+const no = (id: string) => String(toc.findIndex((t) => t.id === id) + 1).padStart(2, '0');
+const qText = card.questions.map((q, i) => `${String(i + 1).padStart(2, '0')}. ${q}`).join('\n');
 ---
-<Base title={card.title} description={excerpt(card, 110)} type="article" jsonLd={{ '@graph': [jsonLd, crumbs] }} footerNewsletter={false} ogImage={ogImage}>
-  <div class="wrap page">
-    <nav class="crumbs" aria-label="パンくず">
-      <a href={href('/')}>{SITE.name}</a><span aria-hidden="true">／</span><a href={href('/cards/')}>事例</a>
-    </nav>
+<Base title={card.title} description={excerpt(card, 110)} type="article" jsonLd={{ '@graph': [jsonLd, crumbs] }} footerNewsletter={false} ogImage={ogImage} progress serif>
+  <article class="art" data-article>
+    <header class="wrap art-hd">
+      <nav class="crumbs" aria-label="パンくず">
+        <a href={href('/')}>{SITE.name}</a><span aria-hidden="true">/</span><a href={href('/cards/')}>事例一覧</a><span aria-hidden="true">/</span><span>{caseNoLabel(card)}</span>
+      </nav>
+      <div class="art-hd-grid">
+        <div class="art-side">
+          <p class="art-no">{caseNoLabel(card)}</p>
+          <dl class="art-facts">
+            <div><dt>国</dt><dd><CountryLabel countries={card.countries} fallback={card.region} mode="full" size={14} /></dd></div>
+            {card.industries.length > 0 && <div><dt>業種</dt><dd class="tag-dd"><TagLinks kind="industry" values={card.industries} /></dd></div>}
+            {card.themes.length > 0 && <div><dt>テーマ</dt><dd class="tag-dd"><TagLinks kind="theme" values={card.themes} /></dd></div>}
+            <div><dt>掲載</dt><dd><time datetime={card.date}>{formatDate(card.date)}</time></dd></div>
+          </dl>
+        </div>
+        <div class="art-main">
+          <p class="eyebrow">Case <b lang="">{card.caseName}</b></p>
+          <h1 class="art-title"><Headline text={card.title} /></h1>
+          <p class="art-lead">{lede(card, 220)}</p>
+          <div class="art-actions">
+            <SaveButton slug={card.slug} title={card.title} />
+            <button class="save" type="button" data-share>
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 2v11M6 6l4-4 4 4M4 11v6h12v-6" /></svg>
+              <span data-label>共有</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
 
-    <article class="article">
-      <Cover card={card} variant="wide" />
-      <header class="article-head">
-        <p class="article-countries"><CountryLabel countries={card.countries} fallback={card.region} mode="full" size={22} /></p>
-        <p class="pill-row">
-          <TagLinks kind="region" values={card.region ? [card.region] : []} />
-          <TagLinks kind="industry" values={card.industries} />
-        </p>
-        <h1 class="article-title"><Headline text={card.title} /></h1>
-        <dl class="article-meta">
-          <div><dt>取り上げた事例</dt><dd>{card.caseName}</dd></div>
-        </dl>
-      </header>
+    <div class="wrap art-plate"><Plate card={card} ratio="banner" vt eager size="lg" /></div>
 
-      <section class="article-section" aria-labelledby="breakdown">
-        <h2 id="breakdown"><span class="sec-no">{no()}</span>事例の分解<span class="label label-fact">事実</span></h2>
-        <RichText text={card.breakdown} labels={['起点', '座組', '転換点', '再現の条件']}>
-          <TeamFlow slot="座組" steps={card.teamFlow} />
-        </RichText>
-        {!/^\s*座組[：:]/m.test(card.breakdown) && <TeamFlow steps={card.teamFlow} />}
-      </section>
+    <div class="wrap art-grid">
+      <nav class="toc" aria-labelledby="toc-h">
+        <p class="eyebrow" id="toc-h">Contents</p>
+        <ol>{toc.map((t) => <li><a href={`#${t.id}`} data-toc={t.id}><span class="mono">{no(t.id)}</span>{t.label}</a></li>)}</ol>
+      </nav>
 
-      {card.embeds.length > 0 && (
-        <section class="article-section" aria-labelledby="sns">
-          <h2 id="sns"><span class="sec-no">{no()}</span>当事者の発信<span class="label label-fact">公式SNS</span></h2>
-          <p class="note">事例の当事者が公式アカウントで公開している投稿を、各 SNS の埋め込み機能で紹介しています。</p>
-          <SocialEmbed embeds={card.embeds} />
+      <div class="art-body">
+        <section class="art-sec" aria-labelledby="breakdown">
+          <h2 class="art-h" id="breakdown"><span class="art-h-no">{no('breakdown')}</span>事例の分解<span class="tag-fact">事実</span></h2>
+          <p class="art-h-note">確かめられた事実だけで組み立てています。</p>
+          <RichText text={card.breakdown} labels={['起点', '座組', '転換点', '再現の条件']}>
+            <TeamFlow slot="座組" steps={card.teamFlow} />
+          </RichText>
+          {!/^\s*座組[：:]/m.test(card.breakdown) && <TeamFlow steps={card.teamFlow} />}
         </section>
-      )}
 
-      <section class="article-section article-view" aria-labelledby="apply">
-        <h2 id="apply"><span class="sec-no">{no()}</span>日本で応用するなら<span class="label label-view">編集部の見解</span></h2>
-        <RichText text={card.application} />
-      </section>
+        {card.embeds.length > 0 && (
+          <section class="art-sec" aria-labelledby="sns">
+            <h2 class="art-h" id="sns"><span class="art-h-no">{no('sns')}</span>当事者の発信<span class="tag-fact">公式SNS</span></h2>
+            <p class="art-h-note">事例の当事者が公式アカウントで公開している投稿を、各 SNS の埋め込み機能で紹介しています。</p>
+            <SocialEmbed embeds={card.embeds} />
+          </section>
+        )}
 
-      {hasDomestic && (
-        <section class="article-section" aria-labelledby="domestic">
-          <h2 id="domestic"><span class="sec-no">{no()}</span>近い国内の動き</h2>
-          {card.domestic && <RichText text={card.domestic} />}
-          {card.domesticLinks.length > 0 && (
-            <ul class="link-list">
-              {card.domesticLinks.map((l) => (
-                <li><a href={l} rel="noopener">{l.startsWith(SITE.columnUrl) ? '関連するコラムを読む' : '関連する記事を読む'}（{host(l)}）</a></li>
+        <section class="art-sec art-view" aria-labelledby="apply">
+          <h2 class="art-h" id="apply"><span class="art-h-no">{no('apply')}</span>日本で応用するなら<span class="tag-view">編集部の見解</span></h2>
+          <p class="art-h-note">ここからは編集部の見解です。上の「事例の分解」と分けて読んでください。</p>
+          <RichText text={card.application} />
+        </section>
+
+        {hasDomestic && (
+          <section class="art-sec" aria-labelledby="domestic">
+            <h2 class="art-h" id="domestic"><span class="art-h-no">{no('domestic')}</span>近い国内の動き</h2>
+            {card.domestic && <RichText text={card.domestic} />}
+            {card.domesticLinks.length > 0 && (
+              <ul class="link-list">
+                {card.domesticLinks.map((l) => (
+                  <li><a href={l} rel="noopener">{l.startsWith(SITE.columnUrl) ? '関連するコラムを読む' : '関連する記事を読む'}（{host(l)}）</a></li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {card.questions.length > 0 && (
+          <section class="art-sec art-qs" aria-labelledby="questions">
+            <h2 class="art-h" id="questions"><span class="art-h-no">{no('questions')}</span>自社に当てはめる問い</h2>
+            <p class="art-h-note">会議や社内の話し合いに、そのまま持ち込めます。</p>
+            <ol class="qs">
+              {card.questions.map((q, i) => (
+                <li>
+                  <span class="qs-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <p class="qs-t">{q}</p>
+                  <button class="qs-copy" type="button" data-copy={q} aria-label={`問い${i + 1}をコピー`}><span data-label>コピー</span></button>
+                </li>
               ))}
-            </ul>
-          )}
-        </section>
-      )}
+            </ol>
+            {card.questions.length > 1 && <p><button class="btn btn-line btn-small" type="button" data-copy={qText}><span data-label>問いをまとめてコピー</span></button></p>}
+          </section>
+        )}
 
-      {card.questions.length > 0 && (
-        <section class="article-section article-questions" aria-labelledby="questions">
-          <h2 id="questions"><span class="sec-no">{no()}</span>自社に当てはめる問い</h2>
-          <ol>{card.questions.map((q) => <li>{q}</li>)}</ol>
-        </section>
-      )}
-
-      <footer class="article-foot">
-        <section aria-labelledby="sources">
-          <h2 id="sources">出典</h2>
+        <section class="art-sec art-foot" aria-labelledby="sources">
+          <h2 class="art-h" id="sources"><span class="art-h-no">{no('sources')}</span>出典・分類</h2>
           <ul class="link-list">
             {card.sourceUrl && <li><a href={card.sourceUrl} rel="noopener">元記事（{host(card.sourceUrl)}）</a></li>}
             {card.primaryUrl && <li><a href={card.primaryUrl} rel="noopener">一次情報・公式発表（{host(card.primaryUrl)}）</a></li>}
           </ul>
           <p class="note">本記事は、編集部が元記事と一次情報を確かめて要約し、見解を加えたものです。翻訳転載ではありません。誤りにお気づきの際は<a href={SITE.contactUrl}>お問い合わせフォーム</a>からお知らせください。</p>
-        </section>
-        <section aria-labelledby="tags">
-          <h2 id="tags">分類</h2>
           <dl class="tag-table">
             {card.materials.length > 0 && <div><dt>素材・技術</dt><dd><TagLinks kind="material" values={card.materials} /></dd></div>}
             {card.themes.length > 0 && <div><dt>テーマ</dt><dd><TagLinks kind="theme" values={card.themes} /></dd></div>}
             {card.schemes.length > 0 && <div><dt>座組</dt><dd><TagLinks kind="scheme" values={card.schemes} /></dd></div>}
+            {challenges.length > 0 && <div><dt>事業課題</dt><dd>{challenges.map((c) => <a class="pill pill-link" href={href(`/cards/?challenge=${c.key}`)}>{c.label}</a>)}</dd></div>}
+            {inCollections.length > 0 && <div><dt>特集</dt><dd>{inCollections.map((c) => <a class="pill pill-link" href={href(`/collections/${c.slug}/`)}>{c.title}</a>)}</dd></div>}
           </dl>
         </section>
-      </footer>
-    </article>
 
-    <div class="after-article">
-      <NewsletterBox id="card-newsletter" />
+        <aside class="cta" aria-labelledby="cta-h">
+          <p class="eyebrow">Next step</p>
+          <h2 id="cta-h">自社に置き換えて考えたいときは</h2>
+          <p>この事例のような取り組みを自社で検討したいときは、運営会社のお問い合わせフォームからご相談いただけます。</p>
+          <a class="arrow-link" href={SITE.contactUrl} data-track="consult_click">運営会社に相談する</a>
+        </aside>
+      </div>
     </div>
+  </article>
 
-    {related.length > 0 && (
-      <section class="section" aria-labelledby="related">
-        <h2 id="related">あわせて読みたい</h2>
-        <div class="card-grid">{related.map((c) => <CardItem card={c} />)}</div>
-      </section>
-    )}
+  {groups.length > 0 && (
+    <section class="sec wrap related" aria-labelledby="related">
+      <div class="sec-head">
+        <p class="eyebrow">Related</p>
+        <h2 class="sec-title" id="related">観点を変えて、次の事例へ</h2>
+        <div class="sec-aside"><p>分類が重なる事例だけを、重なり方ごとに並べています。</p></div>
+      </div>
+      <div class="rel-groups">
+        {groups.map((g) => (
+          <section class="rel-group" aria-labelledby={`rel-${g.key}`}>
+            <header class="rel-hd">
+              <h3 id={`rel-${g.key}`}>{g.label}</h3>
+              <p>共通：{g.reason}</p>
+            </header>
+            <div class="rel-list">{g.cards.map((c) => <CaseCard card={c} variant="compact" ratio="landscape" headingLevel={3} from={`related_${g.key}`} />)}</div>
+          </section>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <div class="wrap" style="padding-bottom: clamp(3rem,6vw,5rem)">
+    <NewsletterBox id="card-newsletter" />
   </div>
 </Base>
+
+<script>
+  // 目次：いま読んでいる節に印を付ける
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+  const secs = links.map((a) => document.getElementById(a.dataset.toc!)).filter(Boolean) as HTMLElement[];
+  if (links.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          document.querySelector(`[data-toc="${e.target.id}"]`)?.setAttribute('aria-current', 'location');
+        }
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    );
+    secs.forEach((s) => io.observe(s));
+  }
+</script>
