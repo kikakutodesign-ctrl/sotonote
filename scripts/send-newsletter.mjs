@@ -74,10 +74,12 @@ async function sendy(path, fields) {
   return { ok: res.ok, answer: mask((await res.text()).trim()) };
 }
 
-/** リストの購読者数（確かめられなければ null） */
+/** リストの購読者数（確かめられなければ null。そのときの Sendy の応答は lastCountAnswer に残す） */
+let lastCountAnswer = '';
 async function countOf(id) {
   if (!id) return null;
   const r = await sendy('/api/subscribers/active-subscriber-count.php', { list_id: id });
+  lastCountAnswer = r.answer.slice(0, 120);
   return r.ok && /^\d+$/.test(r.answer) ? Number(r.answer) : null;
 }
 
@@ -101,11 +103,13 @@ async function main() {
   if (MODE === 'check') {
     const n = await countOf(listId);
     const c = checkRecipients({ listId, count: n, max: maxRecipients });
+    const nAnswer = lastCountAnswer;
     const t = testListId ? await countOf(testListId) : null;
+    const tAnswer = lastCountAnswer;
     await summary([
       `### ニュースレター：接続確認 ${c.ok ? 'OK' : '要確認'}`,
-      `「ソトノテ」リストの購読者：${n ?? '不明'} 人（上限 ${maxRecipients} 人）${c.ok ? '' : `：${c.reason}`}`,
-      `テスト用リストの購読者：${testListId ? `${t ?? '不明'} 人` : '未登録'}`,
+      `「ソトノテ」リストの購読者：${n ?? `不明（Sendy の応答：${nAnswer || 'なし'}）`} 人（上限 ${maxRecipients} 人）${c.ok ? '' : `：${c.reason}`}`,
+      `テスト用リストの購読者：${testListId ? `${t ?? `不明（Sendy の応答：${tAnswer || 'なし'}）`} 人` : '未登録'}`,
     ]);
     if (!c.ok) process.exitCode = 1;
     return;
@@ -153,7 +157,7 @@ async function main() {
     else {
       const n = await countOf(testListId);
       const c = checkRecipients({ listId: testListId, count: n, max: 6 });
-      if (!c.ok) out.push(`#### ① テスト送信：飛ばしました（テスト用リスト：${c.reason}）`);
+      if (!c.ok) out.push(`#### ① テスト送信：飛ばしました（テスト用リスト：${c.reason}${n === null ? `。Sendy の応答：${lastCountAnswer}` : ''}）`);
       else {
         const plan = campaignPlan({ mode: 'test', testListId });
         const r = await sendy('/api/campaigns/create.php', campaignFields(plan, make(plan.subjectPrefix)));
