@@ -61,6 +61,24 @@ export function upcomingEvents(): EventItem[] {
   return events().sort((a, b) => ((a.month - m + 12) % 12) - ((b.month - m + 12) % 12));
 }
 
+/** 株式会社オクノテの支援実績（scripts/fetch-cases.mjs が okunote.tokyo/case から取得） */
+export interface SupportCase {
+  url: string;
+  title: string;
+  categories: string[];
+}
+
+/** Notion で指定した URL の実績。一覧に無いとき（取得失敗・削除済み）は null で、カードを出さない */
+export function supportCase(url?: string): SupportCase | null {
+  if (!url) return null;
+  try {
+    const list: SupportCase[] = JSON.parse(readFileSync(join(process.cwd(), 'data', 'cases.json'), 'utf8')).cases ?? [];
+    return list.find((c) => c.url === url) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function columns(): Column[] {
   try {
     return JSON.parse(readFileSync(join(process.cwd(), 'data', 'columns.json'), 'utf8')).columns ?? [];

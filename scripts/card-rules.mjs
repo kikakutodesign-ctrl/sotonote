@@ -33,7 +33,14 @@ export const OPTIONAL_FIELDS = {
   embeds: { name: 'SNS埋め込み', type: 'rich_text' }, // 1行に1件、「URL｜発信者」。当事者の公式投稿だけ（embeds.mjs）
   featured: { name: '編集部の注目', type: 'checkbox' }, // トップの「注目の事例」に出す（無いあいだは自動で選び、そのルールを明記する）
   featuredNote: { name: '注目の理由', type: 'rich_text' }, // 「注目の事例」に添える一文
+  supportCase: { name: '関連する支援実績', type: 'url' }, // okunote.tokyo/case/<番号> の URL。「日本で応用するなら」に文字だけのカードで出す
 };
+
+/** 「関連する支援実績」の URL を https://okunote.tokyo/case/<番号> の形にそろえる。ほかのサイトや形の違う URL は空にする */
+export function normalizeSupportCase(raw) {
+  const m = String(raw ?? '').trim().match(/^https?:\/\/(?:www\.)?okunote\.tokyo\/case\/(\d+)\/?(?:[?#].*)?$/);
+  return m ? `https://okunote.tokyo/case/${m[1]}` : '';
+}
 
 /** 座組図の文字を、流れの順の [{ role, name }] にする。「｜」がない行は役割なし。空行は飛ばす */
 export function parseTeamFlow(text) {
@@ -126,6 +133,7 @@ export function normalizePage(page, { previous = {}, today, onSkip } = {}) {
     embeds: parseEmbeds(readProp(p[OPTIONAL_FIELDS.embeds.name]), { onSkip }),
     featured: readProp(p[OPTIONAL_FIELDS.featured.name]) === true,
     featuredNote: String(readProp(p[OPTIONAL_FIELDS.featuredNote.name]) ?? '').trim(),
+    supportCase: normalizeSupportCase(readProp(p[OPTIONAL_FIELDS.supportCase.name])),
     breakdown: get('breakdown') || '',
     application: get('application') || '',
     domestic: get('domestic') || '',

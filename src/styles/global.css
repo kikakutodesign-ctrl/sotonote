@@ -824,15 +824,19 @@ html.is-locked { overflow: hidden; }
 /* 日本で応用するなら（見解）：面を変えて、事実とはっきり分ける */
 .art-view { background: var(--white); border: 1px solid var(--ink); box-shadow: 8px 8px 0 var(--signal); padding: clamp(1.2rem, 3vw, 2.2rem); }
 .art-view .art-h { border-top: 0; padding-top: 0; }
+.support-case { display: grid; gap: 0.35rem; margin-top: 1.6rem; padding: 1rem 1.2rem; background: var(--signal-tint); border-left: 4px solid var(--signal); color: var(--ink); text-decoration: none; }
+.support-case:hover, .support-case:focus-visible { background: #d2daea; }
+.sc-label { font-family: var(--mono); font-size: var(--fs-xs); letter-spacing: 0.06em; color: var(--signal); }
+.sc-title { font-weight: 800; line-height: 1.55; }
+.sc-meta { font-size: var(--fs-xs); color: var(--ink-2); }
+.sc-go { font-size: var(--fs-s); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
 
 /* 問い */
 .qs { list-style: none; margin: 0 0 1.2rem; padding: 0; border-top: 1px solid var(--ink); }
-.qs li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) auto; gap: 0.6rem 1.2rem; align-items: start; padding: 1.4rem 0; border-bottom: 1px solid var(--ink); }
+.qs li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 0.6rem 1.2rem; align-items: start; padding: 1.4rem 0; border-bottom: 1px solid var(--ink); }
 .qs-no { font-family: var(--display); font-weight: 700; font-size: 2.6rem; line-height: 0.9; letter-spacing: -0.03em; }
 .qs-t { margin: 0 !important; font-family: var(--serif); font-weight: 500; font-size: 1.15rem; line-height: 1.9 !important; }
-.qs-copy { min-height: 36px; padding: 0 0.8em; font: inherit; font-size: var(--fs-xs); font-weight: 700; background: transparent; border: 1px solid var(--ink); cursor: pointer; white-space: nowrap; }
-.qs-copy:hover { background: var(--signal-tint); }
-@media (max-width: 600px) { .qs li { grid-template-columns: 2.8rem minmax(0, 1fr); } .qs-no { font-size: 1.8rem; } .qs-copy { grid-column: 2; justify-self: start; } }
+@media (max-width: 600px) { .qs li { grid-template-columns: 2.8rem minmax(0, 1fr); } .qs-no { font-size: 1.8rem; } }
 
 .art-foot .link-list { margin-bottom: 1rem; }
 .tag-table { margin: 1.4rem 0 0; border-top: 1px solid var(--ink); }
