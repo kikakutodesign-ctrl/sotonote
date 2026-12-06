@@ -130,7 +130,7 @@ const no = (id: string) => String(toc.findIndex((t) => t.id === id) + 1).padStar
           <RichText text={card.application} />
           {sc && (
             <a class="support-case" href={sc.url} rel="noopener" data-track="support_case_click">
-              <span class="sc-label">運営会社の支援実績</span>
+              <span class="sc-label">オクノテの支援実績</span>
               <span class="sc-title">{sc.title}</span>
               {sc.categories.length > 0 && <span class="sc-meta">{sc.categories.join(' / ')}</span>}
               <span class="sc-go">実績を見る<span aria-hidden="true"> →</span></span>
@@ -186,7 +186,7 @@ const no = (id: string) => String(toc.findIndex((t) => t.id === id) + 1).padStar
           <p class="eyebrow">Next step</p>
           <h2 id="cta-h">次の事業づくりをお考えの方へ</h2>
           <p>商品開発、ブランドづくり、新規事業に関するご相談を承ります。</p>
-          <a class="arrow-link" href={SITE.contactUrl} data-track="consult_click">運営会社に相談する</a>
+          <a class="arrow-link" href={SITE.contactUrl} data-track="consult_click">オクノテに相談する</a>
         </aside>
       </div>
     </div>
