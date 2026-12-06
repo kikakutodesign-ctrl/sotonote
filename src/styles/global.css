@@ -137,8 +137,11 @@ p, ul, ol, dl { margin: 0 0 1em; }
 .hd-in { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); height: var(--hd-h); transition: height var(--t2) var(--ease); }
 .hd.is-compact .hd-in { height: 54px; }
 .hd-logo { display: inline-flex; align-items: baseline; gap: 0.6em; text-decoration: none; flex: none; }
-.hd-logo-ja { font-weight: 800; font-size: 1.45rem; letter-spacing: 0.1em; line-height: 1; transition: font-size var(--t2) var(--ease); }
-.hd.is-compact .hd-logo-ja { font-size: 1.2rem; }
+/* ロゴ（public/logo-sotonote.png を型として使い、色は文字色に合わせる） */
+.logo-mark { display: inline-block; height: 1em; aspect-ratio: 765 / 169; background: currentColor; -webkit-mask: url('/logo-sotonote.png') center / contain no-repeat; mask: url('/logo-sotonote.png') center / contain no-repeat; vertical-align: middle; }
+.hd-logo { align-items: center; }
+.hd-logo-ja { font-size: 1.75rem; line-height: 1; transition: font-size var(--t2) var(--ease); }
+.hd.is-compact .hd-logo-ja { font-size: 1.45rem; }
 .hd-logo-en { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; color: var(--ink-2); }
 .hd-tag { margin: 0; font-size: var(--fs-xs); color: var(--ink-2); white-space: nowrap; padding-left: clamp(12px, 1.4vw, 20px); border-left: 1px solid var(--line); }
 .hd-nav ul { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; }
@@ -479,7 +482,7 @@ p, ul, ol, dl { margin: 0 0 1em; }
 .ft-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 2.4rem; }
 .ft-about { grid-column: 1 / span 4; }
 .ft-about p { color: var(--on-ink-2); font-size: var(--fs-s); max-width: 26em; }
-.ft-about .ft-name { color: var(--on-ink); font-weight: 800; font-size: var(--fs-l); letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+.ft-about .ft-name { color: var(--on-ink); font-size: 2rem; line-height: 1; margin-bottom: 0.8rem; }
 .ft-nav { grid-column: span 2; }
 .ft-nav h2 { font-family: var(--mono); font-weight: 500; font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-ink-2); margin: 0 0 0.8rem; }
 .ft-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; font-size: var(--fs-s); }
