@@ -130,7 +130,7 @@ const no = (id: string) => String(toc.findIndex((t) => t.id === id) + 1).padStar
           <RichText text={card.application} />
           {sc && (
             <a class="support-case" href={sc.url} rel="noopener" data-track="support_case_click">
-              <span class="sc-label">運営会社の支援実績</span>
+              <span class="sc-label">オクノテの支援実績</span>
               <span class="sc-title">{sc.title}</span>
               {sc.categories.length > 0 && <span class="sc-meta">{sc.categories.join(' / ')}</span>}
               <span class="sc-go">実績を見る<span aria-hidden="true"> →</span></span>
