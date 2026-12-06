@@ -97,7 +97,7 @@ const fonts = [
     <header class="hd" data-hd>
       <div class="wrap hd-in">
         <a class="hd-logo" href={href('/')}>
-          <span class="hd-logo-ja">{SITE.name}</span><span class="hd-logo-en" aria-hidden="true">SOTONOTE</span>
+          <span class="logo-mark hd-logo-ja" role="img" aria-label={SITE.name}></span><span class="hd-logo-en" aria-hidden="true">SOTONOTE</span>
         </a>
         <p class="hd-tag">{SITE.tagline}</p>
         <nav class="hd-nav" aria-label="メイン">
@@ -118,7 +118,7 @@ const fonts = [
     <dialog class="panel" id="menu-panel" aria-label="メニュー">
       <div class="wrap">
         <div class="panel-hd">
-          <span class="hd-logo-ja">{SITE.name}</span>
+          <span class="logo-mark hd-logo-ja" role="img" aria-label={SITE.name}></span>
           <button class="panel-close" type="button" data-close>閉じる</button>
         </div>
         <ul class="menu-big">
@@ -169,7 +169,7 @@ const fonts = [
     <footer class="ft">
       <div class="wrap ft-grid">
         <div class="ft-about">
-          <p class="ft-name">{SITE.name}</p>
+          <p class="ft-name"><span class="logo-mark" role="img" aria-label={SITE.name}></span></p>
           <p>{SITE.tagline}。海外のものづくり事例から、日本のものづくり企業の次の一手を考えるメディア。</p>
         </div>
         <nav class="ft-nav" aria-labelledby="ft-read">
