@@ -9,7 +9,7 @@ interface Props {
 }
 const { embeds } = Astro.props;
 const label = (e: Embed) => EMBED_PLATFORMS[e.platform];
-const credit = (e: Embed) => (e.by ? `${e.by}の投稿` : e.platform === 'x' && e.user ? `@${e.user} の投稿` : '公式の投稿');
+const credit = (e: Embed) => (e.by ? `${e.by}の投稿` : e.platform === 'x' && e.user ? `@${e.user}の投稿` : '公式の投稿');
 const isVideo = (e: Embed) => e.platform === 'youtube' || e.platform === 'vimeo';
 ---
 {embeds.length > 0 && (
@@ -17,7 +17,7 @@ const isVideo = (e: Embed) => e.platform === 'youtube' || e.platform === 'vimeo'
     {embeds.map((e) => (
       <figure class={`sns-embed sns-${e.platform}${isVideo(e) ? ' sns-video' : ''}`} data-platform={e.platform} data-url={e.url} data-frame={embedFrameSrc(e) ?? ''} data-title={`${credit(e)}（${label(e)}）`}>
         <div class="sns-slot">
-          <a class="sns-placeholder" href={e.url} rel="noopener" target="_blank">{label(e)}の{isVideo(e) ? '動画' : '投稿'}を読み込んでいます…</a>
+          <a class="sns-placeholder" href={e.url} rel="noopener" target="_blank">{label(e)}：{isVideo(e) ? '動画' : '投稿'}を読み込み中…</a>
         </div>
         <figcaption>
           {credit(e)}（{label(e)}）<a href={e.url} rel="noopener" target="_blank">{label(e)}で見る<span class="visually-hidden">（新しいタブ）</span></a>

@@ -138,11 +138,11 @@ sInput?.addEventListener('input', () => {
     const q = sInput.value.trim();
     if (!q) {
       sList!.innerHTML = '';
-      sStatus!.textContent = '見出し・事例名・本文の要約から探します。Enter で一覧に条件を付けて開きます。';
+      sStatus!.textContent = '';
       return;
     }
     const hits = searchEntries(await loadIndex(), q);
-    sStatus!.textContent = hits.length ? `${hits.length}件見つかりました。` : '見つかりませんでした。言葉を短くするか、別の言い方で試してください。';
+    sStatus!.textContent = hits.length ? `${hits.length}件` : '該当する事例がありません。別のキーワードでお試しください。';
     sList!.innerHTML = hits
       .slice(0, 8)
       .map((e) => `<li><a href="${base}cards/${e.slug}/" data-track="search_result"><span class="sr-no">${e.no}</span><span class="sr-t">${highlight(e.title.replace(/　+/g, ' '), q)}</span><span class="sr-m">${esc([e.countries[0], e.industries[0], e.caseName].filter(Boolean).join(' ・ '))}</span></a></li>`)
@@ -243,7 +243,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-ticker-toggle]').forEach((b)
     const paused = t.classList.toggle('is-paused');
     // 見える文字と読み上げ名をそろえる（状態は文字そのもので伝える）
     b.textContent = paused ? '再生' : '停止';
-    b.setAttribute('aria-label', `${b.textContent}：流れる帯`);
+    b.setAttribute('aria-label', `事例一覧の自動スクロールを${b.textContent}`);
   }),
 );
 

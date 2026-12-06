@@ -17,7 +17,7 @@ const awardList = awards();
     <header class="page-head">
       <p class="kicker">CALENDAR</p>
       <h1>海外デザインイベント 年間カレンダー</h1>
-      <p class="page-lead">新しい製品や取り組みが発表される、海外のデザインウィーク・見本市・アワードを今月から並べました。日程は年ごとに変わるので、渡航や出展の前に公式サイトでご確認ください。<a href="#awards">海外アワードの応募スケジュール</a>はページの下にまとめています。</p>
+      <p class="page-lead">海外のデザインウィーク・見本市・アワードを今月から順に掲載しています。渡航・出展前に最新の日程を公式サイトでご確認ください。<a href="#awards">海外アワードの応募スケジュール</a>はページの下にまとめています。</p>
     </header>
 
     <form class="filter-bar filters filters-events is-open" id="event-filters" aria-label="イベントの絞り込み" hidden>
@@ -65,11 +65,11 @@ const awardList = awards();
         </section>
       ))}
     </div>
-    <p class="empty" id="event-empty" hidden>この組み合わせの催しは見つかりませんでした。</p>
+    <p class="empty" id="event-empty" hidden>条件に合うイベントがありません。</p>
 
     <section class="section award-schedule" aria-labelledby="awards">
       <h2 id="awards">海外アワードの応募スケジュール</h2>
-      <p class="award-note">応募期間・結果発表・授賞式の時期をまとめました。「例年の目安」は前回の実績から見た時期です。<strong>日程は変わることがあるため、最新の情報は必ず各アワードの公式サイトでご確認ください。</strong></p>
+      <p class="award-note">「例年の目安」は前回の開催実績に基づきます。<strong>最新の日程は各アワードの公式サイトでご確認ください。</strong></p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="応募スケジュールの表（横にスクロールできます）">
         <table class="award-table">
           <thead>

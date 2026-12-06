@@ -29,12 +29,11 @@ const countries = facetValues('country').filter((v) => countryCode(v.value));
 const wide = (i: number) => i % 10 === 0 || i % 10 === 6;
 const suggestions = activeChallenges().slice(0, 6);
 ---
-<Base title="事例一覧" description="海外のものづくり・工芸・デザインの事例の一覧。事業課題・業種・素材・テーマ・座組・国を組み合わせて絞り込めます。">
+<Base title="事例一覧" description="海外のものづくり・工芸・デザインの事例一覧。事業課題・業種・素材・テーマ・連携体制・国から探せます。">
   <div class="wrap page">
     <header class="page-head">
       <p class="eyebrow">Archive <b>事例一覧</b></p>
       <h1>事例一覧</h1>
-      <p class="page-lead">海外の工房・メーカー・産地の取り組み。事業課題、業種、素材、テーマ、座組、国を組み合わせて絞り込めます。</p>
       <div class="head-side">
         <p class="big-count" aria-hidden="true"><span data-hits>{cards.length}</span><small>/ {cards.length}本</small></p>
       </div>
@@ -67,7 +66,7 @@ const suggestions = activeChallenges().slice(0, 6);
 
       <div class="ex-status">
         <p class="ex-count" data-status aria-live="polite">{cards.length}本の事例</p>
-        <ul class="ex-chips" data-chips aria-label="選んでいる条件"></ul>
+        <ul class="ex-chips" data-chips aria-label="選択中の条件"></ul>
         <button class="link-button" type="button" data-reset hidden>すべて解除</button>
       </div>
 
@@ -100,13 +99,13 @@ const suggestions = activeChallenges().slice(0, 6);
 
         <div class="ex-main">
           <div class="ex-map" data-mapview hidden>
-            <WorldMap items={countries.map((c) => ({ name: c.value, count: c.count }))} label="国ごとの事例の数（絞り込みの結果）。国の印を押すと、その国で絞り込みます。" />
+            <WorldMap items={countries.map((c) => ({ name: c.value, count: c.count }))} label="数字は事例数です。国を選ぶと、その国の事例に絞り込めます。" />
           </div>
           <div class="results" data-results data-view="gallery">
             {cards.map((c, i) => <CaseCard card={c} variant="medium" ratio="landscape" headingLevel={2} vt from="list" class={wide(i) ? 'is-wide' : ''} />)}
           </div>
           <div class="ex-empty" data-empty hidden>
-            <p class="ex-empty-t">この組み合わせの事例は、まだありません。</p>
+            <p class="ex-empty-t">条件に合う事例がありません。</p>
             <p class="ex-empty-actions">
               <button class="btn" type="button" data-undo>最後に選んだ条件を外す</button>
               <button class="btn btn-line" type="button" data-reset>すべて解除</button>
@@ -121,7 +120,7 @@ const suggestions = activeChallenges().slice(0, 6);
             )}
           </div>
           <p class="ex-more"><button class="btn btn-line" type="button" data-more hidden>もっと見る</button></p>
-          <noscript><p class="note">絞り込みには JavaScript が必要です。<a href={href('/tags/')}>事例を探す</a>のページから、分類ごとの一覧もたどれます。</p></noscript>
+          <noscript><p class="note">絞り込みには JavaScript が必要です。<a href={href('/tags/')}>事例を探す</a>から分類別の事例をご覧いただけます。</p></noscript>
         </div>
       </div>
     </div>
@@ -227,7 +226,7 @@ const suggestions = activeChallenges().slice(0, 6);
       const n = String(hit.length);
       document.querySelectorAll('[data-hits]').forEach((el) => (el.textContent = n));
       const active = KEYS.reduce((s, k) => s + state.sel[k].length, 0) + (state.q ? 1 : 0);
-      status.textContent = active ? `${hit.length}本の事例が条件に合います` : `${hit.length}本の事例`;
+      status.textContent = active ? `${hit.length}本の事例` : `${hit.length}本の事例`;
       root.querySelector('[data-active-n]')!.textContent = active ? `（${active}）` : '';
       root.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((b) => (b.hidden = !active && b.closest('.ex-status') !== null));
       renderChips();

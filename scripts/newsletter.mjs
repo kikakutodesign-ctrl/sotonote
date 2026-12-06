@@ -270,11 +270,11 @@ export function buildEmail(items, { today, images = null, assetBase = SITE_URL, 
   <p style="margin:4px 0 0;font-size:12px;color:#4b5058">海の向こうの、ものづくり企業たち</p>
 </td></tr>
 <tr><td style="padding:10px 24px 0">
-  <p style="margin:0;font-size:15px;line-height:1.9">${esc(jpDate(today))}号。今週は ${items.length} 本の海外事例をお届けします。</p>
+  <p style="margin:0;font-size:15px;line-height:1.9">${esc(jpDate(today))}号｜今週の海外事例 ${items.length}本</p>
 </td></tr>
 <tr><td style="padding:0 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${leadRow}${restRows}</table></td></tr>
 <tr><td style="padding:6px 24px 26px;border-top:1px solid #dcd8cc">
-  <p style="margin:14px 0 0;font-size:14px"><a href="${SITE_URL}/cards/" style="color:#1f5f5b">これまでの事例をすべて見る</a></p>
+  <p style="margin:14px 0 0;font-size:14px"><a href="${SITE_URL}/cards/" style="color:#1f5f5b">すべての事例を見る</a></p>
 </td></tr>
 <tr><td style="padding:18px 24px 26px;border-top:1px solid #dcd8cc;font-size:12px;line-height:1.8;color:#4b5058">
   このメールは、ソトノテのニュースレターに登録された方にお送りしています。<br>
@@ -287,13 +287,13 @@ export function buildEmail(items, { today, images = null, assetBase = SITE_URL, 
 
   const text = [
     `ソトノテ ${jpDate(today)}号`,
-    `今週は ${items.length} 本の海外事例をお届けします。`,
+    `今週の海外事例 ${items.length}本`,
     '',
     ...items.flatMap((c) => [`■ ${c.title}`, `［${labelOf(c).text}］`, excerptOf(c), url(c), '']),
-    `これまでの事例：${SITE_URL}/cards/`,
+    `すべての事例を見る：${SITE_URL}/cards/`,
     '',
     '----',
-    '配信の停止：[unsubscribe]',
+    '配信停止：[unsubscribe]',
     `発行：ソトノテ（${SITE_URL}/）`,
     `運営：株式会社オクノテ ${SENDER.address}`,
     `お問い合わせ：${SENDER.contact}`,

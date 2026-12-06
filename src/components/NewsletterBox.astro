@@ -12,7 +12,7 @@ const { id, heading = '海外事例を、まとめ読み。' } = Astro.props;
   <div class="newsletter-text">
     <p class="eyebrow">Newsletter <b>毎週金曜 7:00</b></p>
     <h2 id={id}>{heading}</h2>
-    <p>その週に掲載した海外の事例を、見出しと要点で一通にまとめてお届けします。新しい記事がない週はお休みします。</p>
+    <p>今週の海外事例とその要点をお届けします。新着記事がない週は休刊です。</p>
   </div>
   <div class="newsletter-action">
     <SubscribeForm id={`${id}-form`} />

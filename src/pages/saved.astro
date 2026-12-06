@@ -9,7 +9,7 @@ import { href } from '../lib/site';
     <header class="page-head">
       <p class="eyebrow">My archive <b>保存した事例</b></p>
       <h1>保存した事例</h1>
-      <p class="page-lead">事例の「保存」ボタンで残した事例です。保存先はこのブラウザの中だけで、ほかの端末やブラウザとは同期されません。閲覧履歴を消すと、保存も消えることがあります。</p>
+      <p class="page-lead">保存した事例は、このブラウザでのみ閲覧できます。他の端末とは同期されず、ブラウザのデータを削除すると消える場合があります。</p>
       <div class="head-side"><p class="big-count"><span data-saved-n>0</span><small>本</small></p></div>
     </header>
     <div class="results" data-view="list" data-saved-list>
@@ -17,10 +17,10 @@ import { href } from '../lib/site';
     </div>
     <div class="ex-empty" data-saved-empty>
       <p class="ex-empty-t">まだ保存した事例はありません。</p>
-      <p class="note" style="margin:0">気になる事例の図版の右下、または記事の見出しの下にある「保存」ボタンを押すと、ここに並びます。</p>
+      <p class="note" style="margin:0">気になる事例を保存して、あとから読み返せます。</p>
       <p class="ex-empty-actions"><a class="btn btn-arrow" href={href('/cards/')}>事例一覧へ</a></p>
     </div>
-    <noscript><p class="note">保存の機能には JavaScript が必要です。</p></noscript>
+    <noscript><p class="note">保存機能を使うにはJavaScriptを有効にしてください。</p></noscript>
   </div>
 </Base>
 

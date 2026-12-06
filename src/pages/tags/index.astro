@@ -16,12 +16,12 @@ const maxCountry = Math.max(1, ...countries.map((c) => c.count));
 const regionValues = tagValues('region');
 const otherRegions = REGIONS.filter((r) => countWith('region', r) === 0);
 ---
-<Base title="事例を探す" description="ソトノテの海外事例を、事業課題・国・業種・素材・技術・テーマ・座組からたどる。">
+<Base title="事例を探す" description="ソトノテの海外事例を、事業課題・国・業種・素材・技術・テーマ・連携体制から探せます。">
   <div class="wrap page">
     <header class="page-head">
       <p class="eyebrow">Explore <b>事例を探す</b></p>
       <h1>事例を探す</h1>
-      <p class="page-lead">いまの課題から、国から、素材や座組から。{cards.length}本の事例を、入口を変えてたどれます。条件を組み合わせたいときは<a href={href('/cards/')}>事例一覧</a>で絞り込めます。</p>
+      <p class="page-lead">全{cards.length}本の事例。複数の条件を組み合わせる場合は、<a href={href('/cards/')}>事例一覧</a>で絞り込めます。</p>
     </header>
 
     {challenges.length > 0 && (
@@ -31,7 +31,7 @@ const otherRegions = REGIONS.filter((r) => countWith('region', r) === 0);
           {challenges.map((ch) => (
             <li>
               <a href={href(`/cards/?challenge=${ch.key}`)} data-track="challenge_click">
-                <span><span class="ch-label">{ch.label}</span><span class="ch-note">{ch.note}</span></span>
+                <span class="ch-label">{ch.label}</span>
                 <span class="ch-count">{ch.count}<small>本</small></span>
                 <span class="ch-go" aria-hidden="true">→</span>
               </a>
@@ -62,7 +62,7 @@ const otherRegions = REGIONS.filter((r) => countWith('region', r) === 0);
         </div>
         {regionValues.length > 0 && (
           <div class="tag-group">
-            <h3>国・地域（Notion の区分）</h3>
+            <h3>国・地域</h3>
             <ul class="chip-list">
               {regionValues.map((v) => <li><a class="chip" href={href(browsePath('region', v.value))}>{v.value}<span class="chip-n">{v.count}</span></a></li>)}
               {otherRegions.map((r) => <li><span class="chip chip-muted">{r}<span class="chip-n">0</span></span></li>)}
@@ -73,7 +73,7 @@ const otherRegions = REGIONS.filter((r) => countWith('region', r) === 0);
     )}
 
     <section class="ex-sec" aria-labelledby="by-topic">
-      <div class="mini-head"><h2 id="by-topic"><span class="art-h-no">C</span> 業種・素材・テーマ・座組から</h2></div>
+      <div class="mini-head"><h2 id="by-topic"><span class="art-h-no">C</span> 業種・素材・テーマ・連携体制から</h2></div>
       <div class="topic-grid">
         {topicKinds.map((k) => (
           <div class="tag-group">
@@ -89,10 +89,10 @@ const otherRegions = REGIONS.filter((r) => countWith('region', r) === 0);
     </section>
 
     <section class="ex-sec" aria-labelledby="by-kind">
-      <div class="mini-head"><h2 id="by-kind"><span class="art-h-no">D</span> 読み物の種類から</h2></div>
+      <div class="mini-head"><h2 id="by-kind"><span class="art-h-no">D</span> コンテンツから探す</h2></div>
       <ul class="kind-list">
-        <li><a href={href('/cards/')}><strong>事例</strong><span>海外の取り組みを一つずつ、事実と見解に分けて読む</span><em>{cards.length}本</em></a></li>
-        {collections.length > 0 && <li><a href={href('/collections/')}><strong>特集</strong><span>同じ分類の事例を並べて読み比べる</span><em>{collections.length}本</em></a></li>}
+        <li><a href={href('/cards/')}><strong>事例</strong><span>海外のものづくり企業の取り組みと日本での応用のヒント</span><em>{cards.length}本</em></a></li>
+        {collections.length > 0 && <li><a href={href('/collections/')}><strong>特集</strong><span>テーマ別に海外事例を読み比べる</span><em>{collections.length}本</em></a></li>}
         <li><a href={href('/events/')}><strong>海外イベント</strong><span>デザインウィーク・見本市・アワードの年間カレンダー</span><em>{events().length}件</em></a></li>
       </ul>
     </section>

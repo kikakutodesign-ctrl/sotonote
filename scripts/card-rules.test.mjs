@@ -228,7 +228,7 @@ test('ニュースレター：画像は確かめたものだけ出し、幅・�
   const all = buildEmail(items, { today: '2026-12-04' });
   assert.ok(all.html.includes('/og/cards/a.png') && all.html.includes('/email/thumbs/b.png') && all.html.includes('/email/flags/mx.png'));
   for (const img of all.html.match(/<img [^>]+>/g)) assert.match(img, /width="\d+" height="\d+" alt="[^"]+"/);
-  assert.ok(all.html.includes('今週は 2 本の海外事例をお届けします。') && all.text.includes('今週は 2 本の海外事例をお届けします。'));
+  assert.ok(all.html.includes('号｜今週の海外事例 2本') && all.text.includes('今週の海外事例 2本'));
   const none = buildEmail(items, { today: '2026-12-04', images: new Set() });
   assert.equal(none.html.includes('<img'), false);
   assert.ok(none.html.includes('メキシコ／木工')); // 国旗が無くても国名は残る

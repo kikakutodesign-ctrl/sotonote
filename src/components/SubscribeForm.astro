@@ -19,6 +19,6 @@ const { id, onDark = false } = Astro.props;
     <label for={`${id}-hp`}>HP</label>
     <input type="text" name="hp" id={`${id}-hp`} tabindex="-1" autocomplete="off" />
   </div>
-  <button class="button" type="submit">登録する</button>
-  <p class="subscribe-note">確認メールのリンクを押すと登録が完了します。配信はいつでも停止できます。<a href={href(SITE.newsletterPath + '#privacy')}>個人情報の扱い</a></p>
+  <button class="button" type="submit">無料で登録する</button>
+  <p class="subscribe-note">確認メールのリンクから登録を完了してください。配信はいつでも停止できます。<a href={href(SITE.newsletterPath + '#privacy')}>個人情報の扱い</a></p>
 </form>
