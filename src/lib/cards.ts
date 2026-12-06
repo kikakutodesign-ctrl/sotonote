@@ -64,7 +64,7 @@ export const TAG_KINDS = [
   { key: 'industry', label: '業種', pick: (c: Card) => c.industries },
   { key: 'material', label: '素材・技術', pick: (c: Card) => c.materials },
   { key: 'theme', label: 'テーマ', pick: (c: Card) => c.themes },
-  { key: 'scheme', label: '座組', pick: (c: Card) => c.schemes },
+  { key: 'scheme', label: '連携体制', pick: (c: Card) => c.schemes },
 ] as const;
 
 export type TagKind = (typeof TAG_KINDS)[number]['key'];

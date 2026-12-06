@@ -3,26 +3,26 @@ import Base from '../../layouts/Base.astro';
 import SubscribeForm from '../../components/SubscribeForm.astro';
 import { SITE, href } from '../../lib/site';
 ---
-<Base title="ニュースレター" description="ソトノテのニュースレター。その週に掲載した海外のものづくり事例を、毎週金曜の朝にまとめて届けます。" footerNewsletter={false}>
+<Base title="ニュースレター" description="ソトノテの無料ニュースレター。海外のものづくり事例を毎週金曜の朝7時にお届けします。" footerNewsletter={false}>
   <div class="wrap page">
     <article class="article prose">
       <header class="article-head">
         <p class="kicker">NEWSLETTER</p>
         <h1 class="article-title">ニュースレター</h1>
       </header>
-      <p class="article-lead">海外事例を、まとめ読み。その週に掲載した事例を、毎週金曜の朝7時に一通にまとめて届けます。新しい記事がない週はお休みします。</p>
+      <p class="article-lead">今週の海外事例を毎週金曜の朝7時にお届けします。新着記事がない週は休刊です。</p>
 
       <div class="subscribe-panel">
         <SubscribeForm id="page-form" />
       </div>
 
-      <h2>届くもの</h2>
+      <h2>配信内容</h2>
       <ul>
-        <li>その週に掲載した事例の見出しと、日本で応用するときの要点</li>
+        <li>今週の海外事例と、日本での応用のヒント</li>
       </ul>
 
-      <h2>登録のながれ</h2>
-      <p>メールアドレスを入れて送信すると、確認のメールが届きます。メールの中のリンクを押した時点で登録が完了します。届かないときは、迷惑メールのフォルダもご確認ください。</p>
+      <h2>登録方法</h2>
+      <p>メールアドレスを入力し、届いた確認メールのリンクから登録を完了してください。メールが届かない場合は、迷惑メールフォルダをご確認ください。</p>
 
       <h2 id="privacy">個人情報の扱い</h2>
       <p>いただいたメールアドレスは、ソトノテのニュースレターの配信にだけ使い、第三者には渡しません。配信の停止は、毎号の末尾にあるリンクからいつでもできます。</p>

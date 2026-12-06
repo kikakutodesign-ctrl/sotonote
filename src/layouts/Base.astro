@@ -124,7 +124,7 @@ const fonts = [
         <ul class="menu-big">
           {nav.map((n) => <li><a href={href(n.to)} aria-current={current(n.to)}>{n.label}{n.note && <small>{n.note}</small>}</a></li>)}
           <li><a href={href('/events/')}>海外イベント<small>年間カレンダー</small></a></li>
-          <li><a href={href(SITE.newsletterPath)}>ニュースレター<small>毎週金曜 7:00</small></a></li>
+          <li><a href={href(SITE.newsletterPath)}>ニュースレター<small>毎週金曜の朝7時</small></a></li>
         </ul>
         <ul class="menu-sub">
           <li><a href={href('/saved/')}>保存した事例</a></li>
@@ -137,7 +137,7 @@ const fonts = [
     <dialog class="panel" id="search-panel" aria-label="事例を検索">
       <div class="wrap">
         <div class="panel-hd">
-          <span class="eyebrow" style="margin:0">Search / 事例を検索</span>
+          <span class="eyebrow" style="margin:0">事例を検索</span>
           <button class="panel-close" type="button" data-close>閉じる</button>
         </div>
         <form class="search-box" action={href('/cards/')} method="get" role="search" data-search-form>
@@ -146,7 +146,7 @@ const fonts = [
             <span class="visually-hidden">キーワード</span>
             <input type="search" name="q" autocomplete="off" placeholder="例：再生素材、刺繍、イタリア" data-search-input aria-controls="search-results" aria-describedby="search-hint" />
           </label>
-          <p class="search-hint" id="search-hint" data-search-status aria-live="polite">見出し・事例名・本文の要約から探します。Enter で一覧に条件を付けて開きます。</p>
+          <p class="search-hint" id="search-hint" data-search-status aria-live="polite"></p>
           <ul class="search-results" id="search-results" data-search-results></ul>
           <p class="search-all"><button class="btn btn-arrow" type="submit">一覧で結果を見る</button></p>
         </form>
@@ -170,7 +170,7 @@ const fonts = [
       <div class="wrap ft-grid">
         <div class="ft-about">
           <p class="ft-name">{SITE.name}</p>
-          <p>{SITE.tagline}。海外の工房・メーカー・産地の取り組みを、日本の中小製造業・町工場・産地の言葉で読み替えるメディアです。</p>
+          <p>{SITE.tagline}。海外のものづくり事例から、日本のものづくり企業の次の一手を考えるメディア。</p>
         </div>
         <nav class="ft-nav" aria-labelledby="ft-read">
           <h2 id="ft-read">Read</h2>

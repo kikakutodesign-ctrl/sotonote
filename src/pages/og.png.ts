@@ -23,7 +23,7 @@ export const GET: APIRoute = () => {
 <text x="88" y="300" font-family="${font}" font-weight="700" font-size="74" fill="#181818">海の向こうの、</text>
 <rect x="88" y="366" width="378" height="30" fill="#dfe5f0"/>
 <text x="88" y="392" font-family="${font}" font-weight="700" font-size="74" fill="#1f3a68">ものづくり<tspan fill="#181818">企業たち</tspan></text>
-<text x="88" y="500" font-family="${font}" font-weight="700" font-size="28" fill="#57544c">海外の事例を、日本の町工場・産地の視点で読み替える</text>
+<text x="88" y="500" font-family="${font}" font-weight="700" font-size="28" fill="#57544c">海外のものづくり事例から、事業づくりのヒントを。</text>
 </svg>`;
   return pngResponse(toPng(svg, W));
 };

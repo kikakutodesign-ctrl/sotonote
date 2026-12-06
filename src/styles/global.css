@@ -333,7 +333,6 @@ p, ul, ol, dl { margin: 0 0 1em; }
 .ch-list a::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--signal-tint); transform: scaleY(0); transform-origin: 50% 100%; transition: transform var(--t2) var(--ease); }
 .ch-list a:hover::after, .ch-list a:focus-visible::after { transform: scaleY(1); }
 .ch-label { font-size: clamp(1.25rem, 0.9rem + 1.6vw, 2.3rem); font-weight: 800; line-height: 1.3; }
-.ch-note { display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--ink-2); margin-top: 0.2rem; }
 .ch-count { font-family: var(--display); font-size: clamp(1.2rem, 1rem + 1vw, 1.8rem); font-weight: 700; white-space: nowrap; }
 .ch-count small { font-family: var(--sans); font-size: var(--fs-xs); margin-left: 0.15em; }
 .ch-go { font-family: var(--display); font-size: 1.4rem; justify-self: end; transition: transform var(--t2) var(--ease); }
@@ -543,7 +542,7 @@ a.chip:hover { background: var(--signal-tint); }
 .prose ul { padding-left: 1.2em; }
 .prose li::marker { color: var(--ink-3); }
 .breakdown { margin: 0 0 1em; }
-.breakdown > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 0.2rem 1.4rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.breakdown > div { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 0.2rem 1.4rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
 .breakdown > div:first-child { border-top: 1px solid var(--ink); }
 .breakdown dt { font-weight: 800; font-size: var(--fs-s); padding-top: 0.25em; }
 .breakdown dd { margin: 0; }
@@ -789,15 +788,14 @@ html.is-locked { overflow: hidden; }
 @media (max-width: 600px) { .art-body { font-size: 1rem; } .art-body p, .art-body li, .art-body dd { line-height: 1.95; } }
 
 .art-sec { margin-bottom: clamp(3rem, 6vw, 4.5rem); scroll-margin-top: calc(var(--hd-h) + 20px); }
-.art-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.9rem; font-size: var(--fs-2xl); line-height: 1.3; margin: 0 0 0.5rem; padding-top: 1rem; border-top: 3px solid var(--ink); scroll-margin-top: calc(var(--hd-h) + 20px); }
+.art-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.9rem; font-size: var(--fs-2xl); line-height: 1.3; margin: 0 0 1.4rem; padding-top: 1rem; border-top: 3px solid var(--ink); scroll-margin-top: calc(var(--hd-h) + 20px); }
 .art-h-no { font-family: var(--mono); font-weight: 500; font-size: var(--fs-s); }
-.art-h-note { font-size: var(--fs-s); color: var(--ink-2); margin: 0 0 1.4rem !important; line-height: 1.8 !important; }
 .tag-fact, .tag-view { font-family: var(--mono); font-weight: 500; font-size: var(--fs-xs); letter-spacing: 0.06em; padding: 0.25em 0.7em; align-self: center; }
 .tag-fact { border: 1px solid var(--ink); }
 .tag-view { background: var(--signal); color: var(--on-signal); border: 1px solid var(--signal); }
 
 /* 事例の分解：小見出しを左に大きく */
-.art-body .breakdown > div { grid-template-columns: 6.5em minmax(0, 1fr); gap: 0.3rem 1.4rem; padding: 1.2rem 0; }
+.art-body .breakdown > div { grid-template-columns: 7.5em minmax(0, 1fr); gap: 0.3rem 1.4rem; padding: 1.2rem 0; }
 .art-body .breakdown dt { font-size: var(--fs-s); font-weight: 800; padding-top: 0.35em; display: flex; flex-direction: column; gap: 0.2rem; }
 .art-body .breakdown > div:first-child { border-top: 0; }
 @media (max-width: 600px) { .art-body .breakdown > div { grid-template-columns: 1fr; } }

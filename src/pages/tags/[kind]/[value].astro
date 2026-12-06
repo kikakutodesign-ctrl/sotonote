@@ -17,18 +17,18 @@ const { kind, label, value } = Astro.props as { kind: TagKind; label: string; va
 const list = cardsWithTag(kind, value);
 const siblings = tagValues(kind).filter((v) => v.value !== value);
 const title = `${value}の海外事例`;
-const description = `${label}「${value}」に関わる海外のものづくり事例を、日本の中小製造業・町工場・産地の視点で読み替えて紹介します。`;
+const description = `${label}「${value}」に関する海外のものづくり事例と、日本での応用のヒントを紹介します。`;
 const wide = (i: number) => i % 10 === 0 || i % 10 === 6;
 ---
 <Base title={title} description={description}>
   <div class="wrap page">
-    <nav class="crumbs" aria-label="パンくず">
+    <nav class="crumbs" aria-label="パンくずリスト">
       <a href={href('/')}>{SITE.name}</a><span aria-hidden="true">/</span><a href={href('/tags/')}>事例を探す</a><span aria-hidden="true">/</span><span>{label}</span>
     </nav>
     <header class="page-head">
       <p class="eyebrow">{kind === 'country' ? <Flag name={value} size={14} /> : <b>{label}</b>}</p>
       <h1>{title}</h1>
-      <p class="page-lead">{label}「{value}」に分類した海外の取り組みです。<a href={href(`/cards/?${kind}=${encodeURIComponent(value)}`)}>ほかの条件と組み合わせて絞り込む</a></p>
+      <p class="page-lead">{label}：{value}　<a href={href(`/cards/?${kind}=${encodeURIComponent(value)}`)}>ほかの条件と組み合わせて絞り込む</a></p>
       <div class="head-side"><p class="big-count">{list.length}<small>本</small></p></div>
     </header>
     <div class="results" data-view="gallery">

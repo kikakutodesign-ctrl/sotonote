@@ -56,7 +56,7 @@ const sn = () => String(++secNo).padStart(2, '0');
           <span class="kt-line"><span style="--i:0">海の向こうの、</span></span>
           <span class="kt-line"><span style="--i:1"><span class="kt-mark">ものづくり</span>企業たち</span></span>
         </h1>
-        <p class="mast-lead">海外の工房やメーカー、産地は、何をきっかけに、誰と組み、どこで変わったのか。事実を分解し、日本の町工場や産地に置き換えたら何ができるかを考えます。</p>
+        <p class="mast-lead">海外のものづくり・工芸・デザインの事例から、新商品開発や販路開拓、ブランドづくりのヒントを探る。</p>
         <div class="mast-cta">
           <a class="btn btn-arrow" href={href('/cards/')}>事例一覧を見る</a>
           <a class="btn btn-line" href={href('/tags/')}>課題から探す</a>
@@ -92,7 +92,7 @@ const sn = () => String(++secNo).padStart(2, '0');
           </ul>
         ))}
       </div>
-      <button class="ticker-toggle" type="button" data-ticker-toggle aria-label="停止：流れる帯">停止</button>
+      <button class="ticker-toggle" type="button" data-ticker-toggle aria-label="事例一覧の自動スクロールを停止">停止</button>
     </div>
   )}
 
@@ -101,9 +101,6 @@ const sn = () => String(++secNo).padStart(2, '0');
       <div class="sec-head">
         <p class="eyebrow"><b class="sec-no">{sn()}</b>Picks</p>
         <h2 class="sec-title" id="picks">注目の事例</h2>
-        <div class="sec-aside">
-          {pick.editorial ? <p>編集部が選んだ事例です。</p> : <p class="rule-note">{pick.rule}</p>}
-        </div>
       </div>
       <div class="picks-grid">
         <CaseCard card={pickCards[0]} variant="feature" ratio="landscape" headingLevel={3} note={pick.editorial ? pickCards[0].featuredNote : undefined} from="picks" />
@@ -120,16 +117,13 @@ const sn = () => String(++secNo).padStart(2, '0');
     <section class="sec wrap" aria-labelledby="challenges">
       <div class="sec-head">
         <p class="eyebrow"><b class="sec-no">{sn()}</b>Explore by challenge</p>
-        <h2 class="sec-title" id="challenges">いまの課題から、事例を探す</h2>
-        <div class="sec-aside">
-          <p>課題ごとに、関係する分類（テーマ・座組・素材）が付いた事例を集めています。事例がまだない課題は出していません。</p>
-        </div>
+        <h2 class="sec-title" id="challenges">事業課題から探す</h2>
       </div>
       <ul class="ch-list">
         {challenges.map((ch) => (
           <li data-reveal>
             <a href={href(`/cards/?challenge=${ch.key}`)} data-track="challenge_click">
-              <span><span class="ch-label">{ch.label}</span><span class="ch-note">{ch.note}</span></span>
+              <span class="ch-label">{ch.label}</span>
               <span class="ch-count">{ch.count}<small>本</small></span>
               <span class="ch-go" aria-hidden="true">→</span>
             </a>
@@ -157,9 +151,9 @@ const sn = () => String(++secNo).padStart(2, '0');
       <div class="wrap">
         <div class="sec-head">
           <p class="eyebrow"><b class="sec-no">{sn()}</b>Collections</p>
-          <h2 class="sec-title" id="collections">特集：事例を横に並べて読む</h2>
+          <h2 class="sec-title" id="collections">特集</h2>
           <div class="sec-aside">
-            <p>同じ分類の事例を集めて並べた読み物の入口です。どの分類で集めたかは、各特集のページに書いています。</p>
+            <p>共通のテーマから、海外の事例を読み比べる。</p>
             <a class="arrow-link" href={href('/collections/')}>特集の一覧</a>
           </div>
         </div>
@@ -188,7 +182,7 @@ const sn = () => String(++secNo).padStart(2, '0');
     <section class="sec wrap" aria-labelledby="atlas">
       <div class="sec-head">
         <p class="eyebrow"><b class="sec-no">{sn()}</b>Global archive</p>
-        <h2 class="sec-title" id="atlas">{countryCount}か国の、ものづくりの現場から</h2>
+        <h2 class="sec-title" id="atlas">{countryCount}か国のものづくりの現場から</h2>
         <div class="sec-aside"><a class="arrow-link" href={href('/cards/?view=map')}>地図で絞り込む</a></div>
       </div>
       <div class="atlas-grid">
@@ -216,7 +210,7 @@ const sn = () => String(++secNo).padStart(2, '0');
         <div class="discover-text">
           <p class="eyebrow"><b class="sec-no">{sn()}</b>Random discovery</p>
           <h2 class="sec-title" id="discover">思いがけない一本に、出会う。</h2>
-          <p class="note">業種も国もばらばらな{cards.length}本から、無作為に1本を選びます。自社と遠い事例ほど、発想の種になることがあります。</p>
+          <p class="note">全{cards.length}本からランダムに1本をご紹介。</p>
           <button class="btn btn-arrow dice" type="button" data-dice hidden>
             <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" /><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor" /><circle cx="12.5" cy="12.5" r="1.3" fill="currentColor" /><circle cx="12.5" cy="7.5" r="1.3" fill="currentColor" /><circle cx="7.5" cy="12.5" r="1.3" fill="currentColor" /></svg>
             別の事例を見る
@@ -274,9 +268,9 @@ const sn = () => String(++secNo).padStart(2, '0');
         <p class="eyebrow">Newsletter</p>
         <h2 class="nl-title" id="nl-title">海外事例を、<br />週に一度まとめ読み。</h2>
         <ul class="nl-what">
-          <li><b>いつ</b><span>毎週金曜の朝 7:00。新しい記事がない週はお休みします。</span></li>
-          <li><b>なにが</b><span>その週に掲載した事例の見出しと、日本で応用するときの要点。</span></li>
-          <li><b>費用</b><span>無料。配信はいつでも停止できます。</span></li>
+          <li><b>配信日時</b><span>毎週金曜の朝7時（新着記事がない週は休刊）</span></li>
+          <li><b>配信内容</b><span>今週の海外事例と、日本での応用のヒント。</span></li>
+          <li><b>費用</b><span>無料。いつでも配信停止できます。</span></li>
         </ul>
         {issues.length > 0 && (
           <div class="nl-past">

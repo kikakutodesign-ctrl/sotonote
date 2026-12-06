@@ -7,14 +7,16 @@ interface Props {
 }
 const { steps } = Astro.props;
 const kind = (role: string) => (role === '素材' ? 'material' : role === '出口' ? 'exit' : 'actor');
+// 画面に出す役割名（Notion の「出口」はそのまま。表示だけ「結果」にする）
+const roleLabel = (role: string) => (role === '出口' ? '結果' : role);
 ---
 {steps.length > 0 && (
   <figure class="team-flow">
-    <figcaption>座組図</figcaption>
+    <figcaption>取り組みの仕組み</figcaption>
     <ol>
       {steps.map((s) => (
         <li class={`tf-step tf-${kind(s.role)}`}>
-          {s.role && <span class="tf-role">{s.role}</span>}
+          {s.role && <span class="tf-role">{roleLabel(s.role)}</span>}
           <span class="tf-name">{s.name}</span>
         </li>
       ))}

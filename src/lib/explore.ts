@@ -27,9 +27,9 @@ export const CHALLENGES: Challenge[] = [
   { key: 'product', label: '新商品を開発したい', note: 'テーマ「新商品開発」', rule: { themes: ['新商品開発'] } },
   { key: 'brand', label: '自社ブランドを立ち上げたい', note: 'テーマ「自社ブランド」', rule: { themes: ['自社ブランド'] } },
   { key: 'channel', label: '新しい販路を見つけたい', note: 'テーマ「販路開拓」', rule: { themes: ['販路開拓'] } },
-  { key: 'transfer', label: '自社技術を異業種に転用したい', note: '座組「異業種ブランドと協業」', rule: { schemes: ['異業種ブランドと協業'] } },
-  { key: 'region', label: '産地・地域を活性化したい', note: 'テーマ「産地ブランディング」・座組「産地内連携」「行政・支援機関の事業を活用」', rule: { themes: ['産地ブランディング'], schemes: ['産地内連携', '行政・支援機関の事業を活用'] } },
-  { key: 'collab', label: '異業種・デザイナーと組みたい', note: '座組「デザイナーと協業」「異業種ブランドと協業」', rule: { schemes: ['デザイナーと協業', '異業種ブランドと協業'] } },
+  { key: 'transfer', label: '自社技術を異業種に転用したい', note: '連携体制「異業種ブランドと協業」', rule: { schemes: ['異業種ブランドと協業'] } },
+  { key: 'region', label: '産地・地域を活性化したい', note: 'テーマ「産地ブランディング」・連携体制「産地内連携」「行政・支援機関の事業を活用」', rule: { themes: ['産地ブランディング'], schemes: ['産地内連携', '行政・支援機関の事業を活用'] } },
+  { key: 'collab', label: '異業種・デザイナーと組みたい', note: '連携体制「デザイナーと協業」「異業種ブランドと協業」', rule: { schemes: ['デザイナーと協業', '異業種ブランドと協業'] } },
   { key: 'waste', label: '廃材や副産物を活用したい', note: 'テーマ「サーキュラー」・素材「再生素材」', rule: { themes: ['サーキュラー'], materials: ['再生素材'] } },
   { key: 'craft', label: '技能・伝統を継承したい', note: 'テーマ「技能継承」', rule: { themes: ['技能継承'] } },
 ];
@@ -70,14 +70,14 @@ export const COLLECTIONS: Collection[] = [
   {
     slug: 'design-partnership',
     title: 'デザイナーと組む、という選択',
-    lead: '作り手が外のデザイナーと組んだとき、何が変わったのか。座組と転換点を並べて読み比べられます。',
-    ruleText: '座組「デザイナーと協業」に分類した事例',
+    lead: '作り手が外部のデザイナーと組むことで、何が変わったのか。連携の仕組みと転換点を紹介します。',
+    ruleText: '連携体制「デザイナーと協業」に分類した事例',
     rule: { schemes: ['デザイナーと協業'] },
   },
   {
     slug: 'new-channels',
     title: '売り場をつくり直す',
-    lead: '店の奥の工房、大使館の特注品、航空会社の客室。これまでと違う出口を見つけた事例です。',
+    lead: '店の奥の工房、大使館の特注品、航空会社の客室。新たな販路を切り開いた事例です。',
     ruleText: 'テーマ「販路開拓」に分類した事例',
     rule: { themes: ['販路開拓'] },
   },
@@ -85,7 +85,7 @@ export const COLLECTIONS: Collection[] = [
     slug: 'region-together',
     title: '産地で組む、地域で育てる',
     lead: '一社ではなく、産地や行政・支援機関と組んで進めた事例を集めました。',
-    ruleText: 'テーマ「産地ブランディング」、座組「産地内連携」「行政・支援機関の事業を活用」に分類した事例',
+    ruleText: 'テーマ「産地ブランディング」、連携体制「産地内連携」「行政・支援機関の事業を活用」に分類した事例',
     rule: { themes: ['産地ブランディング'], schemes: ['産地内連携', '行政・支援機関の事業を活用'] },
   },
 ];
@@ -106,7 +106,7 @@ export function picks(n = 3): { cards: Card[]; editorial: boolean; rule: string 
   const chosen = cards.filter((c) => c.featured);
   if (chosen.length) return { cards: chosen.slice(0, n), editorial: true, rule: '' };
   const withFlow = cards.filter((c) => c.teamFlow.length >= 3).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : caseNo(b) - caseNo(a)));
-  return { cards: withFlow.slice(0, n), editorial: false, rule: '座組図（誰と組み、何が生まれたか）まで描けた事例を、新しい順に自動で選んでいます。' };
+  return { cards: withFlow.slice(0, n), editorial: false, rule: '連携体制の図がある事例を、新しい順に自動で表示しています。' };
 }
 
 /* ---------- 関連事例（観点ごと） ---------- */
@@ -143,7 +143,7 @@ export function relatedGroups(card: Card, n = 3): RelatedGroup[] {
   add('material', '同じ素材・技術', (c) => shared(c.materials, card.materials));
   // 業種が重ならないのに、同じテーマに取り組んでいる事例
   add('cross', '異業種の似たアプローチ', (c) => (shared(c.industries, card.industries).length ? [] : shared(c.themes, card.themes)));
-  add('scheme', '似た座組', (c) => shared(c.schemes, card.schemes));
+  add('scheme', '似た連携体制', (c) => shared(c.schemes, card.schemes));
   add('country', '同じ国', (c) => shared(c.countries, card.countries));
   return groups;
 }
@@ -194,7 +194,7 @@ export const FACETS: { key: string; label: string; pick: (c: Card) => string[]; 
   { key: 'industry', label: '業種', pick: (c) => c.industries, kind: 'industry' },
   { key: 'material', label: '素材・技術', pick: (c) => c.materials, kind: 'material' },
   { key: 'theme', label: 'テーマ', pick: (c) => c.themes, kind: 'theme' },
-  { key: 'scheme', label: '座組', pick: (c) => c.schemes, kind: 'scheme' },
+  { key: 'scheme', label: '連携体制', pick: (c) => c.schemes, kind: 'scheme' },
   { key: 'country', label: '国', pick: (c) => (c.countries.length ? c.countries : c.region ? [c.region] : []), kind: 'country' },
 ];
 

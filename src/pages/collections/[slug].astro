@@ -28,14 +28,14 @@ const wide = (i: number) => i % 10 === 0 || i % 10 === 6;
 ---
 <Base title={`特集：${col.title}`} description={col.lead} jsonLd={jsonLd}>
   <div class="wrap page">
-    <nav class="crumbs" aria-label="パンくず">
+    <nav class="crumbs" aria-label="パンくずリスト">
       <a href={href('/')}>{SITE.name}</a><span aria-hidden="true">/</span><a href={href('/collections/')}>特集</a><span aria-hidden="true">/</span><span>C/{String(index + 1).padStart(2, '0')}</span>
     </nav>
     <header class="page-head">
       <p class="eyebrow">Collection <b>C/{String(index + 1).padStart(2, '0')}</b></p>
       <h1>{col.title}</h1>
       <p class="page-lead">{col.lead}</p>
-      <p class="rule-note" style="margin-top:1rem">集め方：{col.ruleText}</p>
+      <p class="rule-note" style="margin-top:1rem">対象：{col.ruleText}</p>
       <div class="head-side"><p class="big-count">{col.cards.length}<small>本</small></p></div>
     </header>
     <div class="results" data-view="gallery">

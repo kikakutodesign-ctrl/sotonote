@@ -4,8 +4,11 @@
 interface Props {
   text: string;
   labels?: string[];
+  /** 画面に出す小見出しの名前（Notion 側の書き方はそのまま。例：起点 → きっかけ） */
+  rename?: Record<string, string>;
 }
-const { text, labels = [] } = Astro.props;
+const { text, labels = [], rename = {} } = Astro.props;
+const shown = (label: string) => rename[label] ?? label;
 
 const URL_RE = /(https?:\/\/[^\s<>「」（）()]+)/g;
 const split = (line: string) => line.split(URL_RE).map((part, i) => ({ part, isUrl: i % 2 === 1 }));
@@ -25,7 +28,7 @@ for (const i of items) if (i.label && Astro.slots.has(i.label)) extras[i.label] 
   <dl class="breakdown">
     {items.map((i) => (
       <div>
-        <dt>{i.label}</dt>
+        <dt>{shown(i.label)}</dt>
         <dd>{split(i.body).map((s) => (s.isUrl ? <a href={s.part} rel="noopener">{s.part}</a> : s.part))}</dd>
         {extras[i.label] && <dd class="breakdown-extra"><Fragment set:html={extras[i.label]} /></dd>}
       </div>
@@ -35,7 +38,7 @@ for (const i of items) if (i.label && Astro.slots.has(i.label)) extras[i.label] 
   items.map((i) => (
     <>
       <p>
-        {i.label && <strong>{i.label}：</strong>}
+        {i.label && <strong>{shown(i.label)}：</strong>}
         {split(i.body).map((s) => (s.isUrl ? <a href={s.part} rel="noopener">{s.part}</a> : s.part))}
       </p>
       {extras[i.label] && <Fragment set:html={extras[i.label]} />}
