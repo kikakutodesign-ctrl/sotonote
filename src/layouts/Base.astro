@@ -124,7 +124,7 @@ const fonts = [
         <ul class="menu-big">
           {nav.map((n) => <li><a href={href(n.to)} aria-current={current(n.to)}>{n.label}{n.note && <small>{n.note}</small>}</a></li>)}
           <li><a href={href('/events/')}>海外イベント<small>年間カレンダー</small></a></li>
-          <li><a href={href(SITE.newsletterPath)}>ニュースレター<small>毎週金曜 7:00</small></a></li>
+          <li><a href={href(SITE.newsletterPath)}>ニュースレター<small>毎週金曜の朝7時</small></a></li>
         </ul>
         <ul class="menu-sub">
           <li><a href={href('/saved/')}>保存した事例</a></li>

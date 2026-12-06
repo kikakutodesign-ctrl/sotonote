@@ -7,8 +7,8 @@ interface Props {
 }
 const { steps } = Astro.props;
 const kind = (role: string) => (role === '素材' ? 'material' : role === '出口' ? 'exit' : 'actor');
-// 画面に出す役割名（Notion の「出口」はそのまま。表示だけ「成果」にする）
-const roleLabel = (role: string) => (role === '出口' ? '成果' : role);
+// 画面に出す役割名（Notion の「出口」はそのまま。表示だけ「結果」にする）
+const roleLabel = (role: string) => (role === '出口' ? '結果' : role);
 ---
 {steps.length > 0 && (
   <figure class="team-flow">
