@@ -28,6 +28,8 @@ export interface Card {
   /** 編集部の注目（Notion の任意項目）。無ければ false */
   featured?: boolean;
   featuredNote?: string;
+  /** 関連する支援実績（okunote.tokyo/case の URL）。Notion の任意項目。空のこともある */
+  supportCase?: string;
   updatedAt?: string;
   breakdown: string;
   application: string;

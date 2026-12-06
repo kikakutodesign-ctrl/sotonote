@@ -277,11 +277,6 @@ document.addEventListener('click', async (e) => {
     }
     return;
   }
-  const c = (e.target as Element).closest<HTMLButtonElement>('[data-copy]');
-  if (c && (await copy(c.dataset.copy!))) {
-    flash(c, 'コピーしました');
-    track('copy_question', { page: location.pathname });
-  }
 });
 
 window.soto = { track, saved, base };

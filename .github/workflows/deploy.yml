@@ -42,16 +42,21 @@ jobs:
       - name: オクノテのコラムを取得
         run: node scripts/fetch-columns.mjs
 
+      # 株式会社オクノテの支援実績の一覧（okunote.tokyo/case）を読む。読むだけで書き込まない。画像は取り込まない。
+      # 失敗したときは前回の data/cases.json を使う（このステップは失敗しない）。
+      - name: オクノテの支援実績を取得
+        run: node scripts/fetch-cases.mjs
+
       # 公開条件のテスト。承認されていないカードが混ざっていたら、ここで止まり公開しない。
       - run: npm test
 
       - name: キャッシュを保存
         run: |
-          if ! git diff --quiet -- data/cards.json data/columns.json; then
+          if ! git diff --quiet -- data/cards.json data/columns.json data/cases.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/cards.json data/columns.json
-            git commit -m "カード・コラムのキャッシュを更新"
+            git add data/cards.json data/columns.json data/cases.json
+            git commit -m "カード・コラム・支援実績のキャッシュを更新"
             git push
           fi
 

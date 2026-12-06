@@ -385,3 +385,34 @@ test('SNS埋め込み：Notion の項目から読み、無ければ空', () => {
   assert.equal(withEmbeds.embeds.length, 1);
   assert.equal(normalizePage(page(), { today: '2026-12-02' }).embeds.length, 0);
 });
+
+import { parseCases, lastPage } from './fetch-cases.mjs';
+import { normalizeSupportCase, OPTIONAL_FIELDS as OPT } from './card-rules.mjs';
+
+test('支援実績：一覧の HTML から URL・実績名・分類を読み、ページ送りの最後を返す', () => {
+  const html = `<a class="c-tile reveal" href="https://okunote.tokyo/case/941" data-cats="cat-13"><div class="c-tile__media"><img src="x.jpg" alt=""></div>
+<p class="c-tile__meta">ブランド開発 / 商品開発</p><p class="c-tile__title"><span>江戸べっ甲ワイングラス&#12300;TOWA GLASS&#12301;</span></p></a>
+<a class="page-numbers" href="https://okunote.tokyo/case/page/2">2</a><a class="page-numbers" href="https://okunote.tokyo/case/page/6">6</a>`;
+  assert.deepEqual(parseCases(html), [{ url: 'https://okunote.tokyo/case/941', title: '江戸べっ甲ワイングラス「TOWA GLASS」', categories: ['ブランド開発', '商品開発'] }]);
+  assert.equal(lastPage(html), 6);
+  assert.equal(lastPage('<p>なし</p>'), 1);
+  assert.deepEqual(parseCases('<p>なし</p>'), []);
+});
+
+test('関連する支援実績：okunote.tokyo/case/番号 だけを受け付け、形をそろえる。空でも公開条件は変わらない', () => {
+  assert.equal(normalizeSupportCase('https://okunote.tokyo/case/941/'), 'https://okunote.tokyo/case/941');
+  assert.equal(normalizeSupportCase(' https://okunote.tokyo/case/941?x=1 '), 'https://okunote.tokyo/case/941');
+  assert.equal(normalizeSupportCase('https://example.com/case/941'), '');
+  assert.equal(normalizeSupportCase('https://okunote.tokyo/column/abc'), '');
+  assert.equal(normalizeSupportCase(null), '');
+  const page = (extra) => ({ id: 'p1', properties: {
+    [FIELDS.status.name]: { type: 'status', status: { name: '承認済み' } },
+    [FIELDS.published.name]: { type: 'checkbox', checkbox: true },
+    ...extra } });
+  const withUrl = normalizePage(page({ [OPT.supportCase.name]: { type: 'url', url: 'https://okunote.tokyo/case/941' } }), { today: '2026-12-07' });
+  assert.equal(withUrl.supportCase, 'https://okunote.tokyo/case/941');
+  const without = normalizePage(page({}), { today: '2026-12-07' });
+  assert.equal(without.supportCase, '');
+  assert.equal(isPublishable(withUrl), isPublishable(without));
+  assert.ok(!checkSchema({}).some((p) => p.includes('関連する支援実績')));
+});

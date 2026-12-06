@@ -9,6 +9,7 @@ import CountryLabel from '../../components/CountryLabel.astro';
 import Headline from '../../components/Headline.astro';
 import TeamFlow from '../../components/TeamFlow.astro';
 import SocialEmbed from '../../components/SocialEmbed.astro';
+import { supportCase } from '../../lib/data';
 import SaveButton from '../../components/SaveButton.astro';
 import { cards, excerpt, lede, type Card } from '../../lib/cards';
 import { caseNoLabel, relatedGroups, collectionsOf, challengesOf, CHALLENGES } from '../../lib/explore';
@@ -54,6 +55,8 @@ const host = (u: string) => {
 const hasDomestic = Boolean(card.domestic || card.domesticLinks.length);
 const challenges = challengesOf(card).map((k) => CHALLENGES.find((c) => c.key === k)!);
 
+// 関連する支援実績（Notion で記事ごとに指定。一覧に見つからなければ出さない）
+const sc = supportCase(card.supportCase);
 // 問いの見出し（本数は Notion の内容から数える）
 const qHead = card.questions.length ? `自社で考える${card.questions.length}つの問い` : '';
 // 目次（中身があるものだけ。番号もこの順で振る）
@@ -66,7 +69,6 @@ const toc = [
   { id: 'sources', label: '出典・分類' },
 ];
 const no = (id: string) => String(toc.findIndex((t) => t.id === id) + 1).padStart(2, '0');
-const qText = card.questions.map((q, i) => `${String(i + 1).padStart(2, '0')}. ${q}`).join('\n');
 ---
 <Base title={card.title} description={excerpt(card, 110)} type="article" jsonLd={{ '@graph': [jsonLd, crumbs] }} footerNewsletter={false} ogImage={ogImage} progress serif>
   <article class="art" data-article>
@@ -126,6 +128,14 @@ const qText = card.questions.map((q, i) => `${String(i + 1).padStart(2, '0')}. $
         <section class="art-sec art-view" aria-labelledby="apply">
           <h2 class="art-h" id="apply"><span class="art-h-no">{no('apply')}</span>日本で応用するなら<span class="tag-view">編集部の見解</span></h2>
           <RichText text={card.application} />
+          {sc && (
+            <a class="support-case" href={sc.url} rel="noopener" data-track="support_case_click">
+              <span class="sc-label">運営会社の支援実績</span>
+              <span class="sc-title">{sc.title}</span>
+              {sc.categories.length > 0 && <span class="sc-meta">{sc.categories.join(' / ')}</span>}
+              <span class="sc-go">実績を見る<span aria-hidden="true"> →</span></span>
+            </a>
+          )}
         </section>
 
         {hasDomestic && (
@@ -150,11 +160,9 @@ const qText = card.questions.map((q, i) => `${String(i + 1).padStart(2, '0')}. $
                 <li>
                   <span class="qs-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                   <p class="qs-t">{q}</p>
-                  <button class="qs-copy" type="button" data-copy={q} aria-label={`問い${i + 1}をコピー`}><span data-label>コピー</span></button>
                 </li>
               ))}
             </ol>
-            {card.questions.length > 1 && <p><button class="btn btn-line btn-small" type="button" data-copy={qText}><span data-label>{card.questions.length}つの問いをコピー</span></button></p>}
           </section>
         )}
 
