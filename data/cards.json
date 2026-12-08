@@ -1,7 +1,166 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-06T03:26:21.380Z",
+  "fetchedAt": "2026-12-08T06:57:29.328Z",
   "cards": [
+    {
+      "id": "4216e752-9730-8126-84f6-c2407c57a2f9",
+      "slug": "4216e752",
+      "title": "【要確認】一次情報が見つからない（博覧会の主催者公式発表が確認できず、景徳鎮の3Dプリント企業は報道で社名不明。新華社報道のみで座組が確認できない）",
+      "caseName": "",
+      "region": "その他",
+      "countries": [],
+      "industries": [],
+      "materials": [],
+      "themes": [],
+      "schemes": [],
+      "teamFlow": [],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "",
+      "application": "",
+      "domestic": "",
+      "domesticLinks": [],
+      "questions": [],
+      "sourceUrl": "",
+      "primaryUrl": "https://www.news.cn/fortune/20261122/a3f95c8e787145e2b4d2e6d51704b92b/c.html",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-08",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-08T05:19:00.000Z"
+    },
+    {
+      "id": "42b6e752-9730-812a-b688-e4122598b588",
+      "slug": "georgia-robot-tufted-architect-rug",
+      "title": "建築事務所が図案を描き、ロボットで植毛するラグ　ジョージアのラグメーカー",
+      "caseName": "ラグ「XPLD」（STIPFOLD × Rugster）",
+      "region": "その他",
+      "countries": [
+        "その他"
+      ],
+      "industries": [
+        "繊維"
+      ],
+      "materials": [],
+      "themes": [
+        "新商品開発",
+        "販路開拓"
+      ],
+      "schemes": [
+        "デザイナーと協業"
+      ],
+      "teamFlow": [
+        {
+          "role": "デザイン",
+          "name": "STIPFOLD（ジョージアの建築事務所。プロダクトデザイン：Beka Pkhakadze）"
+        },
+        {
+          "role": "製作",
+          "name": "Rugster（ジョージアのカーペットメーカー）"
+        },
+        {
+          "role": "素材",
+          "name": "EU産のミュールジング不使用ウール"
+        },
+        {
+          "role": "発表",
+          "name": "WHYTE Magazine（エディトリアル撮影）"
+        }
+      ],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：ジョージアの建築事務所STIPFOLDが、同国のカーペットメーカーRugsterのためにウールラグ「XPLD」をデザインした（2026年12月、designboomへの投稿で発表）。\n座組：図案は向きとリズムの異なる2つの矩形パターンを重ね、交差部に事務所のマークが浮かぶ構成。Rugsterがロボットによるタフティングで受注生産し、熟練の職人が手で仕上げる。素材はEU産のミュールジング不使用ウール。\n転換点：室内に敷いた写真ではなく、WHYTE Magazineのエディトリアル撮影で、ラグを身体に巻くファッション写真として発表した。\n再現の条件：複雑な図案をデータのまま機械で植毛できる設備と、仕上げを担う手仕事の両方を持っていること。デザイナー側が自ら海外メディアに投稿したことが露出につながったとみられる。",
+      "application": "国内のタフティング工房や緞通の産地でも、建築家・デザイン事務所の図案を1点から受ける受注生産の窓口を用意し、機械と手仕上げの分担をはっきり示せば、設計者が図案を持ち込みやすい相手になれる。完成品を床に敷いた写真だけでなく、素材の質感が伝わる「用途の外し方」で見せると、インテリア以外の層にも届く。発表をデザイナー側の発信に乗せる座組は、広報予算の小さい工房にとって検討の余地がある。",
+      "domestic": "山形緞通 × 隈研吾建築都市設計事務所：建築事務所と山形の手織り絨毯メーカーが協業し、苔や枯山水に着想したカーペットのコレクションを展開（2023年）　https://kkaa.co.jp/en/project/yamagata-dantsu/",
+      "domesticLinks": [
+        "https://kkaa.co.jp/en/project/yamagata-dantsu/"
+      ],
+      "questions": [
+        "自社の設備で「1点から」受けられる加工はどれか",
+        "図案を持ち込んでくれる建築家・デザイナーは身近にいるか",
+        "完成品を本来の用途の外で見せるなら、どんな場面か"
+      ],
+      "sourceUrl": "https://www.designboom.com/design/stipfold-parametric-pattern-interference-robot-tufted-xpld-wool-carpet-rugster/",
+      "primaryUrl": "https://www.designboom.com/design/stipfold-parametric-pattern-interference-robot-tufted-xpld-wool-carpet-rugster/",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-08",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-08T05:19:00.000Z"
+    },
+    {
+      "id": "42a6e752-9730-8100-9c1c-d5906e970fd0",
+      "slug": "maximum-purged-plastic-chairs",
+      "title": "樹脂工場が毎回捨てる「最初の100kg」で椅子をつくる　フランスの家具メーカー",
+      "caseName": "Maximum「Gravêne」",
+      "region": "フランス",
+      "countries": [
+        "フランス"
+      ],
+      "industries": [
+        "樹脂",
+        "家具"
+      ],
+      "materials": [
+        "再生素材"
+      ],
+      "themes": [
+        "サーキュラー",
+        "新商品開発"
+      ],
+      "schemes": [],
+      "teamFlow": [
+        {
+          "role": "素材",
+          "name": "A.Schulman（ポリエチレン着色の加工会社）"
+        },
+        {
+          "role": "素材",
+          "name": "NT Bois（樽メーカー）"
+        },
+        {
+          "role": "企画・デザイン",
+          "name": "Maximum（ロメ・ドゥ・ラ・ビーニュ、バジル・ドゥ・ゴール）"
+        },
+        {
+          "role": "製作",
+          "name": "Maximumの自社工房"
+        },
+        {
+          "role": "販売",
+          "name": "Maximum公式サイト"
+        }
+      ],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：パリの装飾芸術学校で出会ったデザイナー2人が、素材の再利用の探究を「循環型の家具製造所」として事業にしたのがMaximum。工業生産の端材やロスを原料に、量産家具を設計・製造している。\n座組：椅子シリーズ「Gravêne」の座面の原料は、ポリエチレンの着色を手がける加工会社A.Schulmanの工場で出る粉体のロス。木脚モデルの脚には、樽メーカーNT Boisで樽板に使えない薄いオーク材を充て、その寸法に合わせて脚を設計したと同社は説明している。\n転換点：同社の説明では、A.Schulmanの工場は色を安定させるため各ロットの最初の約100kgを廃棄しており、その量は月に最大10トン。前の色が混ざって使えない材料を、1脚ごとに表情が変わる素材として受け止め、片面型で成形して外側に工程の跡を残す仕上げにした。\n再現の条件：ロスが特定の工程から継続的に、一定の量と性状で出ること。そのばらつきを前提にした成形方法と、自社工房で加工できる体制を持っていることが条件とみられる。",
+      "application": "自社の端材ではなく「よその工場の工程で必ず出るロス」を原料として押さえる発想は、樹脂成形の色替えロスやパージ材、木工・建具の規格外材などが近くで出る工業集積地ほど試しやすいと考えます。鍵は、ロスが出る理由（色替え、規格外の薄さ）を隠さず商品の説明に組み込むことと、材料の寸法やばらつきから逆算して設計することです。加工側が素材の出どころと量を把握したうえで企画を主導できる点で、町工場が自社製品を考える入り口になり得ます。",
+      "domestic": "魚岸精機工業×前沢クラフト（富山県）｜金型製造で出る鋼の切り屑を樹脂に封入し、氷見産の杉と組み合わせた時計に（FRaU掲載のPR記事） https://gendai.media/articles/-/171765",
+      "domesticLinks": [
+        "https://gendai.media/articles/-/171765"
+      ],
+      "questions": [
+        "自社の工程で毎回必ず出るロスは何で、月にどれだけあるか？",
+        "近くの工場が捨てているもので、自社の加工で形にできるものは？",
+        "端材の寸法から逆算して設計したら、何が作れるか？"
+      ],
+      "sourceUrl": "https://www.core77.com/posts/146063/Maximums-Chairs-Made-from-Purged-Plastic-and-Rejected-Barrel-Staves",
+      "primaryUrl": "https://www.maximum.paris/en/collections/gravene-1",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-08",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-08T05:19:00.000Z"
+    },
     {
       "id": "4246e752-9730-812b-8bb1-c1adb0fdccab",
       "slug": "aeromexico-cabin-mexican-craft",
