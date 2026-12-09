@@ -76,7 +76,8 @@ const fonts = [
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.googleTagId}`}></script>
         <script is:inline define:vars={{ id: SITE.googleTagId }}>
           window.dataLayer = window.dataLayer || [];
-          function gtag() { dataLayer.push(arguments); }
+          // define:vars は中身を関数で包むので、site.ts の track() から呼べるよう window に置く
+          window.gtag = function () { dataLayer.push(arguments); };
           gtag('js', new Date());
           gtag('config', id);
         </script>
