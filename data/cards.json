@@ -1,7 +1,69 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-08T20:22:39.408Z",
+  "fetchedAt": "2026-12-10T09:09:56.652Z",
   "cards": [
+    {
+      "id": "42c6e752-9730-81c2-81e1-da9ae47d6926",
+      "slug": "sheffield-last-steel-knives",
+      "title": "閉鎖した製鋼所の「最後の鋼材」で包丁を　英シェフィールドの工房",
+      "caseName": "カット「Mowbray Collection」（Katto）",
+      "region": "イギリス",
+      "countries": [
+        "イギリス"
+      ],
+      "industries": [
+        "金属加工"
+      ],
+      "materials": [],
+      "themes": [
+        "産地ブランディング",
+        "新商品開発"
+      ],
+      "schemes": [],
+      "teamFlow": [
+        {
+          "role": "企画",
+          "name": "Katto（2018年創業、シェフィールドの包丁ブランド）"
+        },
+        {
+          "role": "仲介",
+          "name": "Kattoの鋼材の取引先"
+        },
+        {
+          "role": "素材",
+          "name": "ステンレス鋼「SF100」の最終溶解分（製鋼所は閉鎖）"
+        },
+        {
+          "role": "製作",
+          "name": "Kattoのシェフィールドの自社工房（手作り）"
+        },
+        {
+          "role": "出口",
+          "name": "公式EC（限定シリーズ「Mowbray Collection」）"
+        }
+      ],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：2018年創業のKattoはシェフィールドの自社工房で包丁を手作りしている。約3年前、取引先から鋼材「SF100」の最終溶解分約2.5トンを打診されたが、日本の鋼材を使うと決めていたため見送ったと、共同創業者のジョシュ・ロバーツ氏がWallpaper*に語っている。\n座組：SF100は剃刀の刃用に生まれ、同市ゆかりのステンレス鋼とされてきた鋼材で、製鋼所はすでに閉鎖している。その最後のロットの一部が再び出てきたため、Kattoはまとめて買い取り、自社工房で加工した。\n転換点：主力とは別の限定シリーズ「Mowbray Collection」として、2026年12月1日に公式ECで発売した。Wallpaper*は限定200本と報じている。\n再現の条件：素材そのものに地域の産業史（1913年に同市でステンレス鋼が発明された経緯）が結びついていること、取引先との関係から最後のロットの話が届いたことが前提とみられる。",
+      "application": "刃物や金属加工の産地でも、廃業や設備更新で作られなくなる地場の鋼材・地金・生地などは少なくない。主力製品を切り替えるのではなく、「最後のロット」を数を限ったシリーズとして出すと、素材の来歴そのものを商品の説明にできる。その前提として、仕入れ先や商社と日ごろから話し、生産終了の情報が早く届く関係をつくっておくことが鍵になると考える。",
+      "domestic": "",
+      "domesticLinks": [],
+      "questions": [
+        "取引先が作るのをやめる素材で、手に入るものはないか",
+        "その素材の来歴を、誰がどんな言葉で語れるか",
+        "主力とは別に、数を限って出す商品をどう位置づけるか"
+      ],
+      "sourceUrl": "https://www.wallpaper.com/entertaining/katto-mowbray-collection-knives",
+      "primaryUrl": "https://katto.shop/products/mowbray-collection",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-10",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-09T16:04:00.000Z"
+    },
     {
       "id": "42b6e752-9730-812a-b688-e4122598b588",
       "slug": "georgia-robot-tufted-architect-rug",
