@@ -1,7 +1,72 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-10T09:09:56.652Z",
+  "fetchedAt": "2026-12-11T10:45:27.429Z",
   "cards": [
+    {
+      "id": "42c6e752-9730-81ff-a2a8-faf8b6baecf0",
+      "slug": "omnifixo-soldering-third-hand",
+      "title": "技術者1人のはんだ付け補助具　製造は台湾の1社、販売は自社ECで",
+      "caseName": "オムニフィクソ（Omnifixo）",
+      "region": "北欧",
+      "countries": [
+        "スウェーデン",
+        "台湾"
+      ],
+      "industries": [
+        "金属加工",
+        "樹脂"
+      ],
+      "materials": [],
+      "themes": [
+        "自社ブランド",
+        "新商品開発",
+        "販路開拓"
+      ],
+      "schemes": [
+        "OEM・技術外販"
+      ],
+      "teamFlow": [
+        {
+          "role": "設計",
+          "name": "ヨハン・ジータ（Johann Zita、スウェーデンの機械技術者）"
+        },
+        {
+          "role": "製作",
+          "name": "台湾の協力会社（部品の調達と最終組立をとりまとめ）"
+        },
+        {
+          "role": "製作",
+          "name": "台湾の射出成形・粉体塗装・印刷・レーザー刻印の各サプライヤー"
+        },
+        {
+          "role": "販売",
+          "name": "Omnifixo公式EC（米国向けはイリノイ州の倉庫から出荷）"
+        }
+      ],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：スウェーデンの機械技術者ヨハン・ジータ氏が、既存のはんだ付け用補助具への不満から自宅の工房用に作り、友人や同僚に試してもらったのが始まり。\n座組：設計は本人。製造は台湾の協力会社1社が射出成形や塗装などのサプライヤーをまとめ、最終組立まで担う。販売は自社ECにほぼ絞り、1人で運営している。\n転換点：ワニ口クリップを平行に挟むばね式クランプに替え、磁石とボールジョイントで鋼板ベース上の好きな位置に固定できる構造にした。クランプ4個とベースのセットを71米ドルと、一般的な補助具（約20ドル）より高い価格で販売している。\n再現の条件：作り手自身が使い手として不満を具体的に持っていること、製造のとりまとめを1社に任せられる協力先があること、1人で回せる範囲に販路を絞っていることが条件とみられる。",
+      "application": "町工場の現場には、作業者が自分で工夫した治具や補助具が数多くある。それを製品として外に出すときの分かれ目は、「なぜ一般品より高いのか」を構造の違いで説明できるかどうかだろう。逆の立場から見れば、海外の個人や小規模ブランドが求める「部品調達から組立までまとめて引き受ける製造パートナー」という役割を、日本の町工場や産地の連携で担う道もある。",
+      "domestic": "コラム「受託型の会社が自社ブランドを出すとき、第一弾は『得意技術』ではなく『生活の変化』から決める」：受託中心の会社が最初の自社製品を選ぶ考え方｜https://okunote.tokyo/column/first-own-brand-product",
+      "domesticLinks": [
+        "https://okunote.tokyo/column/first-own-brand-product"
+      ],
+      "questions": [
+        "自社の現場で使っている治具に、外で売れるものはあるか",
+        "製造のとりまとめを任せられる協力先は、身近にいるか",
+        "一般品より高い価格の理由を、構造の違いで説明できるか"
+      ],
+      "sourceUrl": "https://www.core77.com/posts/146083/Omnifixo-A-Different-Design-Approach-to-Helping-Hands-for-Soldering",
+      "primaryUrl": "https://omnifixo.com/en-us",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-11",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-10T12:59:00.000Z"
+    },
     {
       "id": "42c6e752-9730-81c2-81e1-da9ae47d6926",
       "slug": "sheffield-last-steel-knives",
