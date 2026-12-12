@@ -1,7 +1,62 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-11T10:45:27.429Z",
+  "fetchedAt": "2026-12-12T10:52:08.943Z",
   "cards": [
+    {
+      "id": "42e6e752-9730-818a-ac73-eacd43fd1334",
+      "slug": "inail-iit-exoskeleton-vest",
+      "title": "作業用アシストスーツを日常になじむ形に　伊の労災保険機関と研究所、デザイナー",
+      "caseName": "XoTrunk Vest（INAIL／イタリア技術研究所 Istituto Italiano di Tecnologia／Alessandro Stabile Design Studio）",
+      "region": "イタリア",
+      "countries": [
+        "イタリア"
+      ],
+      "industries": [],
+      "materials": [],
+      "themes": [
+        "新商品開発",
+        "デザイン経営"
+      ],
+      "schemes": [
+        "デザイナーと協業",
+        "行政・支援機関の事業を活用"
+      ],
+      "teamFlow": [
+        {
+          "role": "発注",
+          "name": "INAIL（イタリアの労災保険機関）"
+        },
+        {
+          "role": "設計",
+          "name": "イタリア技術研究所（IIT）"
+        },
+        {
+          "role": "デザイン",
+          "name": "アレッサンドロ・スタビレ（Alessandro Stabile Design Studio、ミラノ）"
+        }
+      ],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：イタリアの労災保険機関INAILが、身体への負荷が大きい作業に就く人のための外骨格を求め、イタリア技術研究所（IIT）とデザイナーのアレッサンドロ・スタビレが開発に当たった。\n座組：IITの研究者がモーターと制御用の電子回路を小型・軽量化し、スタビレが全部品の形と見た目を約3年かけて設計し直した。\n転換点：外から見える硬い部分はアルミで最小限にして装身具のように扱い、柔らかい部分は通気性のメッシュと丈夫な部分を交互に配したスポーツウェア風の構成にして、機械らしさを前に出さない見た目にした。\n再現の条件：技術を担う研究機関と、使い手の側から形を考えるデザイナーが、同じ発注者のもとで長期間並走できたことが前提とみられる。量産計画は発表されておらず（Core77の取材時点）、現段階は試作とみられる。",
+      "application": "日本でもアシストスーツや作業支援機器を手がける中小メーカーは少なくないが、評価の軸は補助力や重さに寄りがちだ。この事例は、性能を出す側と「現場で身につけてもらえるか」を考える側を最初から同じ座組に置いた点が読みどころだと編集部は見る。金属部品は町工場、布の部分は縫製工場というように、異なる技能を一つの製品にまとめる役としてデザイナーを置く読み替えもできる。公的な研究開発の枠組みを使う際に、デザインを後工程にせず計画の初めから入れる発想も参考になる。",
+      "domestic": "",
+      "domesticLinks": [],
+      "questions": [
+        "自社製品で、性能以外に使い手が嫌がっている点は何か",
+        "技術とデザインを最初から同じ席に並べられる相手は誰か",
+        "試作の何回目までにデザイナーを入れるべきか"
+      ],
+      "sourceUrl": "https://www.core77.com/posts/146043/Industrial-Design-Case-Study-Alessandro-Stabiles-More-Humanist-Exoskeleton",
+      "primaryUrl": "https://www.alessandrostabile.com/projects/vest/",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-12",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-12T00:23:00.000Z"
+    },
     {
       "id": "42c6e752-9730-81ff-a2a8-faf8b6baecf0",
       "slug": "omnifixo-soldering-third-hand",
