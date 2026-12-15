@@ -1,7 +1,75 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-12T10:52:08.943Z",
+  "fetchedAt": "2026-12-15T15:12:55.011Z",
   "cards": [
+    {
+      "id": "4316e752-9730-815b-9790-e19d1671b8ba",
+      "slug": "vermland-flat-pack-modular-cabinetry",
+      "title": "完成品を運ばず、部品とデータで届ける　デンマークの家具工房",
+      "caseName": "ヴェルムランド（Vermland）",
+      "region": "北欧",
+      "countries": [
+        "デンマーク",
+        "アメリカ"
+      ],
+      "industries": [
+        "木工",
+        "家具"
+      ],
+      "materials": [
+        "切削"
+      ],
+      "themes": [
+        "販路開拓",
+        "デザイン経営"
+      ],
+      "schemes": [],
+      "teamFlow": [
+        {
+          "role": "企画",
+          "name": "Vermland（コペンハーゲン発の家具・キッチン工房）"
+        },
+        {
+          "role": "設計",
+          "name": "Vermlandの設計者・技術設計チーム"
+        },
+        {
+          "role": "協力",
+          "name": "Autodesk（設計ソフトFusion）"
+        },
+        {
+          "role": "製作",
+          "name": "Vermlandの自社工房（デンマーク／CNC加工と手仕事）"
+        },
+        {
+          "role": "出口",
+          "name": "欧州・米国の施主へフラットパックで納品"
+        }
+      ],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：約10年前にオーク材の受注家具をつくるコペンハーゲンの木工所として始まった。欧州や米国からの依頼が増え、組み立て済みの家具をコンテナで送るやり方が高コストで広げにくくなった。\n座組：社内の設計者が顧客とレイアウトを決め、技術設計チームが同じ3Dデータ（Autodesk Fusion）から図面と部品表をつくり、自社工房の職人とCNCに直接渡す。部品表と価格を自動で出す独自のプラグインも使う。\n転換点：完成品の輸送をやめ、1,000点を超える部品のライブラリを組み合わせるモジュール式へ移行。デンマークで手づくりする無垢オーク枠のユニットを、フラットパックで出荷する形にした。\n再現の条件：部品の規格化と、設計から工房までを一つのデータでつなぐことが前提とみられる。8人のチームで年150〜200件を手がけているとされ、ワシントンD.C.でのショールーム開設と米国での生産拠点づくりを計画している。",
+      "application": "受託の木工所や家具工場が海外案件を考えるとき、最初の壁になりやすいのは完成品の輸送費と破損だ。この事例は、売り方より先に「部品の寸法体系」と「設計データの持ち方」を整えることが輸出の土台になることを示している。材や仕上げといったブランドの核は自社に残し、部品とデータを揃えておけば、梱包・現地組立・将来の現地生産までを一つの設計で考えられる。",
+      "domestic": "VUILD「EMARF」— 設計データを入稿すると、連携する全国のCNC拠点で加工し指定先へ納品する仕組み。https://monoist.itmedia.co.jp/mn/spv/2412/24/news012.html",
+      "domesticLinks": [
+        "https://monoist.itmedia.co.jp/mn/spv/2412/24/news012.html"
+      ],
+      "questions": [
+        "自社の製品を「部品の組み合わせ」で説明できるか？",
+        "輸送費が重いのは、どの顧客・どの地域向けか？",
+        "図面と見積もりは、同じデータから出ているか？"
+      ],
+      "sourceUrl": "https://www.dezeen.com/2026/12/08/vermland-flat-pack-cabinetry-system-autodesk-fusion/",
+      "primaryUrl": "https://vermland.dk/",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-16",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-14T15:08:00.000Z"
+    },
     {
       "id": "42e6e752-9730-818a-ac73-eacd43fd1334",
       "slug": "inail-iit-exoskeleton-vest",
