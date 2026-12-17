@@ -1,7 +1,13 @@
 {
   "source": "https://okunote.tokyo/column",
-  "fetchedAt": "2026-12-05T16:04:29.363Z",
+  "fetchedAt": "2026-12-17T01:40:34.653Z",
   "columns": [
+    {
+      "url": "https://okunote.tokyo/column/craft-overseas-expansion-three-stages",
+      "title": "工芸・ものづくり企業の海外展開、ポップアップから常設店までの3つの段階",
+      "category": "INSIGHTS",
+      "excerpt": "海外の展示会に出ても続かない会社へ。中川政七商店のソウル出店とパリの招待制イベントをもとに、短期出店・関係づくり・常設化の3段階と、次へ進む前に確かめる点・落とし穴を手順としてまと…"
+    },
     {
       "url": "https://okunote.tokyo/column/factory-showroom-reception-room",
       "title": "工場のショールームは「売り場」ではなく「会社の応接室」として設計する",
@@ -31,12 +37,6 @@
       "title": "工作機械が賢くなったら、町工場は何で差をつけるのか？JIMTOF2026後に考えたい5つの疑問",
       "category": "INSIGHTS",
       "excerpt": "JIMTOF2026では工作機械の知能化が潮流に。金型なしの小ロット生産も広がる中、設備投資を考える町工場の経営者が抱きそうな5つの疑問に、報道と事例をもとに順に答えます。"
-    },
-    {
-      "url": "https://okunote.tokyo/column/traditional-craft-keep-mechanism-not-form",
-      "title": "伝統技術を商品にするときの3つの思い込み。和傘の照明「古都里」20年の開発史から",
-      "category": "PRODUCT INNOVATION",
-      "excerpt": "累計12,000台超、発売20年を迎える日吉屋の照明「古都里」。和傘の形を手放し開閉機構を残した開発史から、伝統技術の商品化で陥りがちな3つの思い込みと、残す要素の選び方を紹介しま…"
     }
   ]
 }
