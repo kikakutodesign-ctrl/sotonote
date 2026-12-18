@@ -1,6 +1,6 @@
 {
   "source": "https://okunote.tokyo/case",
-  "fetchedAt": "2026-12-06T01:23:25.386Z",
+  "fetchedAt": "2026-12-18T00:06:11.653Z",
   "cases": [
     {
       "url": "https://okunote.tokyo/case/20011",
@@ -21,13 +21,6 @@
       "title": "住吉 久寿餅フィナンシェ 商品開発支援",
       "categories": [
         "商品開発"
-      ]
-    },
-    {
-      "url": "https://okunote.tokyo/case/20018",
-      "title": "Secret Forest アロマブランド立ち上げ",
-      "categories": [
-        "ブランド開発"
       ]
     },
     {
@@ -390,6 +383,13 @@
       "categories": [
         "事業開発",
         "商品開発"
+      ]
+    },
+    {
+      "url": "https://okunote.tokyo/case/20018",
+      "title": "Secret Forest アロマブランド立ち上げ",
+      "categories": [
+        "ブランド開発"
       ]
     },
     {

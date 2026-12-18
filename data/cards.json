@@ -1,7 +1,75 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-17T01:40:33.109Z",
+  "fetchedAt": "2026-12-18T00:05:50.602Z",
   "cards": [
+    {
+      "id": "4366e752-9730-81e5-879e-fffa749a21b8",
+      "slug": "bocci-14-mirror-finish",
+      "title": "仕上げを1つ足して、2005年からの定番照明を新シリーズに　カナダのBocci",
+      "caseName": "ボッチ（Bocci）「14 Mirror」",
+      "region": "その他",
+      "countries": [
+        "その他",
+        "イタリア",
+        "フランス"
+      ],
+      "industries": [
+        "ガラス"
+      ],
+      "materials": [],
+      "themes": [
+        "新商品開発",
+        "自社ブランド"
+      ],
+      "schemes": [
+        "デザイナーと協業"
+      ],
+      "teamFlow": [
+        {
+          "role": "デザイン",
+          "name": "オマー・アーベル（Omer Arbel、Bocci共同創業者）"
+        },
+        {
+          "role": "製作",
+          "name": "Bocci（カナダ・バンクーバー）"
+        },
+        {
+          "role": "協力",
+          "name": "Cameranesi Pompili（ミラノのデザインデュオ、展示構成）"
+        },
+        {
+          "role": "出口",
+          "name": "Paris Art & Design Week 2026（Reference Studios）"
+        },
+        {
+          "role": "販売",
+          "name": "Bocci公式オンラインショップ"
+        }
+      ],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：Bocciは2005年、共同創業者オマー・アーベルが同社で最初に手がけた、2つのガラス半球を合わせた球体照明「14」を発表し、定番として展開してきた。\n座組：その14に手作業で鏡面仕上げを施した「14 Mirror」を、ミラノのデザインデュオCameranesi Pompiliが構成したインスタレーション「ORBITAL」の中で、2026年のParis Art & Design Weekに初披露した。\n転換点：形は変えず仕上げだけを加え、点灯時は透明、減光・消灯時は部屋を映す鏡になる性質を新シリーズの価値にした。アーベルはこれを「色というより状態」と表現している。\n再現の条件：既存の形状・品番構成（卓上・壁付け・吊り下げ）をそのまま使えるため、新たな型をつくらずに展開できたとみられる。手塗りで1点ずつ濃淡が違うことを個性として示せる、手仕事前提の生産体制も条件になっているとみられる。",
+      "application": "長く売ってきた定番品の形は変えずに、表面処理や仕上げを1つ加えて「別の顔」を持たせる方法は、型や治具を抱える町工場ほど取り組みやすいと考えます。めっき・蒸着・塗装など、産地や取引先の表面処理技術と組み合わせれば、本体の工程を変えずに新シリーズを立てられます。発表の場を自社だけでつくらず、外部のデザイナーに見せ方を任せた点も、展示会出展の参考になります。",
+      "domestic": "西尾硝子鏡工業所（東京都大田区）「DUAL」：ハーフミラーガラスを使い、消灯時は鏡、点灯時に中が見える照明付きガラスケース。https://newswitch.jp/p/15880",
+      "domesticLinks": [
+        "https://newswitch.jp/p/15880"
+      ],
+      "questions": [
+        "定番品の形を変えずに、仕上げだけで別の価値を出せないか？",
+        "自社の新作の見せ方を、誰に任せると一番伝わるか？",
+        "製品が「使われていない時」の姿まで設計しているか？"
+      ],
+      "sourceUrl": "https://design-milk.com/bocci-14-mirror-lighting/",
+      "primaryUrl": "https://bocci.com/projects/14-mirror",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-18",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-17T13:53:00.000Z"
+    },
     {
       "id": "4336e752-9730-817b-9d5a-dc7c19bb8020",
       "slug": "off-raw-balcony-concrete-objects",
