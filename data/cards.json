@@ -1,7 +1,79 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-18T00:05:50.602Z",
+  "fetchedAt": "2026-12-19T00:02:11.022Z",
   "cards": [
+    {
+      "id": "4376e752-9730-8109-8181-c490c19af5fe",
+      "slug": "doha-surplus-terracotta-cooling-pots",
+      "title": "余り在庫の素焼き壺160個を鋼の枠で日除けに　ドーハの仮設パビリオン",
+      "caseName": "Cool-ing Pots（cruz.atelier／Haitam Daoudi、Óscar Cruz）",
+      "region": "その他",
+      "countries": [
+        "その他",
+        "スペイン"
+      ],
+      "industries": [
+        "陶磁器",
+        "金属加工"
+      ],
+      "materials": [],
+      "themes": [
+        "サーキュラー"
+      ],
+      "schemes": [
+        "デザイナーと協業",
+        "行政・支援機関の事業を活用"
+      ],
+      "teamFlow": [
+        {
+          "role": "発注",
+          "name": "Design Doha Biennial 2026 公共デザイン委嘱（キュレーター：Javier Peña Ibáñez）"
+        },
+        {
+          "role": "協力",
+          "name": "Ashghal（カタール公共事業庁）"
+        },
+        {
+          "role": "デザイン",
+          "name": "cruz.atelier（Haitam Daoudi、Óscar Cruz）"
+        },
+        {
+          "role": "素材",
+          "name": "イラン国内の複数の工房の余剰在庫の素焼き壺160個"
+        },
+        {
+          "role": "製作",
+          "name": "Qatar Stainless Steel（QSS）※鋼製フレーム"
+        },
+        {
+          "role": "製作",
+          "name": "Saco（施工）"
+        }
+      ],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：Design Doha Biennial 2026（会期2026年11月5日〜2027年1月31日）の公共デザイン委嘱として、ドーハ旧市街フリージ・アル・アスマフの中庭に、この地域で水を貯め冷やすのに使われてきた素焼きの器を手がかりにした日除けを設ける計画。\n座組：モロッコとスペインを拠点とする2人の建築家が設計し、壺はイラン国内の複数の工房の余剰在庫から集め、軽量の鋼製フレームはカタールのQSSが製作した。\n転換点：壺を新たに焼かず、径と高さの大まかな範囲だけで選んだ不揃いな在庫品160個を鋼製フレームに吊って天蓋にした。設計者は、水を含んだ壺の表面が周囲より約15℃低くなるとしている。\n再現の条件：素焼きが水を含み気化熱で冷えるという器の性質と、規格のそろわない在庫をまとめて受け入れる構造側の設計が組み合わさっていること。国際的なデザイン行事の公共委嘱という発注の枠があったことも前提とみられる。",
+      "application": "産地には、規格外や売れ残りのまま工房に積まれている器や鉢がある。1点ずつ売るのではなく、数をまとめて空間の素材にする出口を考えると、在庫の意味が変わる。不揃いを許容する受け側の枠を地域の板金・鉄工所が設計・製作できれば、焼き物と金属加工の組み合わせとして日除けや店舗什器を提案できる。夏の暑さ対策や催事の仮設空間は、その試しやすい入口だと編集部は考える。",
+      "domestic": "常滑・土管坂（愛知県常滑市）：土管と土瓶で覆われた壁が並ぶ坂道。https://aichinow.pref.aichi.jp/modelcourse/detail/6/",
+      "domesticLinks": [
+        "https://aichinow.pref.aichi.jp/modelcourse/detail/6/"
+      ],
+      "questions": [
+        "倉庫に眠る規格外品や在庫を、数で使える場はどこか？",
+        "不揃いな品を受け止める枠を、誰と一緒につくれるか？",
+        "売る前に「使われる場」で見せる順番を試せるか？"
+      ],
+      "sourceUrl": "https://www.designboom.com/design/160-water-filled-terracotta-vessels-steel-frames-historic-doha-courtyard-cool-ing-pots-cruz-atelier/",
+      "primaryUrl": "https://www.designboom.com/design/160-water-filled-terracotta-vessels-steel-frames-historic-doha-courtyard-cool-ing-pots-cruz-atelier/",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-19",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-18T07:51:00.000Z"
+    },
     {
       "id": "4366e752-9730-81e5-879e-fffa749a21b8",
       "slug": "bocci-14-mirror-finish",
