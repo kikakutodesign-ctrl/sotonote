@@ -1,7 +1,19 @@
 {
   "source": "https://okunote.tokyo/column",
-  "fetchedAt": "2026-12-17T01:40:34.653Z",
+  "fetchedAt": "2026-12-19T23:40:55.097Z",
   "columns": [
+    {
+      "url": "https://okunote.tokyo/column/enshu-entrance-young-successor-network",
+      "title": "遠州織物の若手グループ「entrance」に学ぶ、産地をまたぐ後継者ネットワークの育て方",
+      "category": "DESIGN MANAGEMENT",
+      "excerpt": "12月、遠州の若手グループentranceが備後のデニム関係者を迎えて第20回の未来会議を開きます。2018年からの歩みをたどり、若手の集まりが販売や産地間交流に広がった理由を読み…"
+    },
+    {
+      "url": "https://okunote.tokyo/column/upcycling-offcuts-beyond-first-batch",
+      "title": "端材アップサイクルは、なぜ第1弾で止まってしまうのか",
+      "category": "PRODUCT INNOVATION",
+      "excerpt": "端材の記念品は好評だったのに第2弾が出ない。友野印刷「Project Blue」、フォルム「IROTSUGI」、半田中央印刷「Print Relics」を手がかりに、出口・供給・お…"
+    },
     {
       "url": "https://okunote.tokyo/column/craft-overseas-expansion-three-stages",
       "title": "工芸・ものづくり企業の海外展開、ポップアップから常設店までの3つの段階",
@@ -25,18 +37,6 @@
       "title": "完成品で売るか、技術を他社の商品に入れるか。京都の金彩と漆の事例で比べる伝統工芸の売り方",
       "category": "BRAND STRATEGY",
       "excerpt": "金彩の廣岡京染工芸がOEMの窓口を開き、紙の器asanohaは堤淺吉漆店と組んだ。京都の2事例をもとに、完成品として売る方法と加工技術として外に出す方法を表で比べ、使い分けの目安を…"
-    },
-    {
-      "url": "https://okunote.tokyo/column/tsubame-sanjo-matcha-spoon-collaboration",
-      "title": "抹茶スプーンはどう生まれたか。燕三条の3社に学ぶ共同開発の分担",
-      "category": "BUSINESS DEVELOPMENT",
-      "excerpt": "「抹茶を漉す専用の道具がない」というカフェの不満から、新越ワークスと燕物産が加わり商品化されたThreeSnow 抹茶スプーン。開発の流れを追い、町工場が共同開発で崩れないための分…"
-    },
-    {
-      "url": "https://okunote.tokyo/column/jimtof2026-machine-tools-planning-power",
-      "title": "工作機械が賢くなったら、町工場は何で差をつけるのか？JIMTOF2026後に考えたい5つの疑問",
-      "category": "INSIGHTS",
-      "excerpt": "JIMTOF2026では工作機械の知能化が潮流に。金型なしの小ロット生産も広がる中、設備投資を考える町工場の経営者が抱きそうな5つの疑問に、報道と事例をもとに順に答えます。"
     }
   ]
 }
