@@ -1,7 +1,13 @@
 {
   "source": "https://okunote.tokyo/column",
-  "fetchedAt": "2026-12-19T23:40:55.097Z",
+  "fetchedAt": "2026-12-21T00:05:01.532Z",
   "columns": [
+    {
+      "url": "https://okunote.tokyo/column/ai-practice-partner-pitch-preparation",
+      "title": "ワシオが「通販の虎」再挑戦で使ったAI練習法に学ぶ商談・審査の準備",
+      "category": "AI & CREATIVITY",
+      "excerpt": "「通販の虎」の質問2,291問を分類し、AIを相手役に練習したワシオ3代目。再出演で売上は前回の約3倍に。その準備を質問集め・分類・反復練習・核心を先に話す構成の4手順に分け、商談…"
+    },
     {
       "url": "https://okunote.tokyo/column/enshu-entrance-young-successor-network",
       "title": "遠州織物の若手グループ「entrance」に学ぶ、産地をまたぐ後継者ネットワークの育て方",
@@ -31,12 +37,6 @@
       "title": "業界の見本市か、異業種の大型展か。脱炭素展に相乗りする「町工場見本市」から考える出展先の選び方",
       "category": "BUSINESS DEVELOPMENT",
       "excerpt": "第13回町工場見本市は脱炭素展ENEX2027の中で開催されます。単独の見本市と異業種の大型展を、来場者・説明の仕方・準備物・成果の測り方で表に並べ、町工場が出展先を選ぶときの目安…"
-    },
-    {
-      "url": "https://okunote.tokyo/column/traditional-craft-b2b-processing-technology",
-      "title": "完成品で売るか、技術を他社の商品に入れるか。京都の金彩と漆の事例で比べる伝統工芸の売り方",
-      "category": "BRAND STRATEGY",
-      "excerpt": "金彩の廣岡京染工芸がOEMの窓口を開き、紙の器asanohaは堤淺吉漆店と組んだ。京都の2事例をもとに、完成品として売る方法と加工技術として外に出す方法を表で比べ、使い分けの目安を…"
     }
   ]
 }

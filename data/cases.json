@@ -1,7 +1,15 @@
 {
   "source": "https://okunote.tokyo/case",
-  "fetchedAt": "2026-12-18T00:06:11.653Z",
+  "fetchedAt": "2026-12-21T00:05:04.764Z",
   "cases": [
+    {
+      "url": "https://okunote.tokyo/case/22631",
+      "title": "SHAFT CRAFTS 町工場の削り出し技術を、組み替えて使う金属筆記具に",
+      "categories": [
+        "ブランド開発",
+        "商品開発"
+      ]
+    },
     {
       "url": "https://okunote.tokyo/case/20011",
       "title": "青森県五戸町 PRポスター制作",

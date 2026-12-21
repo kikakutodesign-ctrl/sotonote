@@ -1,6 +1,6 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-19T00:02:11.022Z",
+  "fetchedAt": "2026-12-21T00:05:00.610Z",
   "cards": [
     {
       "id": "4376e752-9730-8109-8181-c490c19af5fe",
@@ -50,7 +50,15 @@
           "name": "Saco（施工）"
         }
       ],
-      "embeds": [],
+      "embeds": [
+        {
+          "platform": "instagram",
+          "id": "DegjwrxjXCs",
+          "kind": "p",
+          "url": "https://www.instagram.com/p/DegjwrxjXCs/",
+          "by": "cruz.atelier"
+        }
+      ],
       "featured": false,
       "featuredNote": "",
       "supportCase": "",
@@ -72,7 +80,7 @@
       "testData": false,
       "date": "2026-12-19",
       "dateIsAuto": true,
-      "updatedAt": "2026-12-18T07:51:00.000Z"
+      "updatedAt": "2026-12-20T13:02:00.000Z"
     },
     {
       "id": "4366e752-9730-81e5-879e-fffa749a21b8",
