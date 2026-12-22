@@ -1,7 +1,13 @@
 {
   "source": "https://okunote.tokyo/column",
-  "fetchedAt": "2026-12-21T00:05:01.532Z",
+  "fetchedAt": "2026-12-22T02:30:56.403Z",
   "columns": [
+    {
+      "url": "https://okunote.tokyo/column/first-branding-naming-what-you-already-do",
+      "title": "創業236年の大和川酒造店は初めてのブランディングで何を言葉にしたのか",
+      "category": "BRAND STRATEGY",
+      "excerpt": "喜多方の大和川酒造店は、米づくりや再エネ、副産物の活用など続けてきた取り組みを「サーキュラー醸造カンパニー」と名づけました。社員との約1年半の対話からロゴ、Web、商品へと広げた順…"
+    },
     {
       "url": "https://okunote.tokyo/column/ai-practice-partner-pitch-preparation",
       "title": "ワシオが「通販の虎」再挑戦で使ったAI練習法に学ぶ商談・審査の準備",
@@ -31,12 +37,6 @@
       "title": "工場のショールームは「売り場」ではなく「会社の応接室」として設計する",
       "category": "BRAND STRATEGY",
       "excerpt": "工業用塗料メーカーの武蔵塗料が青梅の元料亭で営む茶寮、イヨベ工芸社の工場併設ギャラリー、バリの工房付き店舗。BtoBの会社が人を迎える場を持つときの三つの見方を確かめ、運営負担も含…"
-    },
-    {
-      "url": "https://okunote.tokyo/column/machikouba-trade-show-choice",
-      "title": "業界の見本市か、異業種の大型展か。脱炭素展に相乗りする「町工場見本市」から考える出展先の選び方",
-      "category": "BUSINESS DEVELOPMENT",
-      "excerpt": "第13回町工場見本市は脱炭素展ENEX2027の中で開催されます。単独の見本市と異業種の大型展を、来場者・説明の仕方・準備物・成果の測り方で表に並べ、町工場が出展先を選ぶときの目安…"
     }
   ]
 }

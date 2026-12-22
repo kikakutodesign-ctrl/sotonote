@@ -1,7 +1,67 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-21T00:05:00.610Z",
+  "fetchedAt": "2026-12-22T02:30:55.457Z",
   "cards": [
+    {
+      "id": "4376e752-9730-819c-8d67-ca6bcada2369",
+      "slug": "bggb-folklore-residency-furniture",
+      "title": "公共工房の木工・布ラボで、民話とAIの生き物を家具の装飾に",
+      "caseName": "BGGB Studio「Arquà Manuscript Collection」",
+      "region": "イタリア",
+      "countries": [
+        "イタリア",
+        "その他"
+      ],
+      "industries": [
+        "家具",
+        "木工",
+        "繊維"
+      ],
+      "materials": [],
+      "themes": [
+        "新商品開発"
+      ],
+      "schemes": [
+        "行政・支援機関の事業を活用"
+      ],
+      "teamFlow": [
+        {
+          "role": "デザイン",
+          "name": "BGGB Studio（サラ・ボローニャ、ルカ・グルーバー／ミラノ）"
+        },
+        {
+          "role": "運営",
+          "name": "Center Rog（スロベニア・リュブリャナ）のデザイナー・イン・レジデンス"
+        },
+        {
+          "role": "製作",
+          "name": "Center Rogの木工ラボ・テキスタイルラボ"
+        }
+      ],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：ミラノのBGGB Studioが2025年に発表したタペストリー作品「Arquà Manuscript Tapestry」（Collectible Brusselsで展示）を、家具と内装材へ広げる構想から始まった。\n座組：リュブリャナの創作拠点Center Rogのデザイナー・イン・レジデンス（テーマ「More than Us」）に参加し、施設の木工ラボとテキスタイルラボでベンチ・椅子・キャビネット・壁紙パネルを制作した。同施設の滞在制度には、ラボの利用と技術者の指導が含まれる。\n転換点：AIに「遠い未来の地球の探検家」役で生き物の記述と図を出させ、中世の動物寓意譚やスロベニアの民話（洞窟の竜など）と重ねた7種の生き物を、刺繍、木彫りの背もたれ、真鍮の縁取りといった家具の表面装飾に落とし込んだ。AIの出力の崩れも図案の一部として残している。\n再現の条件：設備と技術者のそろった公共の工房を滞在中に使えたことが、平面の図案を家具まで仕上げる前提になったとみられる。地域の伝承という、土地の人と共有できる題材があったことも条件の一つとみられる。",
+      "application": "自治体の産業支援施設や公設試の工房、産地の共同工房を、期間を区切って外部のデザイナーに開く形に読み替えられる。題材には地域の民話や祭り、地名の由来など、土地で共有されている物語を使い、仕上げは地場の木工・刺繍・染めの技術が受け持つ。まず平面の図案（布・壁紙）で試し、反応を見てから家具など立体へ広げる順番も、設備投資を抑えたい中小の工房には取り入れやすいと編集部は考える。",
+      "domestic": "京都工芸繊維大学 KYOTO Design Lab「Designer in Residence」：海外の若手デザイナーが一定期間滞在し、学生・教員と京都に応答する作品をつくるプログラム　https://www.d-lab.kit.ac.jp/programs-designer-in-residence",
+      "domesticLinks": [
+        "https://www.d-lab.kit.ac.jp/programs-designer-in-residence"
+      ],
+      "questions": [
+        "自社の設備や技術者を、外部のつくり手に期間限定で開けるか",
+        "地域の民話や伝承で、図案の題材になるものは何か",
+        "平面の図案から始め、どの順で立体の商品に広げるか"
+      ],
+      "sourceUrl": "https://www.designboom.com/design/medieval-folklore-ecologies-ai-bggb-studio-furniture-textile-arqua-manuscript-collection/",
+      "primaryUrl": "https://www.designboom.com/design/medieval-folklore-ecologies-ai-bggb-studio-furniture-textile-arqua-manuscript-collection/",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-22",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-21T23:10:00.000Z"
+    },
     {
       "id": "4376e752-9730-8109-8181-c490c19af5fe",
       "slug": "doha-surplus-terracotta-cooling-pots",
