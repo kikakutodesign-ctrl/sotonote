@@ -130,11 +130,12 @@ const jst = (iso) => new Date(`${iso}+09:00`);
 const mailOf = { title: 't', subject: 's', text: 'x', html: '<p>x</p>' };
 
 test('ニュースレター：予約は木曜の実行から見て翌日（金曜）7:00am、分は5の倍数。年末年始もずれない', () => {
+  assert.equal(scheduleFor(jst('2026-12-10T12:07:00')).text, 'December 11, 2026 7:00am');
   assert.equal(scheduleFor(jst('2026-12-10T18:07:00')).text, 'December 11, 2026 7:00am');
   assert.equal(scheduleFor(jst('2026-12-31T18:07:00')).text, 'January 1, 2027 7:00am');
   assert.equal(scheduleFor(jst('2026-12-31T18:07:00')).date, '2027-01-01');
   assert.equal(scheduleFor(jst('2026-12-10T23:59:00')).date, '2026-12-11'); // 木曜の深夜でも翌日
-  assert.equal(scheduleFor(jst('2026-12-11T00:17:00')).text, 'December 11, 2026 7:00am'); // 予備の実行（金曜 0:17）
+  assert.equal(scheduleFor(jst('2026-12-11T00:17:00')).text, 'December 11, 2026 7:00am'); // 遅れて金曜の未明に動いたとき
   assert.equal(scheduleFor(jst('2026-12-11T06:45:00')), null); // 遅れすぎ（間に合わない）
   assert.equal(scheduleFor(jst('2026-12-12T09:00:00')), null); // 木・金以外
   // 手動で時刻を指定：5分刻みに切り上げ。15分より先でなければ予約しない
@@ -214,7 +215,7 @@ test('ニュースレター：宛先リストの ID はコードに書かず Sec
   assert.ok(crons.length > 0);
   for (const c of crons) {
     const [min, hourUtc, , , dow] = c.split(' ');
-    assert.equal(dow, '4', c); // UTC の木曜（日本時間の木曜夜〜金曜未明）
+    assert.equal(dow, '4', c); // UTC の木曜（日本時間の木曜 9:00〜金曜 9:00）
     assert.notEqual(min, '0', c); // 毎時0分は避ける
     assert.ok(Number(hourUtc) < 22, c); // 金曜 7:00 JST（木曜 22:00 UTC）より前
   }
