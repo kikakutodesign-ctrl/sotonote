@@ -1,7 +1,19 @@
 {
   "source": "https://okunote.tokyo/column",
-  "fetchedAt": "2026-12-22T02:30:56.403Z",
+  "fetchedAt": "2026-12-22T15:29:34.881Z",
   "columns": [
+    {
+      "url": "https://okunote.tokyo/column/3d-data-for-small-factories",
+      "title": "町工場が3Dデータを売上につなげる3つの使い方――寸法特注・工場公開・共同設計",
+      "category": "AI & CREATIVITY",
+      "excerpt": "CADや3Dスキャンのデータを社内に眠らせていませんか。寸法特注のシミュレーター、3DGSによる工場公開、形状データを使った共同設計という2026年12月の3事例から、町工場が3D…"
+    },
+    {
+      "url": "https://okunote.tokyo/column/vermland-flat-pack-export",
+      "title": "コペンハーゲンの家具工房Vermlandに学ぶ、海外の注文に合わせた製品の組み替え方",
+      "category": "PRODUCT INNOVATION",
+      "excerpt": "国外の注文が増えたコペンハーゲンの家具工房Vermlandは、完成品の輸送をやめ、1,000点超の部品と共通の設計データで組む形へ移りました。その道のりを追い、日本の工房が海外向け…"
+    },
     {
       "url": "https://okunote.tokyo/column/first-branding-naming-what-you-already-do",
       "title": "創業236年の大和川酒造店は初めてのブランディングで何を言葉にしたのか",
@@ -25,18 +37,6 @@
       "title": "端材アップサイクルは、なぜ第1弾で止まってしまうのか",
       "category": "PRODUCT INNOVATION",
       "excerpt": "端材の記念品は好評だったのに第2弾が出ない。友野印刷「Project Blue」、フォルム「IROTSUGI」、半田中央印刷「Print Relics」を手がかりに、出口・供給・お…"
-    },
-    {
-      "url": "https://okunote.tokyo/column/craft-overseas-expansion-three-stages",
-      "title": "工芸・ものづくり企業の海外展開、ポップアップから常設店までの3つの段階",
-      "category": "INSIGHTS",
-      "excerpt": "海外の展示会に出ても続かない会社へ。中川政七商店のソウル出店とパリの招待制イベントをもとに、短期出店・関係づくり・常設化の3段階と、次へ進む前に確かめる点・落とし穴を手順としてまと…"
-    },
-    {
-      "url": "https://okunote.tokyo/column/factory-showroom-reception-room",
-      "title": "工場のショールームは「売り場」ではなく「会社の応接室」として設計する",
-      "category": "BRAND STRATEGY",
-      "excerpt": "工業用塗料メーカーの武蔵塗料が青梅の元料亭で営む茶寮、イヨベ工芸社の工場併設ギャラリー、バリの工房付き店舗。BtoBの会社が人を迎える場を持つときの三つの見方を確かめ、運営負担も含…"
     }
   ]
 }

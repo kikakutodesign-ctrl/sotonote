@@ -1,7 +1,78 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-22T02:30:55.457Z",
+  "fetchedAt": "2026-12-22T15:29:33.574Z",
   "cards": [
+    {
+      "id": "4396e752-9730-81c6-a8d8-f0829a0d488d",
+      "slug": "manual-washing-machine-flatpack",
+      "title": "手回し洗濯機を、現地で組み立て・修理できる金属キットに　英国の社会的企業",
+      "caseName": "The Washing Machine Project（手回し洗濯機Divya）",
+      "region": "イギリス",
+      "countries": [
+        "イギリス",
+        "インド",
+        "その他"
+      ],
+      "industries": [
+        "金属加工"
+      ],
+      "materials": [],
+      "themes": [
+        "新商品開発",
+        "サーキュラー"
+      ],
+      "schemes": [],
+      "teamFlow": [
+        {
+          "role": "企画",
+          "name": "The Washing Machine Project（英国の社会的企業）"
+        },
+        {
+          "role": "設計協力",
+          "name": "Dysonの製品デザインエンジニアら"
+        },
+        {
+          "role": "技術支援",
+          "name": "RS Group（従業員がボランティア参加）"
+        },
+        {
+          "role": "購入・調達",
+          "name": "Oxfam（初期50台）／Care International Iraq（30台）"
+        },
+        {
+          "role": "出口",
+          "name": "イラクなど十数か国の避難民キャンプ・地域"
+        }
+      ],
+      "embeds": [
+        {
+          "platform": "youtube",
+          "id": "c8601JMLRzQ",
+          "url": "https://www.youtube.com/watch?v=c8601JMLRzQ",
+          "by": ""
+        }
+      ],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：2018年、創業者のNavjot Sawhney氏が南インドで隣人の洗濯の負担を知り、洗濯の要素（撹拌・洗剤・時間）を分けて考え、サラダスピナーで原理を確かめたところから始まった。\n座組：英国の社会的企業が設計を主導し、Dysonの設計者らが協力。RS Groupが技術支援と従業員ボランティア、Oxfamが初期50台の購入を約束、Whirlpool Foundationなどが支援する。製造委託先は公開情報では確認できなかった。\n転換点：2019年に化学薬品ドラムを転用した初号機を試し、のちに薄い金属板のフラットパック型へ。工業用かしめを手で曲げる折り曲げタブに替え、ギアボックスを廃して、基本工具で現地組立・修理できる形にした。\n再現の条件：使い手の現場で検証を重ね、「現地で直せる」ことを設計の最上位に置いたこと。資金・調達・技術を複数の組織が分担する座組があったとみられる。",
+      "application": "板金・プレスの町工場が、自社の加工品を輸送しやすい平板の部品とキットにし、基本工具で組める・直せる形にする、という読み替えができる。完成品を送らず、顧客側で組み立て・修理できる設計は、輸送費と保守の負担を下げる。災害備蓄や離島・山間部向けなど、修理拠点が遠い場面が試しやすい入口だと編集部は考える。",
+      "domestic": "",
+      "domesticLinks": [],
+      "questions": [
+        "自社の加工品は、顧客が自分で直せる形か？",
+        "修理や配送を担う相手と、設計段階から組めるか？",
+        "完成品でなく部品キットで出す順番を試せるか？"
+      ],
+      "sourceUrl": "https://www.core77.com/posts/145707/Design-for-a-Low-Cost-Manual-Washing-Machine-Impacts-Over-100000-People",
+      "primaryUrl": "https://www.thewashingmachineproject.org/divya-washing-machine",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-23",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-22T07:37:00.000Z"
+    },
     {
       "id": "4376e752-9730-819c-8d67-ca6bcada2369",
       "slug": "bggb-folklore-residency-furniture",
