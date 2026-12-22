@@ -1,5 +1,5 @@
 // 週次ニュースレターを Sendy（news.okunote.tokyo）で配信する。
-// MODE=weekly   … 木曜18:00 の定期実行。①「ソトノテ_テスト」リスト（Secret SENDY_TEST_LIST_ID）に【テスト】付きで送り、
+// MODE=weekly   … 木曜の昼の定期実行。①「ソトノテ_テスト」リスト（Secret SENDY_TEST_LIST_ID）に【テスト】付きで送り、
 //                  ② 同じ中身で「ソトノテ」リスト（Secret SENDY_LIST_ID）宛てを、翌日（金曜）7:00 の予約付きで作る。
 //                  送信は Sendy の CRON が行う（GitHub は金曜に何もしない）。予約できたら送信済みとして記録する。
 //                  変数 NEWSLETTER_HOLD が true のときは予約せず、下書きだけ作る。
