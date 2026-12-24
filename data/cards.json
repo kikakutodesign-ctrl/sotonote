@@ -1,7 +1,79 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-22T15:29:33.574Z",
+  "fetchedAt": "2026-12-24T01:03:25.778Z",
   "cards": [
+    {
+      "id": "4396e752-9730-81d8-82a2-fc977814cc1f",
+      "slug": "bipod-kelvin-japan-made-thermal-bottle",
+      "title": "日本の薄肉ステンレスで、ミラノのブランドが保温ボトルを出すまで",
+      "caseName": "BIPOD「Kelvin」（B!POD／SAES Design House）",
+      "region": "イタリア",
+      "countries": [
+        "イタリア",
+        "その他"
+      ],
+      "industries": [
+        "金属加工"
+      ],
+      "materials": [],
+      "themes": [
+        "新商品開発",
+        "販路開拓"
+      ],
+      "schemes": [
+        "OEM・技術外販"
+      ],
+      "teamFlow": [
+        {
+          "role": "企画・設計",
+          "name": "BIPOD／SAES Design House（ミラノ）"
+        },
+        {
+          "role": "素材",
+          "name": "SAES Getters（真空層のガス吸着材）"
+        },
+        {
+          "role": "製作",
+          "name": "日本の工場（100年超の歴史。社名は非公開）"
+        },
+        {
+          "role": "販売",
+          "name": "BIPOD（公式サイトで価格を表示）"
+        }
+      ],
+      "embeds": [
+        {
+          "platform": "instagram",
+          "id": "DhA1i1umtTh",
+          "kind": "p",
+          "url": "https://www.instagram.com/p/DhA1i1umtTh/",
+          "by": ""
+        }
+      ],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：ミラノのBIPOD（SAES Design House）が、SAES Gettersの真空維持用ゲッター技術を、日用の保温ボトルに応用した。\n座組：設計とブランドはミラノ、製造は日本の「100年以上の歴史を持つ」工場。工場名は公式サイトにもdesignboomにも出ていない。\n転換点：ゲッターで真空を保つため壁を極薄のステンレスにでき、Sサイズで220g。0.48Lは24時間後50℃以上、30時間後15℃以下とする。9色・3コレクションと、交換できるキャップのプレートで、道具に遊びを足した。\n再現の条件：自社にない素材技術と日本の薄肉成形を組み、設計・色・物語は自社が持つ分担とみられる。製造元は外から名前が見えない立場とみられる。",
+      "application": "日本の受託メーカーにとって、海外ブランドに加工技術を「素材」として提供する座組は、海外販路の入口になりうる。一方、この事例では製造元の名前が前に出ていない。受ける場合は、名前の扱いや、自社の技術がどう語られるかを契約前に決めておく必要がある。余力があれば、色の物語や交換部品のような「設計の余白」を自社で持つことが、受託から一歩出る手がかりになる、と編集部は考える。",
+      "domestic": "中村製作所「MOLATURA」：機械部品加工の町工場が、自社の消費者向けブランドで製品を出し、BtoBの引き合いにつなげている（MONOist 2024年3月）https://monoist.itmedia.co.jp/mn/articles/2403/18/news002_2.html\nファクショナリー：神奈川の中小製造業3社とデザイナーによる文房具ブランド（日刊工業新聞／ニュースイッチ 2016年4月の報道。現状は未確認）https://newswitch.jp/p/4492",
+      "domesticLinks": [
+        "https://monoist.itmedia.co.jp/mn/articles/2403/18/news002_2.html",
+        "https://newswitch.jp/p/4492"
+      ],
+      "questions": [
+        "自社の加工技術は、海外の設計者が求める素材になるか？",
+        "名前が出ない受託でも、受ける利点と損は何か？",
+        "色や小物の設計まで、自社で持てる部分はどこか？"
+      ],
+      "sourceUrl": "https://www.designboom.com/design/bipod-kelvin-thermal-bottle/",
+      "primaryUrl": "https://bipod.it/pages/learn-more-kelvin",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-24",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-23T03:24:00.000Z"
+    },
     {
       "id": "4396e752-9730-81c6-a8d8-f0829a0d488d",
       "slug": "manual-washing-machine-flatpack",
