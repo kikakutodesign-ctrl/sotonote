@@ -1,7 +1,70 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-24T01:03:25.778Z",
+  "fetchedAt": "2026-12-25T01:00:35.680Z",
   "cards": [
+    {
+      "id": "43a6e752-9730-8189-b718-e3cc1afd48c0",
+      "slug": "fussy-amad-hotel-linen-sheets",
+      "title": "ホテル向け寝具の老舗工場で、元の作り手が自分たちのシーツ・ブランドを",
+      "caseName": "Fussy／W.H. Amad（メルボルン）",
+      "region": "その他",
+      "countries": [
+        "オーストラリア"
+      ],
+      "industries": [
+        "繊維"
+      ],
+      "materials": [],
+      "themes": [
+        "自社ブランド"
+      ],
+      "schemes": [
+        "異業種ブランドと協業"
+      ],
+      "teamFlow": [
+        {
+          "role": "企画",
+          "name": "Fussy（メルボルンのライフスタイルブランド）"
+        },
+        {
+          "role": "製作",
+          "name": "W.H. Amad（コバーグ・ノースの家族経営工場）"
+        },
+        {
+          "role": "素材",
+          "name": "オーガニックコットン100%（第1弾はシーツ）"
+        }
+      ],
+      "embeds": [
+        {
+          "platform": "instagram",
+          "id": "Dg1avd6SuT1",
+          "kind": "p",
+          "url": "https://www.instagram.com/p/Dg1avd6SuT1/",
+          "by": ""
+        }
+      ],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：1910年創業で4代続く家族経営のW.H. Amadは、ホテルなど業務用の寝具・リネンを作ってきた工場。そこで寝具を作っていた人たちが、自分たちの名前のブランドFussyを始めた。\n座組：Fussyはメルボルンのライフスタイルブランドで、アートを軸に家庭用品を手がける。製造は元の職場であるW.H. Amadのコバーグ・ノース工場が受け持つ。\n転換点：業務用の受託生産から、家庭向けの自社ブランドへ。第1弾はオーガニックコットン100%のシーツで、受注生産とされる。\n再現の条件：新しい設備を持たず、既存工場の技能と設備をそのまま使っていること。受注生産のため在庫を抱えにくく、小さく始められたとみられる。",
+      "application": "業務用・OEMの縫製や寝具・タオルの工場が、設備はそのままに、自社ブランドの企画を外部の仲間と組んで始める読み替えができる。工場の外に世界観づくりを任せられる相手がいれば、受託の仕事を止めずに家庭向けの商品を試せる。最初の1品を絞り、受注生産で出すことで、在庫のリスクを抑えた入口になるのではないかと編集部は考える。",
+      "domestic": "",
+      "domesticLinks": [],
+      "questions": [
+        "自社工場の技能は、業務用以外の誰に届けられるか？",
+        "ブランドの企画を、工場の外の仲間と組めるか？",
+        "最初の1品を、受注生産から始められるか？"
+      ],
+      "sourceUrl": "https://www.russh.com/december-design-and-interior-news-2026/",
+      "primaryUrl": "https://fussy.world/pages/about-us",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-25",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-24T09:19:00.000Z"
+    },
     {
       "id": "4396e752-9730-81d8-82a2-fc977814cc1f",
       "slug": "bipod-kelvin-japan-made-thermal-bottle",
