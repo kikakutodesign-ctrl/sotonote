@@ -1,7 +1,81 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-25T01:00:35.680Z",
+  "fetchedAt": "2026-12-26T00:47:57.501Z",
   "cards": [
+    {
+      "id": "43b6e752-9730-819a-838a-eff283ec536b",
+      "slug": "dutch-knit-open-design-platform",
+      "title": "編み機と設計ツールを外に開く　オランダのニット企業が選んだ受注の形",
+      "caseName": "BYBORRE（バイボレ／Byborre）",
+      "region": "オランダ",
+      "countries": [
+        "オランダ"
+      ],
+      "industries": [
+        "繊維"
+      ],
+      "materials": [
+        "織り・編み"
+      ],
+      "themes": [
+        "新商品開発",
+        "販路開拓"
+      ],
+      "schemes": [
+        "デザイナーと協業"
+      ],
+      "teamFlow": [
+        {
+          "role": "運営",
+          "name": "BYBORRE（アムステルダム）"
+        },
+        {
+          "role": "設計",
+          "name": "外部のデザイナー・建築家・ブランド（Textile Roomで配色や柄を設定）"
+        },
+        {
+          "role": "製作",
+          "name": "BYBORRE（受注生産・50m〜）"
+        },
+        {
+          "role": "協力",
+          "name": "Porter-Yoshida & Co、Adidas、BMW、Natuzzi（協業先として記事が言及）"
+        },
+        {
+          "role": "出口",
+          "name": "スポーツ・自動車・インテリア向け素材"
+        }
+      ],
+      "embeds": [
+        {
+          "platform": "instagram",
+          "id": "DbK-fgFjmQ2",
+          "kind": "p",
+          "url": "https://www.instagram.com/p/DbK-fgFjmQ2/",
+          "by": ""
+        }
+      ],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：デザイナーのボレ・アッカースダイクが2015年に設立。テキスタイルを完成品の表面ではなく、設計の出発点として扱った。\n座組：自社の編み技術とデジタル設計ツールを外部のデザイナーやブランドに開放。2025年4月公開の「Textile Room」では、20種の編み地の配色・柄の繰り返し・質感を画面上で調整でき、受注生産は50mから。注文ごとに製造過程と環境負荷（LCAに基づく）を記録した「テキスタイル・パスポート」が付く。\n転換点：生地を売る会社から、顧客が自ら設計して発注できる基盤の運営へ。創業者は2025年に日常業務から離れ、新スタジオPatienceを共同設立した（Wallpaper*の取材）。\n再現の条件：設計を画面で完結できる程度に編み地の組織を標準化していることと、小ロットから受注できる生産体制が前提とみられる。",
+      "application": "産地の織物・ニット工場にとっての示唆は、見本帳を渡して選んでもらう営業から、「自社の機械で何ができるか」を相手が触って確かめられる形へ移す点にある。まず自社の組織・糸・色の組み合わせを数十種に絞って整理し、小ロットの下限を明示するだけでも、外部デザイナーが指名しやすくなる可能性がある。製造履歴の記録は、環境対応を求める取引先への説明材料にもなり得る。（編集部の見解）",
+      "domestic": "",
+      "domesticLinks": [],
+      "questions": [
+        "自社の機械でできることを、相手に見える形にしているか",
+        "設計を外部のデザイナーに開くなら、どこまで任せられるか",
+        "小ロットの下限を、数字で相手に示せるか"
+      ],
+      "sourceUrl": "https://www.wallpaper.com/design-interiors/borre-akkersdijk-profile",
+      "primaryUrl": "https://byborre.com/",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-26",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-25T07:58:00.000Z"
+    },
     {
       "id": "43a6e752-9730-8189-b718-e3cc1afd48c0",
       "slug": "fussy-amad-hotel-linen-sheets",
