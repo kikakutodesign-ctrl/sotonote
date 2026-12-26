@@ -5,4 +5,4 @@ interface Props {
 }
 const parts = Astro.props.text.split(/　+/).filter(Boolean);
 ---
-{parts.length > 1 ? parts.map((p, i) => <><span class="hl-seg">{p}</span>{i < parts.length - 1 && ' '}</>) : Astro.props.text}
+{parts.length > 1 ? parts.map((p, i) => <><span class="hl-seg"><span class="hl-t">{p}</span></span>{i < parts.length - 1 && ' '}</>) : Astro.props.text}

@@ -247,11 +247,13 @@ p, ul, ol, dl { margin: 0 0 1em; }
 .case-new { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em; background: var(--signal); color: var(--on-signal); padding: 0.1em 0.5em; }
 .case-note { margin: 0; font-size: var(--fs-xs); color: var(--ink-2); }
 .case-title { margin: 0; font-size: 1.12rem; line-height: 1.55; font-weight: 700; letter-spacing: 0.01em; }
-.case-link { text-decoration: none; background-image: linear-gradient(var(--ink), var(--ink)); background-size: 0 1.5px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size var(--t2) var(--ease); }
+.case-link { text-decoration: none; }
+/* 下線は文字の幅だけに引く。区切り（.hl-seg）は箱なので、折り返すと余白まで線が伸びる。中の文字（.hl-t）に付ける */
+.case-link:not(:has(.hl-t)), .case-link .hl-t { background-image: linear-gradient(var(--ink), var(--ink)); background-size: 0 1.5px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size var(--t2) var(--ease); }
 .case-link::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 .case-link:focus-visible { outline: none; }
 .case:has(.case-link:focus-visible) { outline: 2px solid var(--ink); outline-offset: 6px; }
-.case:hover .case-link { background-size: 100% 1.5px; }
+.case:hover .case-link:not(:has(.hl-t)), .case:hover .case-link .hl-t { background-size: 100% 1.5px; }
 .case:hover .plate-ill { transform: translateX(-50%) translateY(-3%) scale(1.03); }
 .case:hover .plate-wide .plate-ill, .case:hover .plate-banner .plate-ill { transform: translateY(-3%) scale(1.03); }
 .case:hover .plate-pattern { transform: scale(1.06); }
