@@ -1,7 +1,13 @@
 {
   "source": "https://okunote.tokyo/column",
-  "fetchedAt": "2026-12-22T15:29:34.881Z",
+  "fetchedAt": "2026-12-28T00:28:38.841Z",
   "columns": [
+    {
+      "url": "https://okunote.tokyo/column/being-chosen-as-collaboration-partner",
+      "title": "新規事業担当者の34.7%が「技術の見極め」で手間取る。町工場が協業先に選ばれるために出しておきたい5つの情報",
+      "category": "BRAND STRATEGY",
+      "excerpt": "製造業の新規事業担当者331人のうち34.7%が、協業先探しで最も手間取ったのは「技術の見極め」と回答。得にくかった成熟度・相性・体制の情報を、町工場が会社案内やWebで先に出せる…"
+    },
     {
       "url": "https://okunote.tokyo/column/3d-data-for-small-factories",
       "title": "町工場が3Dデータを売上につなげる3つの使い方――寸法特注・工場公開・共同設計",
@@ -31,12 +37,6 @@
       "title": "遠州織物の若手グループ「entrance」に学ぶ、産地をまたぐ後継者ネットワークの育て方",
       "category": "DESIGN MANAGEMENT",
       "excerpt": "12月、遠州の若手グループentranceが備後のデニム関係者を迎えて第20回の未来会議を開きます。2018年からの歩みをたどり、若手の集まりが販売や産地間交流に広がった理由を読み…"
-    },
-    {
-      "url": "https://okunote.tokyo/column/upcycling-offcuts-beyond-first-batch",
-      "title": "端材アップサイクルは、なぜ第1弾で止まってしまうのか",
-      "category": "PRODUCT INNOVATION",
-      "excerpt": "端材の記念品は好評だったのに第2弾が出ない。友野印刷「Project Blue」、フォルム「IROTSUGI」、半田中央印刷「Print Relics」を手がかりに、出口・供給・お…"
     }
   ]
 }
