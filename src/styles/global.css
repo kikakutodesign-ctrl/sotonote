@@ -885,3 +885,9 @@ html.is-locked { overflow: hidden; }
 .kind-list strong { font-size: var(--fs-l); font-weight: 800; }
 .kind-list span { font-size: var(--fs-s); color: var(--ink-2); }
 .kind-list em { font-style: normal; font-family: var(--mono); font-size: var(--fs-xs); }
+
+/* ---------- 登録特典の事例集・ニュースレターの見本 ---------- */
+.guide-dl { margin: 2rem 0; padding: 1.5rem; background: var(--signal-tint); }
+.prose .guide-dl h2 { margin: 0 0 0.5em; padding-top: 0; border-top: 0; }
+.guide-dl p:last-child { margin-bottom: 0; }
+.nl-sample { display: block; width: 100%; height: 720px; margin: 0 0 1.5rem; border: 1px solid var(--line); background: #f6f4ee; }

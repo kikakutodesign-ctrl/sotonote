@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import SubscribeForm from '../../components/SubscribeForm.astro';
 import { SITE, href } from '../../lib/site';
+import { guideOpen } from '../../../scripts/guide.mjs';
+const guide = guideOpen();
 ---
 <Base title="ニュースレター" description="ソトノテの無料ニュースレター。海外のものづくり事例を毎週金曜の朝7時にお届けします。" footerNewsletter={false}>
   <div class="wrap page">
@@ -11,6 +13,7 @@ import { SITE, href } from '../../lib/site';
         <h1 class="article-title">ニュースレター</h1>
       </header>
       <p class="article-lead">今週の海外事例を毎週金曜の朝7時にお届けします。新着記事がない週は休刊です。</p>
+      {guide && <p>登録された方は、廃材や余剰材を生かした海外事例10本をまとめたPDF（A4判・16ページ）を無料でご覧いただけます。登録完了の画面からダウンロードしてください。</p>}
 
       <div class="subscribe-panel">
         <SubscribeForm id="page-form" />
@@ -20,12 +23,13 @@ import { SITE, href } from '../../lib/site';
       <ul>
         <li>今週の海外事例と、日本での応用のヒント</li>
       </ul>
+      <p><a href={href('/newsletter/sample/')}>配信した号の見本を見る</a></p>
 
       <h2>登録方法</h2>
       <p>メールアドレスを入力し、届いた確認メールのリンクから登録を完了してください。メールが届かない場合は、迷惑メールフォルダをご確認ください。</p>
 
       <h2 id="privacy">個人情報の扱い</h2>
-      <p>いただいたメールアドレスは、ソトノテのニュースレターの配信にだけ使い、第三者には渡しません。配信の停止は、毎号の末尾にあるリンクからいつでもできます。</p>
+      <p>いただいたメールアドレスは、ソトノテのニュースレターの配信{guide && 'と事例集PDFの提供'}にだけ使い、第三者には渡しません。配信の停止は、毎号の末尾にあるリンクからいつでもできます。</p>
       <h2 id="analytics">アクセス解析</h2>
       <p>このサイトでは、読まれ方を知って記事づくりに生かすため、Google アナリティクスを使っています。Google アナリティクスは Cookie を使って、個人を特定しない形でアクセスの情報（見たページ・使った端末など）を集めます。集めた情報は Google 社のプライバシーポリシーに沿って扱われます。計測を止めたいときは、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" rel="noopener">Google アナリティクス オプトアウト アドオン</a>を使うか、ブラウザで Cookie を無効にしてください。</p>
       <h2 id="sns">SNS の埋め込み</h2>

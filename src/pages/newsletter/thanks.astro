@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GuideDownload from '../../components/GuideDownload.astro';
 import { href } from '../../lib/site';
 ---
 <Base title="登録が完了しました" noindex footerNewsletter={false}>
@@ -10,6 +11,7 @@ import { href } from '../../lib/site';
         <h1 class="article-title">登録が完了しました</h1>
       </header>
       <p class="article-lead">ご登録ありがとうございます。毎週金曜の朝7時に、その週の海外事例をお届けします。</p>
+      <GuideDownload />
       <p><a href={href('/cards/')}>事例を読む</a>　<a href={href('/')}>トップへ</a></p>
     </article>
   </div>

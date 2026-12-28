@@ -1,6 +1,8 @@
 ---
 // メルマガ登録の枠。検索や SNS だけに頼らず、読者と直接つながる入口。登録の仕組み（Sendy へ送るフォーム）は変えない。
 import SubscribeForm from './SubscribeForm.astro';
+import { guideOpen } from '../../scripts/guide.mjs';
+import { href } from '../lib/site';
 
 interface Props {
   id: string;
@@ -12,7 +14,8 @@ const { id, heading = '海外事例を、まとめ読み。' } = Astro.props;
   <div class="newsletter-text">
     <p class="eyebrow">Newsletter <b>毎週金曜の朝7時</b></p>
     <h2 id={id}>{heading}</h2>
-    <p>今週の海外事例とその要点をお届けします。新着記事がない週は休刊です。</p>
+    <p>今週の海外事例とその要点をお届けします。新着記事がない週は休刊です。<a href={href('/newsletter/sample/')}>見本を見る</a></p>
+    {guideOpen() && <p>登録された方は、廃材や余剰材を生かした海外事例10本のPDFを無料でご覧いただけます。</p>}
   </div>
   <div class="newsletter-action">
     <SubscribeForm id={`${id}-form`} />

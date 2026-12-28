@@ -146,6 +146,14 @@ URL の構造（`/cards/スラッグ/` など）はドメインに依存しな�
 - 手動実行：Actions →「ニュースレター配信」→ Run workflow。`preview`（送らずに中身を確認。結果の Artifacts に HTML）、`weekly`（木曜と同じ：テスト送信＋本番の予約）、`schedule`（本番の予約だけ。send_at で時刻を指定、空なら木曜の実行と同じ）、`test`（テスト送信だけ）、`draft`（Sendy に下書き）、`check`（API キーと購読者数の確認）、`revert`（予約を取り消した号を記録から外す）。
 - 必要な Secret：`SENDY_API_KEY`（Sendy の Settings にある API キー）、`SENDY_LIST_ID`（「ソトノテ」リストの ID）、`SENDY_TEST_LIST_ID`（「ソトノテ_テスト」リストの ID）。変数：`NEWSLETTER_HOLD`・`NEWSLETTER_MAX_RECIPIENTS`（どちらも任意）。リストの ID は Sendy の「View all lists」の ID 欄で確かめる。
 
+## 登録特典の事例集 PDF
+
+- 本体は `assets/downloads/haizai-10cases.pdf`。題名・提供開始日（2027-01-19）は `scripts/guide.mjs`。
+- 提供開始日（日本時間）より前のビルドでは、PDF も、登録欄・登録完了ページ・メールの案内も出ない。**開始日の朝に Actions の「ビルドと公開」を手動で実行する**（定期実行は数時間遅れることがあるため）。
+- 登録完了（`/newsletter/thanks/`）と登録済み（`/newsletter/already/`）のページに「PDFを開く」が出る。開始日以降の号のメール末尾にもリンクが入る。URL を知っていれば誰でも開ける（検索には出さない）。
+- 開始日前の見え方は `GUIDE_PREVIEW=1 npm run build` で確かめる。
+- `/newsletter/sample/` は、いちばん新しい配信済みの号の見本。`data/newsletter-state.json` から自動で作る。
+
 ## 開発
 
 ```bash

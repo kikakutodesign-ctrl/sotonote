@@ -1,0 +1,24 @@
+---
+// 配信したニュースレターの見本。いちばん新しい配信済みの号を、実際のメールと同じ中身で見せる。
+import Base from '../../layouts/Base.astro';
+import { sampleIssue } from '../../lib/newsletter';
+import { SITE, href, formatDate } from '../../lib/site';
+const issue = sampleIssue();
+---
+<Base title="ニュースレターの見本" noindex footerNewsletter={false}>
+  <div class="wrap page">
+    <article class="article prose">
+      <header class="article-head">
+        <p class="kicker">NEWSLETTER</p>
+        <h1 class="article-title">ニュースレターの見本</h1>
+      </header>
+      {issue ? (
+        <Fragment>
+          <p class="article-lead">{formatDate(issue.date)}号です。このような内容を、毎週金曜の朝7時にお届けします。</p>
+          <iframe class="nl-sample" title={`${formatDate(issue.date)}号の本文`} srcdoc={issue.html} sandbox="allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>
+        </Fragment>
+      ) : <p class="article-lead">見本は準備中です。</p>}
+      <p><a class="btn" href={href(SITE.newsletterPath)}>ニュースレターに登録する</a></p>
+    </article>
+  </div>
+</Base>

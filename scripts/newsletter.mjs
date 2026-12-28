@@ -1,5 +1,6 @@
 // 週次ニュースレターの中身をつくる（純粋な関数だけ。送信は send-newsletter.mjs）。
 import { isPublishable } from './card-rules.mjs';
+import { GUIDE, guideOpenOn } from './guide.mjs';
 
 export const SITE_URL = 'https://media.okunote.tokyo';
 export const SENDER = {
@@ -227,7 +228,7 @@ const FONT = "'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Got
  * images：表示してよい画像の URL の集合（実行前に 200 を確かめたもの）。無い画像は出さず文字だけにする。
  * assetBase：画像の置き場（既定は本番サイト。手元の見本づくりだけ変える）
  */
-export function buildEmail(items, { today, images = null, assetBase = SITE_URL, subjectPrefix = '' }) {
+export function buildEmail(items, { today, images = null, assetBase = SITE_URL, subjectPrefix = '', guide = guideOpenOn(today) }) {
   const url = (c) => `${SITE_URL}/cards/${c.slug}/`;
   const subject = `${subjectPrefix}${subjectFor(items)}`;
   const title = `ソトノテ ${today} 号${subjectPrefix ? '（テスト）' : ''}`;
@@ -274,7 +275,8 @@ export function buildEmail(items, { today, images = null, assetBase = SITE_URL, 
 </td></tr>
 <tr><td style="padding:0 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${leadRow}${restRows}</table></td></tr>
 <tr><td style="padding:6px 24px 26px;border-top:1px solid #dcd8cc">
-  <p style="margin:14px 0 0;font-size:14px"><a href="${SITE_URL}/cards/" style="color:#1f5f5b">すべての事例を見る</a></p>
+  <p style="margin:14px 0 0;font-size:14px"><a href="${SITE_URL}/cards/" style="color:#1f5f5b">すべての事例を見る</a></p>${guide ? `
+  <p style="margin:10px 0 0;font-size:14px;line-height:1.8">登録された方へ：<a href="${SITE_URL}${GUIDE.path}" style="color:#1f5f5b">事例集「${esc(GUIDE.title)}」（PDF）を読む</a></p>` : ''}
 </td></tr>
 <tr><td style="padding:18px 24px 26px;border-top:1px solid #dcd8cc;font-size:12px;line-height:1.8;color:#4b5058">
   このメールは、ソトノテのニュースレターに登録された方にお送りしています。<br>
@@ -291,6 +293,7 @@ export function buildEmail(items, { today, images = null, assetBase = SITE_URL, 
     '',
     ...items.flatMap((c) => [`■ ${c.title}`, `［${labelOf(c).text}］`, excerptOf(c), url(c), '']),
     `すべての事例を見る：${SITE_URL}/cards/`,
+    ...(guide ? [`登録された方へ 事例集「${GUIDE.title}」（PDF）：${SITE_URL}${GUIDE.path}`] : []),
     '',
     '----',
     '配信停止：[unsubscribe]',

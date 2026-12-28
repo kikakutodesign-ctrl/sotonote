@@ -1,0 +1,12 @@
+---
+// 登録した人に見せる事例集 PDF の枠（登録完了・登録済みのページ）。提供開始日より前は何も出さない。
+import { GUIDE, guideOpen } from '../../scripts/guide.mjs';
+import { href } from '../lib/site';
+---
+{guideOpen() && (
+  <section class="guide-dl" aria-labelledby="guide-dl">
+    <h2 id="guide-dl">事例集をダウンロードできます</h2>
+    <p>{GUIDE.title}<br /><span class="note">{GUIDE.spec}</span></p>
+    <p><a class="btn" href={href(GUIDE.path)} target="_blank" rel="noopener" data-track="guide_download">PDFを開く</a></p>
+  </section>
+)}

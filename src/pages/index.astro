@@ -11,6 +11,7 @@ import { picks, activeChallenges, activeCollections, facetValues, caseNoLabel } 
 import { originalName } from '../lib/plate';
 import { countryCode } from '../lib/countries';
 import { pastIssues } from '../lib/newsletter';
+import { guideOpen } from '../../scripts/guide.mjs';
 import { SITE, href, absolute } from '../lib/site';
 
 const [top] = cards;
@@ -20,7 +21,11 @@ const latest = cards.filter((c) => c.slug !== top?.slug).slice(0, 5);
 const challenges = activeChallenges();
 const collections = activeCollections();
 const countries = facetValues('country').filter((v) => countryCode(v.value));
-const countryCount = new Set(cards.flatMap((c) => c.countries)).size;
+// 「その他」は1か国と数えない。国名を登録していない国の事例があるときは「以上」を付ける
+const countryNames = new Set(cards.flatMap((c) => c.countries));
+const hasOther = countryNames.delete('その他');
+const countryCount = countryNames.size;
+const countryUnit = `${hasOther ? '以上の' : 'の'}国・地域`;
 const industryCount = new Set(cards.flatMap((c) => c.industries)).size;
 const updated = cards.reduce((m, c) => (c.date > m ? c.date : m), '');
 const okunoteColumns = columns().slice(0, 5);
@@ -70,7 +75,7 @@ const sn = () => String(++secNo).padStart(2, '0');
       )}
       <dl class="mast-stats">
         <div><dt>Cases</dt><dd>{cards.length}<small>本</small></dd></div>
-        <div><dt>Countries</dt><dd>{countryCount}<small>か国</small></dd></div>
+        <div><dt>Countries</dt><dd>{countryCount}<small>{countryUnit}</small></dd></div>
         <div><dt>Industries</dt><dd>{industryCount}<small>業種</small></dd></div>
         <div><dt>Collections</dt><dd>{collections.length}<small>特集</small></dd></div>
       </dl>
@@ -182,7 +187,7 @@ const sn = () => String(++secNo).padStart(2, '0');
     <section class="sec wrap" aria-labelledby="atlas">
       <div class="sec-head">
         <p class="eyebrow"><b class="sec-no">{sn()}</b>Global archive</p>
-        <h2 class="sec-title" id="atlas">{countryCount}か国のものづくりの現場から</h2>
+        <h2 class="sec-title" id="atlas">{countryCount}{countryUnit}のものづくりの現場から</h2>
         <div class="sec-aside"><a class="arrow-link" href={href('/cards/?view=map')}>地図で絞り込む</a></div>
       </div>
       <div class="atlas-grid">
@@ -271,6 +276,8 @@ const sn = () => String(++secNo).padStart(2, '0');
           <li><b>配信日時</b><span>毎週金曜の朝7時（新着記事がない週は休刊）</span></li>
           <li><b>配信内容</b><span>今週の海外事例と、日本での応用のヒント。</span></li>
           <li><b>費用</b><span>無料。いつでも配信停止できます。</span></li>
+          {guideOpen() && <li><b>登録特典</b><span>廃材や余剰材を生かした海外事例10本のPDF（A4判・16ページ）。</span></li>}
+          <li><b>見本</b><span><a href={href('/newsletter/sample/')}>配信した号を見る</a></span></li>
         </ul>
         {issues.length > 0 && (
           <div class="nl-past">
