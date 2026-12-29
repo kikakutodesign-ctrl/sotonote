@@ -1,7 +1,13 @@
 {
   "source": "https://okunote.tokyo/column",
-  "fetchedAt": "2026-12-28T00:28:38.841Z",
+  "fetchedAt": "2026-12-29T03:23:02.319Z",
   "columns": [
+    {
+      "url": "https://okunote.tokyo/column/eudr-pld-craft-export-eu",
+      "title": "EUDRと改正製造物責任指令は、木工・工芸品をEUへ売る中小企業に何を求めるのか",
+      "category": "INSIGHTS",
+      "excerpt": "2026年12月30日に適用が始まるEUDRと、12月9日に動いた改正製造物責任指令。EUへ木製品や工芸品を出す工房・町工場が抱きそうな疑問に、農林水産省や英Crafts Coun…"
+    },
     {
       "url": "https://okunote.tokyo/column/being-chosen-as-collaboration-partner",
       "title": "新規事業担当者の34.7%が「技術の見極め」で手間取る。町工場が協業先に選ばれるために出しておきたい5つの情報",
@@ -31,12 +37,6 @@
       "title": "ワシオが「通販の虎」再挑戦で使ったAI練習法に学ぶ商談・審査の準備",
       "category": "AI & CREATIVITY",
       "excerpt": "「通販の虎」の質問2,291問を分類し、AIを相手役に練習したワシオ3代目。再出演で売上は前回の約3倍に。その準備を質問集め・分類・反復練習・核心を先に話す構成の4手順に分け、商談…"
-    },
-    {
-      "url": "https://okunote.tokyo/column/enshu-entrance-young-successor-network",
-      "title": "遠州織物の若手グループ「entrance」に学ぶ、産地をまたぐ後継者ネットワークの育て方",
-      "category": "DESIGN MANAGEMENT",
-      "excerpt": "12月、遠州の若手グループentranceが備後のデニム関係者を迎えて第20回の未来会議を開きます。2018年からの歩みをたどり、若手の集まりが販売や産地間交流に広がった理由を読み…"
     }
   ]
 }

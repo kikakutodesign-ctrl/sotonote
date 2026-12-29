@@ -1,7 +1,69 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-26T00:47:57.501Z",
+  "fetchedAt": "2026-12-29T03:23:01.459Z",
   "cards": [
+    {
+      "id": "43c6e752-9730-8126-8708-c3ef51990afb",
+      "slug": "sweetn-savoury-3d-printed-sunglasses",
+      "title": "金型なしで50本から　スロベニアの小さなスタジオが3Dプリントでサングラスを作る",
+      "caseName": "Sweet'n Savoury Studio（スウィート・アンド・セイヴォリー・スタジオ）",
+      "region": "その他",
+      "countries": [
+        "その他"
+      ],
+      "industries": [
+        "樹脂"
+      ],
+      "materials": [
+        "3Dプリント"
+      ],
+      "themes": [
+        "自社ブランド",
+        "新商品開発"
+      ],
+      "schemes": [],
+      "teamFlow": [
+        {
+          "role": "企画・設計",
+          "name": "Sweet'n Savoury Studio（スロベニア・マリボル）"
+        },
+        {
+          "role": "製作",
+          "name": "同スタジオの自社工房（3Dプリント・染色・手仕上げ）"
+        },
+        {
+          "role": "協力",
+          "name": "Alcom（レンズの共同開発）"
+        },
+        {
+          "role": "出口",
+          "name": "Kickstarterでの先行販売（初回50本）"
+        }
+      ],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：スロベニア・マリボルの小さなデザインスタジオが、トレイルレース向けに、ヒンジもネジもない一体型のスポーツ用サングラス「THROUGH EVERYTHING (999)」を開発した。\n座組：フレームはガラス繊維強化ナイロン（PA6-GF）。スタジオ内の卓上型3Dプリンター（Bambu Lab H2S）で造形し、染料浴での染色と手仕上げまで自社で行う。レンズはAlcomと共同開発したとされる。\n転換点：金型を持たず、先にKickstarterで需要と資金を集める形をとった。初回は50本、目標は5,500ユーロ（目標未達なら成立しない方式）で、2027年1月3日まで。価格は119ユーロから。\n再現の条件：金型が要らない造形方法と、小さな設備で染色・仕上げまで完結する工程が前提とみられる。先に買い手を集められる販売の場も条件になるとみられる。",
+      "application": "樹脂加工や試作を請ける町工場にとっての示唆は、「金型を作らずに、50個単位で自社製品を出す」という規模感にある。受託で持つ造形設備に、染色や手仕上げといった自社の仕上げ工程を足せば、量産品とは違う小ロットの商品になる可能性がある。ただし初回は先行販売で需要と資金を先に確保しており、設備投資を先にしない順番も参考になる。一方、製品の強度や安全性の検証は別途必要で、同じ設備があれば成立するとは限らない。（編集部の見解）",
+      "domestic": "ケイズデザインラボほか｜3Dプリンタによる小ロット生産を中小企業向けに支援する「デジタル製造プログラム」（2023年4月発表）。金型を使わず直接生産し、データによる取引を管理するWebプラットフォームも提供｜https://monoist.itmedia.co.jp/mn/spv/2304/24/news013.html",
+      "domesticLinks": [
+        "https://monoist.itmedia.co.jp/mn/spv/2304/24/news013.html"
+      ],
+      "questions": [
+        "金型なしで出せる最小ロットを、数字で言えるか",
+        "需要の確認と設備投資は、どちらを先にするか",
+        "自社の仕上げ工程は、商品の差になるか"
+      ],
+      "sourceUrl": "https://www.designboom.com/design/sweet-n-savoury-studio-3d-print-hingeless-sunglasses-magnetic-loop-through-everything-999/",
+      "primaryUrl": "https://sweetnsavourystudio.com/",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-29",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-28T01:37:00.000Z"
+    },
     {
       "id": "43b6e752-9730-819a-838a-eff283ec536b",
       "slug": "dutch-knit-open-design-platform",
