@@ -1,7 +1,75 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-29T03:23:01.459Z",
+  "fetchedAt": "2026-12-29T05:13:53.880Z",
   "cards": [
+    {
+      "id": "43f6e752-9730-8119-9cf6-cf14bed5d488",
+      "slug": "palestine-portable-aluminium-furniture",
+      "title": "分解して袋に入る、現地のアルミ家具　パレスチナの建築事務所の場合",
+      "caseName": "AAU Anastas「Walking Light」（Local Industries／Fabraca Studios）",
+      "region": "その他",
+      "countries": [
+        "その他",
+        "イタリア",
+        "イギリス"
+      ],
+      "industries": [
+        "金属加工",
+        "家具"
+      ],
+      "materials": [
+        "鋳造"
+      ],
+      "themes": [
+        "新商品開発"
+      ],
+      "schemes": [
+        "デザイナーと協業"
+      ],
+      "teamFlow": [
+        {
+          "role": "企画・設計",
+          "name": "AAU Anastas（パレスチナの建築事務所）"
+        },
+        {
+          "role": "運営",
+          "name": "Design Doha「Arab Design Now」展（ドーハ）"
+        },
+        {
+          "role": "製作",
+          "name": "Local Industries（北部パレスチナ、家具）"
+        },
+        {
+          "role": "製作",
+          "name": "Fabraca Studios（ベイルート、携行ランプ）"
+        },
+        {
+          "role": "協力",
+          "name": "Studio Folder（イタリア、模型と音響）"
+        }
+      ],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：パレスチナの建築事務所AAU Anastas（エリアス＆ユセフ・アナスタス兄弟）が、ハイキング路や、境界が争われ移動が制限された土地での「歩く」経験を主題に、2026年12月からDesign Dohaの「Arab Design Now」展（2027年1月31日まで）に出展した。\n座組：家具（椅子・棚・テーブル）は、同じ兄弟が2011年に設けた家具会社Local Industriesが北部パレスチナで製作。携行ランプはベイルートのFabraca Studios、鋳造アルミの地形模型（スピーカー兼用）の音響などはイタリアのStudio Folderとの共同。\n転換点：素材をアルミに絞り、家具を分解して袋に入れて運べる形にした。選定理由として、軽さ・耐久性に加え、製作拠点の近くで調達しやすいこと、パレスチナ内外へ運びやすいことが記事に挙げられている。\n再現の条件：設計者が自前の製作ブランドを持ち、現地の工房で試作から量産まで行える体制が前提とみられる。同記事は今月から世界販売と伝えるが、販売窓口・価格は記事に記載がなく未確認。",
+      "application": "素材を「その地域で手に入り、運びやすいもの」に絞り、さらに運び方（分解して袋に入る）まで設計に含める発想は、輸送に制約のある産地や、小ロットで海外にも売りたい町工場の自社ブランド開発に置き換えやすい。板金・アルミ加工の工場は、設計者と組んで「地元で作れること」自体を製品の理由として前面に出せる。まず自社設備で無理なく作れる素材・工程を決め、そこから製品の形と梱包を逆算する順番を検討できる。",
+      "domestic": "",
+      "domesticLinks": [],
+      "questions": [
+        "自社の近くで調達でき、軽く運べる素材は何か",
+        "設計者と組むなら、最初に任せたい製品は何か",
+        "製品を「運ぶ形」から逆算すると何が変わるか"
+      ],
+      "sourceUrl": "https://www.dezeen.com/2026/12/22/aau-anastas-walking-light-palestine-design-doha/",
+      "primaryUrl": "https://aauanastas.com/project/local-industries",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-29",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-29T04:32:00.000Z"
+    },
     {
       "id": "43c6e752-9730-8126-8708-c3ef51990afb",
       "slug": "sweetn-savoury-3d-printed-sunglasses",
