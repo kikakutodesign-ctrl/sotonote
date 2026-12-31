@@ -1,7 +1,13 @@
 {
   "source": "https://okunote.tokyo/column",
-  "fetchedAt": "2026-12-30T01:44:59.819Z",
+  "fetchedAt": "2026-12-31T01:27:46.398Z",
   "columns": [
+    {
+      "url": "https://okunote.tokyo/column/tsubame-bussan-otto-reedit-for-home",
+      "title": "燕物産「Otto」に学ぶ、業務用ロングセラーを家庭向けに出し直す3つの編集",
+      "category": "PRODUCT INNOVATION",
+      "excerpt": "ヒメフォーク715円から。燕物産は1980年からの業務用カトラリーを、形を変えず「組み合わせ・名前・売り場」の編集だけで家庭向け「Otto」に。型を起こさず客層を移す手順と、各段階…"
+    },
     {
       "url": "https://okunote.tokyo/column/product-award-vs-certification",
       "title": "新製品アワードと製品認定制度、町工場の販路づくりにはどちらから使うか",
@@ -31,12 +37,6 @@
       "title": "コペンハーゲンの家具工房Vermlandに学ぶ、海外の注文に合わせた製品の組み替え方",
       "category": "PRODUCT INNOVATION",
       "excerpt": "国外の注文が増えたコペンハーゲンの家具工房Vermlandは、完成品の輸送をやめ、1,000点超の部品と共通の設計データで組む形へ移りました。その道のりを追い、日本の工房が海外向け…"
-    },
-    {
-      "url": "https://okunote.tokyo/column/first-branding-naming-what-you-already-do",
-      "title": "創業236年の大和川酒造店は初めてのブランディングで何を言葉にしたのか",
-      "category": "BRAND STRATEGY",
-      "excerpt": "喜多方の大和川酒造店は、米づくりや再エネ、副産物の活用など続けてきた取り組みを「サーキュラー醸造カンパニー」と名づけました。社員との約1年半の対話からロゴ、Web、商品へと広げた順…"
     }
   ]
 }

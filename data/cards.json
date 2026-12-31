@@ -1,7 +1,66 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-29T05:13:53.880Z",
+  "fetchedAt": "2026-12-31T01:27:45.281Z",
   "cards": [
+    {
+      "id": "43f6e752-9730-8143-8def-f8c273802516",
+      "slug": "bamboo-balance-bike-prison-kit",
+      "title": "受刑者が竹で子どもの自転車を作る　英国の自転車工房のキット",
+      "caseName": "Bamboo Bicycle Club「Build to Bond」",
+      "region": "イギリス",
+      "countries": [
+        "イギリス"
+      ],
+      "industries": [],
+      "materials": [],
+      "themes": [
+        "技能継承"
+      ],
+      "schemes": [],
+      "teamFlow": [
+        {
+          "role": "企画・運営",
+          "name": "Bamboo Bicycle Club（ロンドン、創設者James Marr）"
+        },
+        {
+          "role": "協力",
+          "name": "英国の男子刑務所2か所（HMP Lindholme、HMP Northumberland）"
+        },
+        {
+          "role": "製作",
+          "name": "参加した受刑者"
+        },
+        {
+          "role": "素材",
+          "name": "竹と既製の金属ジョイント"
+        },
+        {
+          "role": "出口",
+          "name": "子どもへのクリスマスの贈り物"
+        }
+      ],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：ロンドンのBamboo Bicycle Club（創設者James Marr、2012年から自転車づくりの体験・教育を展開）は、刑務所の参加者から「服役中は子どもとの距離が遠くなる」という声を聞き、子どもへの贈り物として自転車を自分で作る企画を考えた。\n座組：英国の男子刑務所2か所（HMP Lindholme、HMP Northumberland）で、6週間・レベル2認定の工房技能と持続可能なものづくりの講座として実施した。資金源や他の協力者は記事に記載がない。\n転換点：完成品を渡すのではなく、手順書・工程ごとの動画・既製の金属ジョイントと簡単な手工具（メジャー、六角レンチ、弓のこ、紙やすり）をそろえた「キット」にした。実寸図面の上で竹を手で成形し、ジョイントでつなぎ、車輪とハンドルを付け、色や仕上げで個性を出す流れで、道具を握ったことのない人でも作れることを狙っている。\n再現の条件：材料と手順を標準化し、手工具だけで完結する工程にしていること、受け入れ側の施設と認定講座の枠があったことが前提とみられる。同社は一般向けにも子ども用の竹製バランスバイク自作キットを売っており、そのキットを転用したものとみられる。",
+      "application": "技能を「材料・手順書・動画」のキットにまとめ、経験のない人でも1つの製品を完成できる形にした点は、技能承継や体験型事業に置き換えやすい。日本の町工場や産地でも、自社の工程のうち手工具で安全に任せられる部分を切り出し、学校・福祉・採用・ファンづくりの場に開く設計を検討できる。作った人が誰に渡すのか（ここでは子どもへの贈り物）を先に決めると、工程をどこまで簡略化するかの基準が定まる。受け入れ側の安全管理や完成品の品質責任の線引きは、別途設計が要る。",
+      "domestic": "",
+      "domesticLinks": [],
+      "questions": [
+        "自社の工程で、道具が少なくても任せられる部分は",
+        "自社の技能を体験してほしい相手は誰か",
+        "手順書と動画にするなら、最初の1工程はどれか"
+      ],
+      "sourceUrl": "https://www.dezeen.com/2026/12/23/build-to-bond-bamboo-bicycle-club/",
+      "primaryUrl": "https://bamboobicycleclub.org/",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2026-12-31",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-30T15:05:00.000Z"
+    },
     {
       "id": "43f6e752-9730-8119-9cf6-cf14bed5d488",
       "slug": "palestine-portable-aluminium-furniture",
