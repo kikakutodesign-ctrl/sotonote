@@ -1,7 +1,70 @@
 {
   "source": "notion",
-  "fetchedAt": "2026-12-31T01:27:45.281Z",
+  "fetchedAt": "2027-01-01T01:45:43.762Z",
   "cards": [
+    {
+      "id": "4406e752-9730-817a-afe1-e66d4d90719d",
+      "slug": "yves-salomon-shearling-furniture",
+      "title": "衣料の職人技を家具の「外装」に　パリのメゾンが初の自社設計家具",
+      "caseName": "イヴ・サロモン エディション（Yves Salomon Éditions）「Tactile Monuments」",
+      "region": "フランス",
+      "countries": [
+        "フランス"
+      ],
+      "industries": [
+        "繊維",
+        "家具"
+      ],
+      "materials": [],
+      "themes": [
+        "新商品開発",
+        "自社ブランド"
+      ],
+      "schemes": [],
+      "teamFlow": [
+        {
+          "role": "設計",
+          "name": "Yves Salomon Éditions（創業1920年のパリのメゾン内の企画部門）"
+        },
+        {
+          "role": "製作",
+          "name": "パリの別工房（木の構造体とパッド。名称は記事に記載なし）"
+        },
+        {
+          "role": "製作",
+          "name": "Yves Salomon のパリのアトリエ職人（シアリングの外装）"
+        },
+        {
+          "role": "素材",
+          "name": "メリノ種シアリング、オーク脚"
+        },
+        {
+          "role": "販売",
+          "name": "受注生産"
+        }
+      ],
+      "embeds": [],
+      "featured": false,
+      "featuredNote": "",
+      "supportCase": "",
+      "breakdown": "起点：衣料で培ったシアリング（羊革）の縫い合わせ技法「インタルシア」を持つパリのメゾンが、2024年に他社設計の椅子の張り替えから家具に着手し、今回、初の自社設計コレクション（アームチェア・ソファ・オットマン・デイベッド）を出した。\n座組：形と寸法は社内の設計側が決め、木の構造体とパッドはパリの別工房、シアリングの外装は自社アトリエの職人が手作業で仕立てる。切り継ぎの線の入れ方は職人の判断に任せている。\n転換点：2024年の張り替えで、構造と強度を出すため、革を綱とハトメで編み上げる方法を考案した。自社の技は「外装」に絞り、構造体は専門の工房に任せる分担に落ち着いた。\n再現の条件：外装に使える固有の技法と、構造体を任せられる近隣の工房の両方があることが前提とみられる。受注生産で、価格・納期は参照した記事・公式ページでは確認できなかった。",
+      "application": "自社の得意工程を、製品全体ではなく「外装・表面」のように切り出し、構造や強度が要る部分は専門の工房に任せる分担は、織り・染め・革・塗装などの技を持つ日本の中小企業にも置き換えやすい。「形は社内で決め、線の入れ方は職人に委ねる」という線引きは、職人の裁量をどこまで製品の個性にするかを決める際の参考になる。ただし本件は老舗メゾンの事例で、規模や販路は中小企業と同列に比べられない。まず自社の技を移せそうな別の製品分野を1つ選び、構造側を担う相手を探す順番を検討できる。",
+      "domestic": "",
+      "domesticLinks": [],
+      "questions": [
+        "自社の技を、製品の「どの層」だけに使えるか",
+        "構造や強度を任せられる相手は、近くにいるか",
+        "職人の判断に委ねてよい範囲を、どこで決めるか"
+      ],
+      "sourceUrl": "https://wallpaper.com/design-interiors/yves-salomon-editions-tactile-moments",
+      "primaryUrl": "https://editions.yves-salomon.com/en/pages/atelier-tactile-monuments",
+      "status": "承認済み",
+      "published": true,
+      "testData": false,
+      "date": "2027-01-01",
+      "dateIsAuto": true,
+      "updatedAt": "2026-12-31T05:09:00.000Z"
+    },
     {
       "id": "43f6e752-9730-8143-8def-f8c273802516",
       "slug": "bamboo-balance-bike-prison-kit",

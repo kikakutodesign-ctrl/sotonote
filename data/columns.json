@@ -1,7 +1,13 @@
 {
   "source": "https://okunote.tokyo/column",
-  "fetchedAt": "2026-12-31T01:27:46.398Z",
+  "fetchedAt": "2027-01-01T01:45:44.757Z",
   "columns": [
+    {
+      "url": "https://okunote.tokyo/column/branding-from-marketing-to-management",
+      "title": "「必要」は51.5%、「実践」は36.8%。ブランディングが経営の仕事として回り出すまでの3つの段階",
+      "category": "DESIGN MANAGEMENT",
+      "excerpt": "経営層の51.5%が事業変革にブランディングが必要と答え、取り組むのは36.8%。電通「Branding For Growth調査2026」の数字でよくある思い込みを確かめ、中小企…"
+    },
     {
       "url": "https://okunote.tokyo/column/tsubame-bussan-otto-reedit-for-home",
       "title": "燕物産「Otto」に学ぶ、業務用ロングセラーを家庭向けに出し直す3つの編集",
@@ -31,12 +37,6 @@
       "title": "町工場が3Dデータを売上につなげる3つの使い方――寸法特注・工場公開・共同設計",
       "category": "AI & CREATIVITY",
       "excerpt": "CADや3Dスキャンのデータを社内に眠らせていませんか。寸法特注のシミュレーター、3DGSによる工場公開、形状データを使った共同設計という2026年12月の3事例から、町工場が3D…"
-    },
-    {
-      "url": "https://okunote.tokyo/column/vermland-flat-pack-export",
-      "title": "コペンハーゲンの家具工房Vermlandに学ぶ、海外の注文に合わせた製品の組み替え方",
-      "category": "PRODUCT INNOVATION",
-      "excerpt": "国外の注文が増えたコペンハーゲンの家具工房Vermlandは、完成品の輸送をやめ、1,000点超の部品と共通の設計データで組む形へ移りました。その道のりを追い、日本の工房が海外向け…"
     }
   ]
 }
